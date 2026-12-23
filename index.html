@@ -5830,7 +5830,31 @@ window.HallyuRaridade={
 <script>
 (function () {
   'use strict';
-  var selecionados = [];
+  var selecionados = [], modo = false;
+  function botaoModo() {
+    var b = document.getElementById('btnModoAgrupar');
+    if (b) return b;
+    b = document.createElement('button');
+    b.id = 'btnModoAgrupar'; b.type = 'button'; b.className = 'btn';
+    b.textContent = 'Agrupar itens';
+    b.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:996;padding:10px 16px';
+    b.addEventListener('click', function () {
+      modo = !modo;
+      b.textContent = modo ? 'Clique nos itens… (cancelar)' : 'Agrupar itens';
+      b.classList.toggle('btn-gold', modo);
+      if (!modo) {
+        selecionados.forEach(function (x) { x.style.outline = ''; });
+        selecionados = []; modo = false;
+    var bm = document.getElementById('btnModoAgrupar');
+    if (bm) { bm.textContent = 'Agrupar itens'; bm.classList.remove('btn-gold'); }
+    botao();
+      }
+    });
+    document.body.appendChild(b);
+    return b;
+  }
+  document.addEventListener('DOMContentLoaded', botaoModo);
+  setTimeout(botaoModo, 800);
   function botao() {
     var b = document.getElementById('btnAgrupar');
     if (selecionados.length < 2) { if (b) b.remove(); return; }
@@ -5845,7 +5869,7 @@ window.HallyuRaridade={
     b.textContent = 'Agrupar ' + selecionados.length + ' itens numa imagem só';
   }
   document.addEventListener('pointerdown', function (ev) {
-    if (!ev.shiftKey) return;
+    if (!ev.shiftKey && !modo) return;
     var box = ev.target.closest && ev.target.closest('.grafico-item, .image-box, .text-box');
     if (!box) return;
     ev.preventDefault(); ev.stopPropagation();
@@ -5908,7 +5932,10 @@ window.HallyuRaridade={
         });
       r.box.remove();
     });
-    selecionados = []; botao();
+    selecionados = []; modo = false;
+    var bm = document.getElementById('btnModoAgrupar');
+    if (bm) { bm.textContent = 'Agrupar itens'; bm.classList.remove('btn-gold'); }
+    botao();
     if (window.HallyuUploads && window.HallyuUploads.insertDataUrl) {
       window.HallyuUploads.insertDataUrl(dataUrl, 'grupo.png', minX, minY, maxX - minX);
     } else {
