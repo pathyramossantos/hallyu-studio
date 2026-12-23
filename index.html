@@ -5705,7 +5705,7 @@ window.HallyuRaridade={
     if (parts[0] === 'Álbuns') {
       window.HallyuEstruturas.renderAlbumPanel();
     } else {
-      go('texto');
+      go(state.section === 'inicio' ? 'modelos' : state.section);
     }
   }
 
