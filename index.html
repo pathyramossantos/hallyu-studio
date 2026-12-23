@@ -4691,7 +4691,12 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
 
   window.HallyuElementos = {
     renderPanel: renderPanel, renderStage: renderStage, insert: insert,
-    getItems: function () { return items(); },
+    getItems: function () {
+      return items().map(function (i) {
+        var el = bySlug(i.slug);
+        return Object.assign({}, i, { img: i.img || (el && el.img), svg: i.svg || (el && el.svg) });
+      });
+    },
     setFace: function (face) { state.face = face; state.selectedId = null; renderStage(); },
     reset: function () {
       state.frente = []; state.verso = []; state.selectedId = null; renderStage();
