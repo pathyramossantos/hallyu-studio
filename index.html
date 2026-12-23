@@ -612,6 +612,12 @@ input[type=range]{accent-color:var(--gold)}
 .el-grid{grid-template-columns:repeat(3,minmax(0,1fr));overflow-x:hidden;box-sizing:border-box}
 .md-thumb{min-width:0}
 
+.panel{position:relative}
+.panel-resizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:30}
+.panel-resizer::after{content:'';position:absolute;top:50%;right:2px;width:3px;height:44px;border-radius:3px;background:var(--gold-dim);opacity:.55;transform:translateY(-50%);transition:opacity .15s,background .15s}
+.panel-resizer:hover::after,.panel-resizer.dragging::after{opacity:1;background:var(--gold)}
+body.panel-dragging{cursor:ew-resize;user-select:none}
+
 </style>
 </head>
 <body>
@@ -702,6 +708,7 @@ input[type=range]{accent-color:var(--gold)}
   </nav>
 
   <aside class="panel closed" id="panel" aria-label="Painel contextual">
+    <div class="panel-resizer" id="panelResizer" title="Arraste para expandir ou reduzir o painel · clique duplo restaura"></div>
     <div class="panel-inner" id="panelInner"></div>
   </aside>
 
@@ -5241,6 +5248,37 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   go(SECTIONS[initial] ? initial : 'inicio');
 
   window.HallyuStudioNovo = { go: go, getState: function () { return { section: state.section, panelOpen: state.panelOpen, openCategory: state.openCategory, selectedModel: state.selectedModel, openGroup: state.openGroup }; } };
+})();
+
+// Painel redimensionável: arrastar a borda expande/reduz; clique duplo restaura.
+(function(){
+  const panel=document.getElementById('panel'), handle=document.getElementById('panelResizer');
+  if(!panel||!handle) return;
+  const KEY='hallyu-studio-novo:largura-painel';
+  const saved=parseInt(localStorage.getItem(KEY)||'',10);
+  if(saved>=220&&saved<=560) document.documentElement.style.setProperty('--panel',saved+'px');
+  let startX=0,startW=0,dragging=false;
+  handle.addEventListener('pointerdown',e=>{
+    dragging=true;startX=e.clientX;startW=panel.getBoundingClientRect().width;
+    handle.classList.add('dragging');document.body.classList.add('panel-dragging');
+    handle.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    const w=Math.max(220,Math.min(560,startW+(e.clientX-startX)));
+    document.documentElement.style.setProperty('--panel',w+'px');
+  });
+  const end=()=>{
+    if(!dragging) return;dragging=false;
+    handle.classList.remove('dragging');document.body.classList.remove('panel-dragging');
+    localStorage.setItem(KEY,String(Math.round(panel.getBoundingClientRect().width)));
+  };
+  handle.addEventListener('pointerup',end);
+  handle.addEventListener('pointercancel',end);
+  handle.addEventListener('dblclick',()=>{
+    document.documentElement.style.removeProperty('--panel');
+    localStorage.removeItem(KEY);
+  });
 })();
 
 </script>
