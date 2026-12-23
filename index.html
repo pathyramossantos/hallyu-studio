@@ -3425,23 +3425,15 @@ input[type=range]{accent-color:var(--gold)}
         st.animation = 'hallyuFxTwinkle ' + (3.4 - c.cintilacao / 45).toFixed(2) + 's ease-in-out infinite';
       }
     } else if (id === 'holografico') {
+      /* película real dos modelos do Noah (texturas DESIGN-001) */
       var resp = c.inclinacao / 100;
       var px = 50 + (tilt.x - 50) * resp, py = 50 + (tilt.y - 50) * resp;
-      var hue = Math.round((tilt.x - 50) * resp * 1.6);
-      var base = c.tipo === 'perolado'
-        ? 'linear-gradient(120deg,#fdfbf7,#f6e8f2,#e8f2fb,#fdfbf7)'
-        : c.tipo === 'prismatico'
-          ? 'repeating-linear-gradient(115deg,#ff9ecb,#ffe29e,#b6ffb0,#9ee8ff,#c9a8ff,#ff9ecb)'
-          : 'linear-gradient(115deg,#ff9ecb,#7ee8ff,#a8ffb0,#ffe29e,#c49eff,#ff9ecb)';
-      st.background = 'radial-gradient(circle at ' + px + '% ' + py +
-        '%,rgba(255,255,255,.75),transparent 55%),' + base;
-      if (c.tipo === 'glitter' || c.tipo === 'estrelado') {
-        st.backgroundImage = glitterTile({ tipo: c.tipo === 'estrelado' ? 'estrelado' : 'holografico',
-          cor: '#ffffff', densidade: 55, tamanho: 40 }) + ',' + st.background;
-        st.backgroundSize = '140px 140px,' + (240 * c.escala / 100) + '% 240%';
-        st.backgroundRepeat = 'repeat,no-repeat';
-      } else st.backgroundSize = (240 * c.escala / 100) + '% 240%';
-      st.backgroundPosition = px + '% ' + py + '%';
+      var hue = Math.round((tilt.x - 50) * resp * 1.2);
+      st.backgroundImage = 'radial-gradient(circle at ' + px + '% ' + py +
+        '%,rgba(255,255,255,.55),transparent 55%),url("assets/holo/' + c.tipo + '.webp")';
+      st.backgroundSize = 'auto,' + (150 * c.escala / 100) + '% auto';
+      st.backgroundRepeat = 'no-repeat,repeat';
+      st.backgroundPosition = px + '% ' + py + '%,' + px + '% ' + py + '%';
       st.opacity = c.intensidade / 100;
       st.mixBlendMode = c.tipo === 'perolado' ? 'screen' : 'overlay';
       st.filter = 'saturate(' + c.saturacao + '%) hue-rotate(' + hue + 'deg)';
