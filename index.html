@@ -5876,6 +5876,7 @@ window.HallyuRaridade={
     var canvas = document.createElement('canvas');
     canvas.width = (maxX - minX) * escala; canvas.height = (maxY - minY) * escala;
     var ctx = canvas.getContext('2d'); ctx.scale(escala, escala);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     for (var k = 0; k < rects.length; k++) {
       var r = rects[k], img = r.box.querySelector('img');
       if (img) {
