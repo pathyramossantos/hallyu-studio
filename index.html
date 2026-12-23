@@ -673,6 +673,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .album-grid{margin-top:16px}
 .album-cover{align-items:start;justify-items:start}
 .album-cover img{object-fit:unset}
+.album-preview.membro{width:min(1100px,96vw)}
+.album-preview.membro .album-cover{height:340px}
+.album-preview.membro .album-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 
 </style>
 </head>
@@ -2941,7 +2944,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
           return p.type === 'Cards';
         }) : [];
     var pct = albumProgress();
-    var html = '<div class="album-preview">' +
+    var html = '<div class="album-preview' + (state.albumMembro ? ' membro' : '') + '">' +
       '<div class="album-cover">' +
       (a.cover ? '<img src="' + a.cover + '" alt="Capa do álbum" style="width:' +
         (100 * (a.coverZoom || 1)) + '%;height:auto;max-width:none;position:relative;left:' +
@@ -2954,7 +2957,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       '<p class="progress-label">' + pct + '% concluído · ' +
       a.simulated.length + ' de ' + a.total + ' Cards (simulação local)</p>' +
       '<button type="button" class="btn btn-gold" id="albumToggle">' +
-      (state.albumOpen ? 'Fechar álbum' : 'Abrir álbum') + '</button>';
+      (state.albumOpen ? 'Fechar álbum' : 'Abrir álbum') + '</button>' +
+      ' <button type="button" class="btn" id="albumMembro">' +
+      (state.albumMembro ? 'Voltar ao configurador' : 'Ver como membro (tela toda)') + '</button>';
     {
       html += '<div class="album-grid">' + albumNumbers().map(function (n) {
         var linkedId = a.slots[n];
@@ -2980,6 +2985,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     }
     html += '</div></div>';
     host.innerHTML = html;
+    $('#albumMembro').addEventListener('click', function () {
+      state.albumMembro = !state.albumMembro;
+      renderAlbum();
+    });
     $('#albumToggle').addEventListener('click', function () {
       state.albumOpen = !state.albumOpen;
       renderAlbum();
