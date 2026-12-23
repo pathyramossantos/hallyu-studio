@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallyu Studio — Editor do Blog</title>
+<style>
+:root{--bg:#0a0a0c;--surface:#141318;--surface2:#1c1a22;--gold:#c9a84c;--gold2:#e8c96a;--text:#f5f0e8;--text2:#b8b0a0;--border:#2c2836}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.topbar h1{font-family:'Playfair Display',Georgia,serif;color:var(--gold2);font-size:1.25rem}
+.topbar h1 small{display:block;font-family:'DM Sans',sans-serif;font-size:.62rem;letter-spacing:.18em;color:var(--text2);text-transform:uppercase}
+.spacer{flex:1}
+.btn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:.85rem}
+.btn:hover{border-color:var(--gold)}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a05;font-weight:700;border:none}
+.shell{flex:1;display:flex;min-height:0}
+.rail{width:84px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:10px 6px;gap:4px}
+.rail button{background:none;border:none;color:var(--text2);padding:10px 2px;border-radius:12px;cursor:pointer;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px}
+.rail button svg{width:22px;height:22px}
+.rail button.on{color:var(--gold2);background:rgba(201,168,76,.12)}
+.panel{width:300px;background:var(--surface);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+.panel h2{font-family:'Playfair Display',serif;color:var(--gold2);font-size:1.05rem;margin-bottom:12px}
+.panel .sub{color:var(--text2);font-size:.8rem;margin-bottom:14px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.78rem}
+.chip.on{border-color:var(--gold);color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#f5f0e8;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border:2px solid transparent}
+.tile:hover{border-color:var(--gold)}
+.tile svg{width:62%;height:62%}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 11px;font-size:.88rem}
+input[type=color]{width:52px;height:36px;border:1px solid var(--border);border-radius:9px;background:none;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.workspace{flex:1;overflow-y:auto;padding:34px 20px 70px;background:radial-gradient(900px 500px at 50% -10%,#241a3d,#0a0a0c)}
+.page{max-width:760px;margin:0 auto;background:#17141f;border:1px solid var(--border);border-radius:18px;padding:0 0 46px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.cover{height:300px;background:linear-gradient(140deg,#3b1d63,#7c2d6e 55%,#c9a84c);display:grid;place-items:center;color:rgba(255,255,255,.85);cursor:pointer;position:relative;background-size:cover;background-position:center}
+.cover span{background:rgba(0,0,0,.4);padding:8px 16px;border-radius:999px;font-size:.82rem}
+.body{padding:34px 52px 0;position:relative}
+.kicker{color:var(--gold2);letter-spacing:.22em;font-size:.72rem;text-transform:uppercase;text-align:center}
+h1.title{font-family:'Playfair Display',serif;font-size:2.5rem;line-height:1.15;text-align:center;margin:12px 0 10px;outline:none}
+.subtitle{text-align:center;color:var(--text2);font-style:italic;font-size:1.05rem;outline:none}
+.divider{text-align:center;color:var(--gold);letter-spacing:.6em;margin:24px 0}
+p.para{font-size:1.02rem;line-height:1.75;color:#e9e2d4;margin-bottom:18px;outline:none}
+blockquote{border-left:3px solid var(--gold);padding:6px 0 6px 18px;font-family:'Playfair Display',serif;font-style:italic;font-size:1.2rem;color:var(--gold2);margin:26px 0;outline:none}
+.sticker{position:absolute;cursor:move;user-select:none;touch-action:none}
+.sticker svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.sticker.sel{outline:2px dashed var(--gold2);outline-offset:3px}
+.sticker .x{position:absolute;top:-12px;right:-12px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241a05;border:none;cursor:pointer;font-weight:700;display:none}
+.sticker.sel .x{display:block}
+.addblock{display:block;margin:8px auto 0;background:none;border:1px dashed var(--border);color:var(--text2);border-radius:999px;padding:8px 18px;cursor:pointer}
+.addblock:hover{color:var(--gold2);border-color:var(--gold)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);color:var(--text);padding:12px 22px;border-radius:999px;display:none;z-index:50}
+@media(max-width:900px){.panel{width:230px}.body{padding:26px 24px 0}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>Hallyu Studio<small>Editor do blog</small></h1>
+  <span style="color:var(--text2);font-size:.85rem">Publicação: <strong id="pubName" style="color:var(--text)">sem título</strong></span>
+  <div class="spacer"></div>
+  <button class="btn" id="btnPreview">Pré-visualizar</button>
+  <button class="btn" id="btnDraft">Salvar rascunho</button>
+  <button class="btn btn-gold" id="btnPublish">Publicar</button>
+</header>
+<div class="shell">
+  <nav class="rail" id="rail"></nav>
+  <aside class="panel" id="panel"></aside>
+  <main class="workspace">
+    <article class="page" id="page">
+      <div class="cover" id="cover"><span>＋ Adicionar imagem de capa</span></div>
+      <div class="body" id="pageBody">
+        <div class="kicker" contenteditable="true" id="kicker">Resenha · Dorama</div>
+        <h1 class="title" contenteditable="true" id="title">O dorama que abraçou meu coração</h1>
+        <div class="subtitle" contenteditable="true" id="subtitle">Uma história sobre recomeços, chá quente e aquele olhar que a gente nunca esquece</div>
+        <div class="divider">✦ ✦ ✦</div>
+        <div id="blocks">
+          <p class="para" contenteditable="true">Escreva aqui o começo da sua publicação. Conte o que te fez apertar o play, qual cena ficou na sua cabeça e por que esse dorama merece um lugar no coração de quem lê.</p>
+          <blockquote contenteditable="true">“Algumas histórias não terminam quando o episódio acaba. Elas ficam morando na gente.”</blockquote>
+          <p class="para" contenteditable="true">Continue escrevendo… adicione fotos, stickers e divisórias pelo menu ao lado, do jeitinho que você montaria um card.</p>
+        </div>
+        <button class="addblock" id="addPara">＋ Adicionar parágrafo</button>
+        <button class="addblock" id="addQuote">＋ Adicionar citação</button>
+      </div>
+    </article>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function toast(msg){var t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2600)}
+var ICONS={
+ inicio:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',
+ texto:'<path d="M5 5h14M12 5v14"/>',
+ elementos:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>',
+ biblioteca:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17 5l3.5 1-4 15L13 20z"/>',
+ uploads:'<path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 20h16"/>',
+ design:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".8" fill="currentColor"/><circle cx="12" cy="7.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="10" r=".8" fill="currentColor"/>',
+ camadas:'<path d="M12 3 3 8l9 5 9-5Z"/><path d="M3 13l9 5 9-5"/>'};
+var SECTIONS=[['inicio','Início'],['texto','Texto'],['elementos','Elementos'],['biblioteca','Biblioteca'],['uploads','Uploads'],['design','Design'],['camadas','Camadas']];
+var section='elementos';
+var rail=$('#rail');
+rail.innerHTML=SECTIONS.map(function(s){
+ return '<button type="button" data-sec="'+s[0]+'" class="'+(s[0]===section?'on':'')+'">'+
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+ICONS[s[0]]+'</svg>'+s[1]+'</button>'}).join('');
+rail.addEventListener('click',function(e){
+ var b=e.target.closest('[data-sec]');if(!b)return;
+ section=b.getAttribute('data-sec');
+ $$('#rail button').forEach(function(x){x.classList.toggle('on',x===b)});
+ renderPanel();
+});
+var SHAPES={
+ coracao:'<svg viewBox="0 0 100 100"><path d="M50 84C20 60 8 44 8 30 8 16 18 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 12 0 22 8 22 22 0 14-12 30-42 54Z" fill="#f27ba7" stroke="#fff" stroke-width="5"/></svg>',
+ estrela:'<svg viewBox="0 0 100 100"><path d="M50 4l12 30 32 3-24 21 7 31-27-17-27 17 7-31L6 37l32-3Z" fill="#e8c96a" stroke="#fff" stroke-width="5"/></svg>',
+ brilho:'<svg viewBox="0 0 100 100"><path d="M50 2l9 39 39 9-39 9-9 39-9-39-39-9 39-9Z" fill="#a855f7" stroke="#fff" stroke-width="4"/></svg>',
+ flor:'<svg viewBox="0 0 100 100"><g fill="#f9a8d4" stroke="#fff" stroke-width="4"><circle cx="50" cy="24" r="17"/><circle cx="74" cy="42" r="17"/><circle cx="65" cy="70" r="17"/><circle cx="35" cy="70" r="17"/><circle cx="26" cy="42" r="17"/></g><circle cx="50" cy="48" r="13" fill="#e8c96a"/></svg>',
+ lua:'<svg viewBox="0 0 100 100"><path d="M66 8a42 42 0 1 0 26 62A34 34 0 0 1 66 8Z" fill="#f5d76e" stroke="#fff" stroke-width="5"/></svg>',
+ coroa:'<svg viewBox="0 0 100 100"><path d="M8 74 4 30l26 18L50 16l20 32 26-18-4 44Z" fill="#e8c96a" stroke="#fff" stroke-width="5"/><rect x="10" y="76" width="80" height="10" rx="4" fill="#c9a84c"/></svg>',
+ nota:'<svg viewBox="0 0 100 100"><path d="M38 78V22l44-8v52" fill="none" stroke="#38bdf8" stroke-width="9"/><circle cx="28" cy="80" r="13" fill="#38bdf8" stroke="#fff" stroke-width="4"/><circle cx="72" cy="68" r="13" fill="#38bdf8" stroke="#fff" stroke-width="4"/></svg>',
+ lacinho:'<svg viewBox="0 0 100 100"><path d="M50 50C30 26 8 24 8 42c0 16 22 16 42 8Zm0 0c20-24 42-26 42-8 0 16-22 16-42 8Z" fill="#f472b6" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="10" fill="#e8c96a"/></svg>',
+ gatinho:'<svg viewBox="0 0 100 100"><path d="M22 34 16 12l22 12a38 38 0 0 1 24 0l22-12-6 22a36 34 0 1 1-56 0Z" fill="#fff" stroke="#e5d9c5" stroke-width="4"/><circle cx="38" cy="56" r="4" fill="#333"/><circle cx="62" cy="56" r="4" fill="#333"/><path d="M45 68q5 5 10 0" stroke="#f27ba7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+var page=$('#page');
+function addSticker(html){
+ var d=document.createElement('div');
+ d.className='sticker sel';
+ d.style.cssText='left:44%;top:340px;width:92px;height:92px;z-index:6';
+ d.innerHTML=html+'<button type="button" class="x" aria-label="Remover">×</button>';
+ page.appendChild(d);
+ wireSticker(d);
+ toast('Elemento adicionado — arraste para posicionar');
+}
+function wireSticker(d){
+ d.addEventListener('pointerdown',function(e){
+  if(e.target.closest('.x')){d.remove();return}
+  $$('.sticker').forEach(function(s){s.classList.remove('sel')});
+  d.classList.add('sel');
+  var sx=e.clientX,sy=e.clientY,ox=d.offsetLeft,oy=d.offsetTop;
+  function move(ev){d.style.left=(ox+ev.clientX-sx)+'px';d.style.top=(oy+ev.clientY-sy)+'px'}
+  function up(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)}
+  document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+  e.preventDefault();
+ });
+}
+document.addEventListener('pointerdown',function(e){
+ if(!e.target.closest('.sticker'))$$('.sticker').forEach(function(s){s.classList.remove('sel')});
+});
+function renderPanel(){
+ var p=$('#panel'),h='';
+ if(section==='inicio'){
+  h='<h2>Início</h2><p class="sub">Suas publicações e rascunhos do blog.</p>'+
+  '<button class="btn btn-gold" style="width:100%" id="newPost">＋ Nova publicação</button>'+
+  '<p class="sub" style="margin-top:16px">Nenhum rascunho salvo ainda nesta prévia.</p>';
+ }else if(section==='texto'){
+  h='<h2>Texto</h2><p class="sub">Clique em qualquer texto da página para escrever. Use os estilos abaixo no título.</p>'+
+  '<div class="field"><label>Fonte do título</label><select id="titleFont">'+
+  ['Playfair Display','DM Sans','Georgia','Verdana'].map(function(f){return '<option>'+f+'</option>'}).join('')+'</select></div>'+
+  '<div class="field"><label>Tamanho do título</label><input type="range" id="titleSize" min="26" max="64" value="40"></div>'+
+  '<div class="field"><label>Cor do título</label><input type="color" id="titleColor" value="#f5f0e8"></div>'+
+  '<button class="btn" id="addPara2" style="width:100%;margin-bottom:8px">＋ Parágrafo</button>'+
+  '<button class="btn" id="addQuote2" style="width:100%">＋ Citação</button>';
+ }else if(section==='elementos'||section==='biblioteca'){
+  h='<h2>'+(section==='elementos'?'Elementos':'Biblioteca')+'</h2><p class="sub">Clique para colocar na publicação. Arraste para posicionar.</p>'+
+  '<div class="chips"><button class="chip on">Todos</button><button class="chip">Amor</button><button class="chip">Celestial</button><button class="chip">Kawaii</button><button class="chip">Premium</button></div>'+
+  '<div class="grid">'+Object.keys(SHAPES).map(function(k){
+   return '<div class="tile" data-shape="'+k+'" title="'+k+'">'+SHAPES[k]+'</div>'}).join('')+'</div>'+
+  (section==='biblioteca'?'<p class="sub" style="margin-top:14px">Busca externa de imagens e stickers entra aqui, igual à Biblioteca do Studio de colecionáveis.</p>':'');
+ }else if(section==='uploads'){
+  h='<h2>Uploads</h2><p class="sub">Suas fotos para capa e dentro do texto.</p>'+
+  '<button class="btn btn-gold" id="upBtn" style="width:100%">Fazer upload de imagem</button>'+
+  '<div class="grid" id="upGrid" style="margin-top:14px"></div>';
+ }else if(section==='design'){
+  h='<h2>Design</h2><p class="sub">A cara da página da publicação.</p>'+
+  '<div class="field"><label>Cor da página</label><input type="color" id="pageColor" value="#17141f"></div>'+
+  '<div class="field"><label>Cor de destaque</label><input type="color" id="accentColor" value="#e8c96a"></div>'+
+  '<div class="chips">'+['#17141f','#1d1030','#0f1e2e','#2b1418','#f5f0e8'].map(function(c){
+   return '<button class="chip" data-pagebg="'+c+'" style="background:'+c+';width:38px;height:38px;border-radius:50%"></button>'}).join('')+'</div>';
+ }else if(section==='camadas'){
+  var n=$$('.sticker').length;
+  h='<h2>Camadas</h2><p class="sub">'+(n?n+' elemento(s) sobre a página. Clique num elemento para selecionar; × remove.':'Nenhum elemento ainda. Adicione em Elementos.')+'</p>';
+ }
+ h+='<h2 style="margin-top:26px">Publicação</h2>'+
+ '<div class="field"><label>Categoria</label><select id="cat"><option>Resenha</option><option>Notícias</option><option>Curiosidades</option><option>OST</option><option>Atores</option></select></div>'+
+ '<div class="field"><label>Referências (dorama ou atores)</label><input id="refs" placeholder="Obra ou artista relacionado"></div>'+
+ '<div class="field"><label>Tags</label><input id="tags" placeholder="romance, coreano"></div>'+
+ '<label style="display:flex;gap:8px;align-items:center;font-size:.88rem"><input type="checkbox" id="spoiler"> Contém spoilers</label>';
+ p.innerHTML=h;
+ $$('.tile',p).forEach(function(t){t.addEventListener('click',function(){addSticker(SHAPES[t.getAttribute('data-shape')])})});
+ var tf=$('#titleFont',p);if(tf)tf.addEventListener('change',function(){$('#title').style.fontFamily="'"+tf.value+"',serif"});
+ var ts=$('#titleSize',p);if(ts)ts.addEventListener('input',function(){$('#title').style.fontSize=ts.value+'px'});
+ var tc=$('#titleColor',p);if(tc)tc.addEventListener('input',function(){$('#title').style.color=tc.value});
+ var pc=$('#pageColor',p);if(pc)pc.addEventListener('input',function(){page.style.background=pc.value});
+ $$('[data-pagebg]',p).forEach(function(b){b.addEventListener('click',function(){page.style.background=b.getAttribute('data-pagebg')})});
+ var up=$('#upBtn',p);if(up)up.addEventListener('click',function(){$('#fileInput').click()});
+ var ap=$('#addPara2',p);if(ap)ap.addEventListener('click',addPara);
+ var aq=$('#addQuote2',p);if(aq)aq.addEventListener('click',addQuote);
+ var np=$('#newPost',p);if(np)np.addEventListener('click',function(){toast('Nova publicação em branco (prévia)')});
+}
+function addPara(){
+ var p=document.createElement('p');p.className='para';p.contentEditable='true';
+ p.textContent='Novo parágrafo…';$('#blocks').appendChild(p);p.focus();
+}
+function addQuote(){
+ var q=document.createElement('blockquote');q.contentEditable='true';
+ q.textContent='“Uma frase marcante…”';$('#blocks').appendChild(q);q.focus();
+}
+$('#addPara').addEventListener('click',addPara);
+$('#addQuote').addEventListener('click',addQuote);
+$('#title').addEventListener('input',function(){$('#pubName').textContent=$('#title').innerText.slice(0,42)||'sem título'});
+var coverMode=true;
+$('#cover').addEventListener('click',function(){coverMode=true;$('#fileInput').click()});
+$('#fileInput').addEventListener('change',function(e){
+ var f=e.target.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  if(coverMode){var c=$('#cover');c.style.backgroundImage='url('+r.result+')';c.innerHTML=''}
+  else addSticker('<img src="'+r.result+'" style="width:100%;height:100%;object-fit:contain">');
+  toast('Imagem adicionada');
+ };
+ r.readAsDataURL(f);e.target.value='';
+});
+$('#btnDraft').addEventListener('click',function(){
+ try{localStorage.setItem('hallyu-studio-blog:rascunho',JSON.stringify({
+  titulo:$('#title').innerText,subtitulo:$('#subtitle').innerText,
+  corpo:$('#blocks').innerHTML}))}catch(e){}
+ toast('Rascunho salvo neste navegador');
+});
+$('#btnPublish').addEventListener('click',function(){toast('Prévia: publicar liga no site na etapa de integração')});
+$('#btnPreview').addEventListener('click',function(){
+ $$('.sticker').forEach(function(s){s.classList.remove('sel')});
+ toast('Pré-visualização: é assim que o leitor vê');
+ window.scrollTo(0,0);
+});
+renderPanel();
+})();
+</script>
+</body>
+</html>
