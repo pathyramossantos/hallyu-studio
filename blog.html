@@ -26,7 +26,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.78rem}
 .chip.on{border-color:var(--gold);color:var(--gold2)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{background:#f5f0e8;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border:2px solid transparent}
 .tile:hover{border-color:var(--gold)}
 .tile svg{width:62%;height:62%}
@@ -51,6 +51,9 @@ blockquote{border-left:3px solid var(--gold);padding:6px 0 6px 18px;font-family:
 .sticker.sel{outline:2px dashed var(--gold2);outline-offset:3px}
 .sticker .x{position:absolute;top:-12px;right:-12px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241a05;border:none;cursor:pointer;font-weight:700;display:none}
 .sticker.sel .x{display:block}
+.sticker .rot{position:absolute;top:-34px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#17141f;border:2px solid var(--gold2);cursor:grab;display:none}
+.sticker .rot::after{content:'';position:absolute;left:50%;top:20px;width:2px;height:12px;background:var(--gold2);transform:translateX(-50%)}
+.sticker.sel .rot{display:block}
 .addblock{display:block;margin:8px auto 0;background:none;border:1px dashed var(--border);color:var(--text2);border-radius:999px;padding:8px 18px;cursor:pointer}
 .addblock:hover{color:var(--gold2);border-color:var(--gold)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--gold);color:var(--text);padding:12px 22px;border-radius:999px;display:none;z-index:50}
@@ -150,7 +153,7 @@ function addSticker(html){
  var d=document.createElement('div');
  d.className='sticker sel';
  d.style.cssText='left:44%;top:340px;width:92px;height:92px;z-index:6';
- d.innerHTML=html+'<button type="button" class="x" aria-label="Remover">×</button>';
+ d.innerHTML=html+'<span class="rot" title="Girar"></span><button type="button" class="x" aria-label="Remover">×</button>';
  page.appendChild(d);
  wireSticker(d);
  toast('Elemento adicionado — arraste para posicionar');
@@ -161,7 +164,16 @@ function wireSticker(d){
   $$('.sticker').forEach(function(s){s.classList.remove('sel')});
   d.classList.add('sel');
   var sx=e.clientX,sy=e.clientY,ox=d.offsetLeft,oy=d.offsetTop;
-  function move(ev){d.style.left=(ox+ev.clientX-sx)+'px';d.style.top=(oy+ev.clientY-sy)+'px'}
+  var rotating=!!e.target.closest('.rot');
+  var r0=d.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;
+  var startAngle=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+  var startRot=parseFloat(d.dataset.rot||'0');
+  function move(ev){
+   if(rotating){
+    var ang=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;
+    var rot=Math.round(startRot+ang-startAngle);
+    d.dataset.rot=rot;d.style.transform='rotate('+rot+'deg)';
+   }else{d.style.left=(ox+ev.clientX-sx)+'px';d.style.top=(oy+ev.clientY-sy)+'px'}}
   function up(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)}
   document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
   e.preventDefault();
