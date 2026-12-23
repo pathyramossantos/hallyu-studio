@@ -4401,7 +4401,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       again.focus();
       try { again.setSelectionRange(pos, pos); } catch (e) {}
     });
-    $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
+    $$('.acc-item[data-cat] > .acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var cat = head.parentElement.getAttribute('data-cat');
         state.openCategory = state.openCategory === cat ? null : cat;
