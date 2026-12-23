@@ -3270,7 +3270,7 @@ input[type=range]{accent-color:var(--gold)}
   var GRUPOS = [
     { id: 'arcoiris', nome: 'Arco-íris', tipos: [
         ['suave', 'Suave'], ['iridescente', 'Iridescente'], ['prismatico', 'Prismático']],
-      padrao: { tipo: 'suave', intensidade: 45, saturacao: 120, escala: 100, velocidade: 50 },
+      padrao: { tipo: 'suave', intensidade: 75, saturacao: 160, escala: 100, velocidade: 50 },
       sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 200, '%'],
         ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, '']] },
     { id: 'brilho', nome: 'Brilho e iluminação', tipos: [
@@ -3287,7 +3287,7 @@ input[type=range]{accent-color:var(--gold)}
     { id: 'holografico', nome: 'Holográfico', tipos: [
         ['iridescente', 'Iridescente'], ['prismatico', 'Prismático'], ['perolado', 'Perolado'],
         ['estrelado', 'Estrelado'], ['glitter', 'Glitter holográfico']],
-      padrao: { tipo: 'iridescente', intensidade: 55, saturacao: 130, escala: 100, velocidade: 50, inclinacao: 70 },
+      padrao: { tipo: 'iridescente', intensidade: 80, saturacao: 170, escala: 100, velocidade: 50, inclinacao: 70 },
       sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 220, '%'],
         ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, ''],
         ['inclinacao', 'Resposta à inclinação', 0, 100, '%']] },
@@ -3341,8 +3341,8 @@ input[type=range]{accent-color:var(--gold)}
     var stops = c.tipo === 'prismatico'
       ? 'red,orange,yellow,green,cyan,blue,violet,red'
       : c.tipo === 'iridescente'
-        ? '#ffd6e8,#c8f4ff,#e6ffd6,#fff3c8,#ffd6e8'
-        : '#ffb3c8,#ffe3b3,#c8ffd6,#b3e5ff,#d9b3ff,#ffb3c8';
+        ? '#ff9ecb,#7ee8ff,#a8ffb0,#ffe29e,#ff9ecb'
+        : '#ff8fb8,#ffc46b,#8fffb0,#6bc8ff,#c49eff,#ff8fb8';
     return 'linear-gradient(115deg,' + stops + ')';
   }
   function glitterTile(c) {
@@ -3397,7 +3397,7 @@ input[type=range]{accent-color:var(--gold)}
       st.background = rainbowCSS(c);
       st.backgroundSize = (220 * c.escala / 100) + '% 220%';
       st.opacity = c.intensidade / 100;
-      st.mixBlendMode = 'overlay';
+      st.mixBlendMode = 'soft-light';
       st.filter = 'saturate(' + c.saturacao + '%)';
       st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
     } else if (id === 'brilho') {
@@ -3428,7 +3428,7 @@ input[type=range]{accent-color:var(--gold)}
         ? 'linear-gradient(120deg,#fdfbf7,#f6e8f2,#e8f2fb,#fdfbf7)'
         : c.tipo === 'prismatico'
           ? 'repeating-linear-gradient(115deg,#ff9ecb,#ffe29e,#b6ffb0,#9ee8ff,#c9a8ff,#ff9ecb)'
-          : 'linear-gradient(115deg,#ffd6e8,#c8f4ff,#e6ffd6,#fff3c8,#e3d6ff,#ffd6e8)';
+          : 'linear-gradient(115deg,#ff9ecb,#7ee8ff,#a8ffb0,#ffe29e,#c49eff,#ff9ecb)';
       st.background = 'radial-gradient(circle at ' + px + '% ' + py +
         '%,rgba(255,255,255,.75),transparent 55%),' + base;
       if (c.tipo === 'glitter' || c.tipo === 'estrelado') {
@@ -3438,7 +3438,7 @@ input[type=range]{accent-color:var(--gold)}
       } else st.backgroundSize = (240 * c.escala / 100) + '% 240%';
       st.backgroundPosition = px + '% ' + py + '%';
       st.opacity = c.intensidade / 100;
-      st.mixBlendMode = c.tipo === 'perolado' ? 'soft-light' : 'overlay';
+      st.mixBlendMode = c.tipo === 'perolado' ? 'soft-light' : 'hard-light';
       st.filter = 'saturate(' + c.saturacao + '%) hue-rotate(' + hue + 'deg)';
       st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
     } else if (id === 'sombra') {
