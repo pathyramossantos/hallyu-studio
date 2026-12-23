@@ -561,7 +561,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R3</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R4</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -3462,18 +3462,26 @@ input[type=range]{accent-color:var(--gold)}
         st.backgroundSize = '260% 260%,auto,' + Math.round(120 * c.escala / 100) + 'px auto';
         st.backgroundRepeat = 'no-repeat,no-repeat,repeat';
       } else if (c.tipo === 'perolado') {
-        film = 'linear-gradient(' + ang + 'deg,#fdfbf7,#f6e8f2 30%,#e8f2fb 55%,#fdf3e3 80%,#f6e8f2)';
+        /* pérola: véu champagne acetinado, sem arco-íris */
+        film = 'linear-gradient(' + ang + 'deg,#fffaf0,#f7e7ee 35%,#eef4fb 60%,#fdf1dc)';
         st.backgroundImage = sheen + ',' + glow + ',' + film;
-        st.backgroundSize = '260% 260%,auto,' + (220 * c.escala / 100) + '% 220%';
+        st.backgroundSize = '260% 260%,auto,' + (200 * c.escala / 100) + '% 200%';
         st.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
-      } else if (c.tipo === 'estrelado' || c.tipo === 'glitter') {
-        /* estrelas incorporadas à superfície, reveladas pela luz */
-        film = 'linear-gradient(' + ang + 'deg,#dfe6ee,#f2e6f5 35%,#e2f2ea 65%,#eef0e6)';
+      } else if (c.tipo === 'estrelado') {
+        /* prata estrelada: estrelas na superfície sobre véu prateado frio */
+        film = 'linear-gradient(' + ang + 'deg,#cfd8e6,#e8eef7 40%,#d5dcea 70%,#eef2f8)';
         st.backgroundImage = sheen + ',' + glow + ',' +
-          glitterTile({ tipo: c.tipo === 'estrelado' ? 'estrelado' : 'holografico',
-            cor: '#ffffff', densidade: 70, tamanho: 34 }) + ',' + film;
-        st.backgroundSize = '260% 260%,auto,140px 140px,' + (220 * c.escala / 100) + '% 220%';
+          glitterTile({ tipo: 'estrelado', cor: '#ffffff', densidade: 95, tamanho: 60 }) +
+          ',' + film;
+        st.backgroundSize = '260% 260%,auto,180px 180px,' + (200 * c.escala / 100) + '% 200%';
         st.backgroundRepeat = 'no-repeat,no-repeat,repeat,no-repeat';
+      } else if (c.tipo === 'glitter') {
+        /* glitter holográfico: grãos cromáticos densos, sem película lisa */
+        st.backgroundImage = sheen + ',' + glow + ',' +
+          glitterTile({ tipo: 'holografico', cor: '#ffffff', densidade: 100, tamanho: 55 }) +
+          ',' + glitterTile({ tipo: 'metalico', cor: '#ffd9f2', densidade: 80, tamanho: 40 });
+        st.backgroundSize = '260% 260%,auto,120px 120px,90px 90px';
+        st.backgroundRepeat = 'no-repeat,no-repeat,repeat,repeat';
       } else {
         /* iridescente: transição suave rosa/azul/violeta/verde/dourado */
         film = 'linear-gradient(' + ang + 'deg,#ff7ec2,#4fc8ff 28%,#a86bff 50%,#4dff9d 72%,#ffc44d)';
