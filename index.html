@@ -1126,7 +1126,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
         '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg></button>' +
         '</span>' +
         '<span class="box-text">' + esc(b.text) + '</span>' +
-        '<span class="resize-handle" title="Redimensionar"></span>';
+        '<span class="resize-handle" title="Redimensionar"></span>' +
+        (b.id === state.selectedId && !b.locked ? '<span class="grafico-rotate" data-handle="rotate" title="Girar"></span>' : '');
       stage.appendChild(el);
       wireBox(el, b);
     });
@@ -1138,9 +1139,17 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       selectBox(b.id);
       if (b.locked) return;
       var resizing = !!e.target.closest('.resize-handle');
+      var rotating = !!e.target.closest('.grafico-rotate');
       var startX = e.clientX, startY = e.clientY, ox = b.x, oy = b.y, ow = b.w;
+      var rect0 = el.getBoundingClientRect();
+      var cx = rect0.left + rect0.width / 2, cy = rect0.top + rect0.height / 2;
+      var startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+      var startRot = b.rotation || 0;
       var move = function (ev) {
-        if (resizing) {
+        if (rotating) {
+          var ang = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+          b.rotation = Math.round(((startRot + ang - startAngle + 540) % 360) - 180);
+        } else if (resizing) {
           b.w = Math.max(70, ow + (ev.clientX - startX));
         } else {
           b.x = ox + (ev.clientX - startX);
