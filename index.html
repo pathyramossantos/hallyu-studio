@@ -4334,6 +4334,12 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       d.setAttribute('data-grafico', item.id);
       d.style.left = item.x + '%'; d.style.top = item.y + '%';
       d.style.width = item.w + '%'; d.style.opacity = item.opacidade / 100;
+      if (item.profundidade) {
+        var sombras = [];
+        for (var pi = 1; pi <= item.profundidade; pi++) sombras.push('drop-shadow(0 ' + pi + 'px 0 #ffffff)');
+        sombras.push('drop-shadow(0 ' + (item.profundidade + 6) + 'px 12px rgba(0,0,0,.45))');
+        d.dataset.profundidade = sombras.join(' ');
+      }
       d.style.display = item.hidden ? 'none' : '';
       if (!item.svg && !(el && el.svg) && item.cores.length && item.recolorivel) {
         var hex = item.cores[0];
@@ -4348,6 +4354,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         }
         d.style.filter = 'invert(0.45) sepia(1) saturate(6) hue-rotate(' + (hue - 40) + 'deg) brightness(1.05)';
       }
+      if (d.dataset.profundidade) d.style.filter = (d.style.filter ? d.style.filter + ' ' : '') + d.dataset.profundidade;
       d.style.transform = 'rotate(' + item.rot + 'deg) scale(' +
         (item.flipH ? -1 : 1) + ',' + (item.flipV ? -1 : 1) + ')';
       d.innerHTML = artHtml(el, item.cores) +
@@ -4522,7 +4529,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       html += '<div class="el-edit"><h4>' + esc(el.nome) + '</h4>' +
         slider('opacidade', 'Opacidade', item.opacidade, 5, 100, '%') +
         slider('rot', 'Rotação', item.rot, -180, 180, '°') +
-        slider('w', 'Tamanho', Math.round(item.w), 4, 100, '%');
+        slider('w', 'Tamanho', Math.round(item.w), 4, 100, '%') +
+        slider('profundidade', 'Profundidade 3D', item.profundidade || 0, 0, 16, 'px');
       var coresEdit = item.cores.length ? item.cores : ['#f27ba7'];
       html += '<div class="el-cores">' + coresEdit.map(function (c, i) {
         return '<label>Cor' + (coresEdit.length > 1 ? ' ' + (i + 1) : '') +
