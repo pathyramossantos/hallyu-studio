@@ -5926,12 +5926,15 @@ window.HallyuRaridade={
       } else if (r.box.classList.contains('text-box')) {
         var cs = getComputedStyle(r.box);
         var familia = cs.fontFamily.split(',')[0].trim();
-        ctx.font = cs.fontSize + ' ' + familia;
-        ctx.fillStyle = cs.color; ctx.textAlign = 'center';
-        (r.box.querySelector('.box-text')||r.box).innerText.split('\n').forEach(function (linha, i) {
-          ctx.fillText(linha, r.x - minX + r.w / 2,
-            r.y - minY + parseFloat(cs.fontSize) * (i + 1));
-        });
+        var texto = (r.box.querySelector('.box-text') || r.box).innerText;
+        var svgTxt = '<svg xmlns="http://www.w3.org/2000/svg" width="' + r.w + '" height="' + r.h + '">' +
+          '<text x="50%" y="' + parseFloat(cs.fontSize) + '" text-anchor="middle" ' +
+          'font-family=' + familia + ' font-size="' + parseFloat(cs.fontSize) + '" ' +
+          'fill="' + cs.color + '" stroke="#ffffff" stroke-width="6" paint-order="stroke" ' +
+          'stroke-linejoin="round">' +
+          texto.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text></svg>';
+        var ti = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgTxt));
+        if (ti) ctx.drawImage(ti, r.x - minX, r.y - minY, r.w, r.h);
       }
     }
     var dataUrl = canvas.toDataURL('image/png');
