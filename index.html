@@ -742,6 +742,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="5.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
       Elementos
     </button>
+    <button type="button" data-section="biblioteca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
+      Biblioteca
+    </button>
     <button type="button" data-section="texto">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6V4h16v2M12 4v16m-3 0h6"/></svg>
       Texto
@@ -884,6 +888,11 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
           os painéis — Design, efeitos, elementos, molduras e selo de raridade
           agem direto sobre a arte ativa.</p>
         <div id="stageSlotElementos"></div>
+      </div></section>
+    <section class="view" data-view="biblioteca">
+      <div class="workspace-wrap">
+        <p class="workspace-hint">Biblioteca de elementos gráficos e busca gratuita de PNG e SVG para criar seus stickers e colecionáveis.</p>
+        <div id="stageSlotBiblioteca"></div>
       </div></section>
     <section class="view" data-view="texto">
       <div class="workspace-wrap">
@@ -1834,6 +1843,14 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       }));
     }
   };
+
+// Clicar fora da imagem some com a caixa de comando.
+document.addEventListener('pointerdown', function (e) {
+  if (!state.selectedId) return;
+  if (e.target.closest && (e.target.closest('.image-box') || e.target.closest('.panel') || e.target.closest('.rail'))) return;
+  state.selectedId = null;
+  renderInstances();
+});
 })();
 
 </script>
@@ -3828,6 +3845,19 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
     $$('.fx-layer', stage).forEach(function (el, i) {
       el.style.zIndex = 40 + i;
+      /* Stickers: efeito só na imagem, recortado pela transparência dela */
+      if (stage.getAttribute('data-type') === 'Stickers' && window.HallyuUploads) {
+        var insts = window.HallyuUploads.getInstances();
+        if (insts.length) {
+          var masks = insts.map(function (inst) { return 'url(' + inst.dataUrl + ')'; }).join(',');
+          var poss = insts.map(function (inst) { return inst.x + 'px ' + inst.y + 'px'; }).join(',');
+          var sizes = insts.map(function (inst) { return inst.w + 'px auto'; }).join(',');
+          el.style.webkitMaskImage = masks; el.style.maskImage = masks;
+          el.style.webkitMaskPosition = poss; el.style.maskPosition = poss;
+          el.style.webkitMaskSize = sizes; el.style.maskSize = sizes;
+          el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat';
+        }
+      }
     });
   }
 
@@ -5195,6 +5225,7 @@ window.HallyuRaridade={
     inicio:    { titulo: 'Início',    painel: null },
     modelos:   { titulo: 'Modelos' },
     elementos: { titulo: 'Elementos' },
+    biblioteca: { titulo: 'Biblioteca' },
     texto:     { titulo: 'Texto' },
     uploads:   { titulo: 'Uploads' },
     camadas:   { titulo: 'Camadas' },
@@ -5396,6 +5427,13 @@ window.HallyuRaridade={
   function renderPanel(id) {
     if (id === 'modelos') { renderModelos(); return; }
     if (id === 'elementos') { renderElementos(); return; }
+    if (id === 'biblioteca') {
+      $('#panelInner').innerHTML = '<h2 class="panel-title">Biblioteca</h2>' +
+        '<p class="panel-sub">Elementos gráficos oficiais e busca gratuita de PNG e SVG.</p>' +
+        '<div id="bibliotecaHost"></div>';
+      if (window.HallyuElementos) window.HallyuElementos.renderPanel(document.getElementById('bibliotecaHost'));
+      return;
+    }
     if (id === 'texto') { window.HallyuTexto.renderPanel(); return; }
     if (id === 'uploads') { window.HallyuUploads.renderPanel(); return; }
     if (id === 'camadas') { window.HallyuCamadas.renderPanel(); return; }
@@ -5442,6 +5480,7 @@ window.HallyuRaridade={
     if (id === 'projetos') document.getElementById('stageSlotProjetos').appendChild(stage);
     if (id === 'modelos') document.getElementById('stageSlotModelos').appendChild(stage);
     if (id === 'elementos') document.getElementById('stageSlotElementos').appendChild(stage);
+    if (id === 'biblioteca') document.getElementById('stageSlotBiblioteca').appendChild(stage);
     if (id === 'texto') window.HallyuTexto.renderStage();
     if (id === 'uploads') window.HallyuUploads.renderInstances();
     if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
