@@ -745,13 +745,11 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     <span class="lbl">Administração</span>
   </button>
   <div class="brand">
-    <span class="seal kr" aria-hidden="true">韓</span>
     <h1>Hallyu Studio<small>Editor de colecionáveis</small></h1>
   </div>
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">RARIDADE-001</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -769,7 +767,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
   </div>
   <div class="divider" aria-hidden="true"></div>
   <div class="group">
-    <button class="btn" type="button" disabled title="Pré-visualizar (disponível com os editores)">
+    <button class="btn" type="button" id="btnPreview" title="Pré-visualizar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
       <span class="lbl">Pré-visualizar</span>
     </button>
@@ -5794,6 +5792,7 @@ window.HallyuRaridade={
     var o = document.getElementById('tresdOverlay');
     if (o) o.remove();
   }
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#btnPreview'))abrir();});
   window.Hallyu3D = { abrir: abrir, fechar: fechar };
 })();
 
