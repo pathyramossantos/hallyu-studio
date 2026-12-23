@@ -3981,7 +3981,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           else hue = (r - g) / (mx - mn) + 4;
           hue = Math.round(hue * 60); if (hue < 0) hue += 360;
         }
-        d.style.filter = 'invert(0.85) sepia(1) saturate(4) hue-rotate(' + (hue - 40) + 'deg)';
+        d.style.filter = 'invert(0.45) sepia(1) saturate(6) hue-rotate(' + (hue - 40) + 'deg) brightness(1.05)';
       }
       d.style.transform = 'rotate(' + item.rot + 'deg) scale(' +
         (item.flipH ? -1 : 1) + ',' + (item.flipV ? -1 : 1) + ')';
