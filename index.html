@@ -5260,7 +5260,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   if(!panel||!handle) return;
   const KEY='hallyu-studio-novo:largura-painel';
   const saved=parseInt(localStorage.getItem(KEY)||'',10);
-  if(saved>=220&&saved<=560) document.documentElement.style.setProperty('--panel',saved+'px');
+  if(saved>=220&&saved<=560) applyW(saved);
+  function applyW(w){panel.style.width=w+'px';panel.style.flexBasis=w+'px';document.documentElement.style.setProperty('--panel',w+'px');}
   let startX=0,startW=0,dragging=false;
   handle.addEventListener('pointerdown',e=>{
     dragging=true;startX=e.clientX;startW=panel.getBoundingClientRect().width;
@@ -5270,7 +5271,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   handle.addEventListener('pointermove',e=>{
     if(!dragging) return;
     const w=Math.max(220,Math.min(560,startW+(e.clientX-startX)));
-    document.documentElement.style.setProperty('--panel',w+'px');
+    applyW(w);
   });
   const end=()=>{
     if(!dragging) return;dragging=false;
@@ -5280,7 +5281,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   handle.addEventListener('pointerup',end);
   handle.addEventListener('pointercancel',end);
   handle.addEventListener('dblclick',()=>{
-    document.documentElement.style.removeProperty('--panel');
+    panel.style.width='';panel.style.flexBasis='';document.documentElement.style.removeProperty('--panel');
     localStorage.removeItem(KEY);
   });
 })();
