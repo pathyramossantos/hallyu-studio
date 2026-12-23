@@ -289,7 +289,29 @@ $('#addPara').addEventListener('click',addPara);
 $('#addQuote').addEventListener('click',addQuote);
 $('#title').addEventListener('input',function(){$('#pubName').textContent=$('#title').innerText.slice(0,42)||'sem título'});
 var coverMode=true;
-$('#cover').addEventListener('click',function(){coverMode=true;$('#fileInput').click()});
+var coverPos={x:50,y:50},coverZoom=100;
+$('#cover').addEventListener('click',function(e){
+ if($('#cover').style.backgroundImage&&e.detail===1)return;
+ coverMode=true;$('#fileInput').click()});
+$('#cover').addEventListener('dblclick',function(){coverMode=true;$('#fileInput').click()});
+$('#cover').addEventListener('pointerdown',function(e){
+ if(!$('#cover').style.backgroundImage)return;
+ var sx=e.clientX,sy=e.clientY,ox=coverPos.x,oy=coverPos.y,moved=false;
+ function move(ev){
+  moved=true;
+  coverPos.x=Math.max(0,Math.min(100,ox-(ev.clientX-sx)/4));
+  coverPos.y=Math.max(0,Math.min(100,oy-(ev.clientY-sy)/4));
+  $('#cover').style.backgroundPosition=coverPos.x+'% '+coverPos.y+'%';
+ }
+ function up(){document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)}
+ document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+});
+$('#cover').addEventListener('wheel',function(e){
+ if(!$('#cover').style.backgroundImage)return;
+ e.preventDefault();
+ coverZoom=Math.max(100,Math.min(300,coverZoom+(e.deltaY<0?10:-10)));
+ $('#cover').style.backgroundSize=coverZoom+'%';
+},{passive:false});
 $('#fileInput').addEventListener('change',function(e){
  var f=e.target.files[0];if(!f)return;
  var r=new FileReader();
