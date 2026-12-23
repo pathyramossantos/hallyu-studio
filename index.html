@@ -5897,7 +5897,7 @@ window.HallyuRaridade={
     }
     var dataUrl = canvas.toDataURL('image/png');
     rects.forEach(function (r) {
-      var id = r.box.getAttribute('data-instance') || r.box.getAttribute('data-item') ||
+      var id = r.box.getAttribute('data-instance') || r.box.getAttribute('data-grafico') ||
         r.box.getAttribute('data-box');
       [window.HallyuUploads && window.HallyuUploads.getInstances(),
        window.HallyuElementos && window.HallyuElementos.getItems(),
