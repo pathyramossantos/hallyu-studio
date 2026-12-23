@@ -590,6 +590,9 @@ input[type=range]{accent-color:var(--gold)}
 .el-edit .fx-slider input[type=range]{width:100%;accent-color:#c9a84c}
 .grafico-rotate{position:absolute;left:50%;top:-34px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:1.5px solid #c9a84c;background:#17131f;cursor:grab;z-index:5}
 .grafico-rotate::after{content:"";position:absolute;left:50%;top:16px;width:1.5px;height:18px;background:#c9a84c}
+.el-thumb{background:#f5f0e8}
+.el-thumb small{color:#4a4258;opacity:1}
+.el-fonte{display:block;font-size:9.5px;color:#8a6d1f;margin-top:2px}
 
 </style>
 </head>
@@ -3853,7 +3856,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var CATS = ['Favoritos', 'Romance', 'Celestial', 'Cultura coreana', 'Decorativos',
     'Florais', 'Kawaii', 'Música e K-pop', 'Premium', 'Sazonais', 'Haru e Nari'];
-  var state = { frente: [], verso: [], face: 'frente', selectedId: null,
+  var state = { frente: [], verso: [], face: 'frente', selectedId: null, tipo: 'todos',
     cat: 'Romance', busca: '', secao: 'biblioteca', formato: 'todos', licenca: 'todas', limite: 24 };
   var favs = [];
   try { favs = JSON.parse(localStorage.getItem('hallyu-studio-novo:favoritos') || '[]'); } catch (e) {}
@@ -3936,10 +3939,33 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     jobs.push(fetch('https://api.iconify.design/search?query=' +
       encodeURIComponent(traduzir(termo)) + '&limit=' + state.limite).then(function (r) { return r.json(); })
       .then(function (j) {
+        var prefixes = {};
         (j.icons || []).forEach(function (ic) {
           var parts = ic.split(':');
+          prefixes[parts[0]] = true;
+          var orn = /ornament|flourish|decoration|frame|border/.test(parts[1]);
+          var ilu = /^(noto|twemoji|openmoji|emojione|fxemoji|fluent-emoji|streamline-emojis|noto-v1)/.test(parts[0]);
           externos.push({ src: 'https://api.iconify.design/' + parts[0] + '/' + parts[1] + '.svg',
-            nome: parts[1].replace(/-/g, ' '), fonte: 'Iconify', formato: 'vetor', licenca: 'coleção aberta' });
+            nome: parts[1].replace(/-/g, ' '), fonte: 'Iconify', formato: 'vetor',
+            prefixo: parts[0], tipo: orn ? 'ornamento' : ilu ? 'ilustração' : 'ícone',
+            licenca: 'verificando…' });
+        });
+        Object.keys(prefixes).forEach(function (pfx) {
+          fetch('https://api.iconify.design/collections?prefix=' + pfx)
+            .then(function (r) { return r.json(); }).then(function (cj) {
+              var info = cj[pfx]; if (!info) return;
+              externos.forEach(function (e) {
+                if (e.prefixo === pfx) {
+                  e.licenca = (info.license && (info.license.spdx || info.license.title)) || '—';
+                  e.autor = info.author ? info.author.name : '';
+                  e.colecao = info.name || pfx;
+                  e.fonteUrl = (info.license && info.license.url) ||
+                    (info.author && info.author.url) || '';
+                }
+              });
+              var h4 = document.getElementById('elementosHost');
+              if (h4) renderPanel(h4);
+            }).catch(function () {});
         });
       }).catch(function () {}));
     jobs.push(fetch('https://api.openverse.org/v1/images/?q=' +
@@ -3948,7 +3974,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         (j.results || []).forEach(function (im) {
           externos.push({ src: im.thumbnail || im.url, full: im.url,
             nome: im.title || termo, fonte: 'Openverse',
-            formato: 'imagem', autor: im.creator || '', licenca: (im.license || '').toUpperCase() });
+            formato: 'imagem', tipo: 'imagem transparente', autor: im.creator || '', fonteUrl: im.foreign_landing_url || '', licenca: (im.license || '').toUpperCase() });
         });
       }).catch(function () {}));
     Promise.all(jobs).then(function () {
@@ -4099,6 +4125,11 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       [['todas', 'Licenças compatíveis'], ['cc0', 'Só CC0/domínio público']]
         .map(function (o) { return '<option value="' + o[0] + '"' +
           (state.licenca === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+      '</select></div><div class="el-filtros"><select data-el-tipo>' +
+      [['todos', 'Todos os tipos'], ['ícone', 'Ícones simples'], ['ilustração', 'Ilustrações'],
+       ['ornamento', 'Ornamentos'], ['imagem transparente', 'Imagens transparentes']]
+        .map(function (o) { return '<option value="' + o[0] + '"' +
+          (state.tipo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
       '</select></div>' +
       '<p class="fx-note">Fontes: Iconify (vetores) e Openverse (imagens CC). ' +
       'Busca em português ou inglês; licença em cada resultado.</p>';
@@ -4106,6 +4137,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     if (erroBusca) html += '<p class="fx-note">' + erroBusca + '</p>';
     var visiveis = externos.filter(function (e) {
       if (state.formato !== 'todos' && e.formato !== state.formato) return false;
+      if (state.tipo !== 'todos' && e.tipo !== state.tipo) return false;
       if (state.licenca === 'cc0' && e.fonte === 'Openverse' &&
         ['CC0', 'PDM'].indexOf(e.licenca) < 0) return false;
       return true;
@@ -4115,7 +4147,10 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         var i = externos.indexOf(e);
         return '<div class="el-thumb" data-el-ext="' + i + '" title="' + esc(e.nome) + '">' +
           '<span class="el-art"><img alt="" loading="lazy" src="' + e.src + '"></span>' +
-          '<small>' + esc(e.fonte) + (e.licenca ? ' · ' + esc(e.licenca) : '') + '</small></div>';
+          '<small>' + esc(e.tipo || '') + ' · ' + esc(e.licenca || '') +
+          (e.autor ? ' · ' + esc(e.autor) : '') + '</small>' +
+          (e.fonteUrl ? '<a class="el-fonte" href="' + e.fonteUrl +
+            '" target="_blank" rel="noopener" data-el-fonte>fonte/licença</a>' : '') + '</div>';
       }).join('') + '</div>' +
       '<button type="button" class="el-mais" data-el-mais>Carregar mais resultados</button>';
     }
@@ -4196,6 +4231,13 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         state.secao = b.getAttribute('data-el-secao'); renderPanel(host);
       });
     });
+    $$('[data-el-fonte]', host).forEach(function (a) {
+      a.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    });
+    var selTipo = $('[data-el-tipo]', host);
+    if (selTipo) selTipo.addEventListener('change', function () {
+      state.tipo = selTipo.value; renderPanel(host);
+    });
     var selFormato = $('[data-el-formato]', host);
     if (selFormato) selFormato.addEventListener('change', function () {
       state.formato = selFormato.value; renderPanel(host);
@@ -4219,7 +4261,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       t.addEventListener('click', function () {
         var e = externos[+t.getAttribute('data-el-ext')];
         if (!e) return;
-        var origem = e.fonte + ' · ' + e.licenca + (e.autor ? ' · ' + e.autor : '');
+        var origem = e.fonte + (e.colecao ? ' · ' + e.colecao : '') + ' · ' + e.licenca +
+          (e.autor ? ' · ' + e.autor : '') + (e.fonteUrl ? ' · ' + e.fonteUrl : '');
         if (e.formato === 'vetor') {
           fetch(e.src).then(function (r) { return r.text(); }).then(function (svg) {
             var item = insertExternal(null, e.nome, origem);
