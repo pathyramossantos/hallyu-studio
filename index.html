@@ -3945,32 +3945,35 @@ document.addEventListener('pointerdown', function (e) {
     });
     /* ordem final: efeitos acima da foto/papel, abaixo dos textos */
     if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
-    $$('.fx-layer', stage).forEach(function (el, i) {
-      el.style.zIndex = 40 + i;
-      /* Stickers: efeito só na imagem, recortado pela transparência dela */
-      if (stage.getAttribute('data-type') === 'Stickers') {
-        var insts = (window.HallyuUploads ? window.HallyuUploads.getInstances() : [])
-          .map(function (i) { return { dataUrl: i.dataUrl, x: i.x, y: i.y, w: i.w }; });
-        if (window.HallyuElementos && window.HallyuElementos.getItems) {
-          var sw = stage.clientWidth || 460;
-          window.HallyuElementos.getItems().filter(function (i) { return !i.hidden && (i.src || i.svg || i.img); })
-            .forEach(function (i) {
-              insts.push({ dataUrl: i.src || i.img || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(i.svg)),
-                x: i.x / 100 * sw, y: i.y / 100 * sw, w: i.w / 100 * sw });
-            });
-        }
-        if (insts.length) {
-          var masks = insts.map(function (inst) { return 'url("' + inst.dataUrl + '")'; }).join(',');
-          var poss = insts.map(function (inst) { return inst.x + 'px ' + inst.y + 'px'; }).join(',');
-          var sizes = insts.map(function (inst) { return inst.w + 'px auto'; }).join(',');
-          el.style.webkitMaskImage = masks; el.style.maskImage = masks;
-          el.style.webkitMaskPosition = poss; el.style.maskPosition = poss;
-          el.style.webkitMaskSize = sizes; el.style.maskSize = sizes;
-          el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat';
-          el.style.maskMode = 'alpha'; el.style.webkitMaskMode = 'alpha';
-        }
-      }
-    });
+    var fxLayers = $$('.fx-layer', stage);
+    fxLayers.forEach(function (el, i) { el.style.zIndex = 40 + i; });
+    /* Stickers: efeito preso dentro de cada imagem, recortado por ela */
+    $$('.fx-inside', stage).forEach(function (el) { el.remove(); });
+    if (stage.getAttribute('data-type') === 'Stickers' && fxLayers.length) {
+      fxLayers.forEach(function (el) { el.style.display = 'none'; });
+      $$('.grafico-item, .image-box', stage).forEach(function (box) {
+        var img = box.querySelector('img, svg');
+        if (!img) return;
+        fxLayers.forEach(function (src) {
+          var inside = src.cloneNode(true);
+          inside.className = 'fx-inside';
+          inside.style.cssText = src.getAttribute('style') || '';
+          inside.style.display = 'block';
+          inside.style.position = 'absolute';
+          inside.style.inset = '0';
+          inside.style.pointerEvents = 'none';
+          inside.style.zIndex = '5';
+          if (img.tagName === 'IMG' && img.src) {
+            var m = 'url("' + img.src + '")';
+            inside.style.webkitMaskImage = m; inside.style.maskImage = m;
+            inside.style.webkitMaskSize = '100% 100%'; inside.style.maskSize = '100% 100%';
+            inside.style.maskMode = 'alpha';
+          }
+          box.style.position = box.style.position || 'absolute';
+          box.appendChild(inside);
+        });
+      });
+    }
   }
 
   /* inclinação: reflexo interativo e holografia respondem ao movimento */
