@@ -189,7 +189,17 @@ function renderPanel(){
   '<button class="btn btn-gold" style="width:100%" id="newPost">＋ Nova publicação</button>'+
   '<p class="sub" style="margin-top:16px">Nenhum rascunho salvo ainda nesta prévia.</p>';
  }else if(section==='texto'){
-  h='<h2>Texto</h2><p class="sub">Clique em qualquer texto da página para escrever. Use os estilos abaixo no título.</p>'+
+  h='<h2>Texto</h2><p class="sub">Selecione um trecho na página e formate aqui.</p>'+
+  '<div class="chips" id="fmtBar">'+
+  [['bold','<b>N</b>','Negrito'],['italic','<i>I</i>','Itálico'],['underline','<u>S</u>','Sublinhado'],['strikeThrough','<s>T</s>','Tachado'],
+   ['justifyLeft','⇤','Esquerda'],['justifyCenter','↔','Centralizado'],['justifyRight','⇥','Direita'],['justifyFull','☰','Justificado'],
+   ['insertUnorderedList','• Lista','Lista'],['insertOrderedList','1. Lista','Numerada'],
+   ['removeFormat','Limpar','Limpar formatação']].map(function(b){
+    return '<button class="chip" data-fmt="'+b[0]+'" title="'+b[2]+'">'+b[1]+'</button>'}).join('')+'</div>'+
+  '<div class="field"><label>Tamanho do trecho</label><input type="range" id="selSize" min="12" max="48" value="17"></div>'+
+  '<div class="field"><label>Cor do trecho</label><input type="color" id="selColor" value="#e8c96a"></div>'+
+  '<div class="field"><label>Link</label><input id="linkUrl" placeholder="https://..."></div>'+
+  '<button class="btn" id="linkBtn" style="width:100%;margin-bottom:16px">Inserir link no trecho</button>'+
   '<div class="field"><label>Fonte do título</label><select id="titleFont">'+
   ['Playfair Display','DM Sans','Georgia','Verdana'].map(function(f){return '<option>'+f+'</option>'}).join('')+'</select></div>'+
   '<div class="field"><label>Tamanho do título</label><input type="range" id="titleSize" min="26" max="64" value="40"></div>'+
@@ -236,6 +246,16 @@ function renderPanel(){
  '<label style="display:flex;gap:8px;align-items:center;font-size:.88rem"><input type="checkbox" id="spoiler"> Contém spoilers</label>';
  p.innerHTML=h;
  $$('.tile[data-shape]',p).forEach(function(t){t.addEventListener('click',function(){addSticker(SHAPES[t.getAttribute('data-shape')])})});
+ $$('[data-fmt]',p).forEach(function(b){b.addEventListener('mousedown',function(e){
+  e.preventDefault();document.execCommand(b.getAttribute('data-fmt'),false,null)})});
+ var ss=$('#selSize',p);if(ss)ss.addEventListener('input',function(){
+  document.execCommand('fontSize',false,'7');
+  $$('font[size="7"]').forEach(function(f){f.removeAttribute('size');f.style.fontSize=ss.value+'px'})});
+ var sc=$('#selColor',p);if(sc)sc.addEventListener('input',function(){
+  document.execCommand('foreColor',false,sc.value)});
+ var lb=$('#linkBtn',p);if(lb)lb.addEventListener('mousedown',function(e){
+  e.preventDefault();var u=$('#linkUrl',p).value.trim();
+  if(u)document.execCommand('createLink',false,u)});
  var tf=$('#titleFont',p);if(tf)tf.addEventListener('change',function(){$('#title').style.fontFamily="'"+tf.value+"',serif"});
  var ts=$('#titleSize',p);if(ts)ts.addEventListener('input',function(){$('#title').style.fontSize=ts.value+'px'});
  var tc=$('#titleColor',p);if(tc)tc.addEventListener('input',function(){$('#title').style.color=tc.value});
