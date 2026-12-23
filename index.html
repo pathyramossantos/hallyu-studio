@@ -4341,15 +4341,17 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     return items().filter(function (i) { return i.id === state.selectedId; })[0] || null;
   }
 
-  function renderPanel(host) {
+  function renderPanel(host, completo) {
+    if (completo !== undefined) state.completo = completo;
+    completo = state.completo;
     var busca = state.busca.toLowerCase();
     var lista = lib().filter(function (e) {
       var naCat = state.cat === 'Favoritos' ? favs.indexOf(e.slug) >= 0 : e.cat === state.cat;
       return naCat && (!busca || (e.nome + ' ' + e.kw).toLowerCase().indexOf(busca) >= 0);
     });
     var html = '<div class="el-secoes">' +
-      [['biblioteca', 'Biblioteca Hallyu'], ['explorar', 'Explorar'],
-       ['favoritos', '★ Favoritos']].map(function (sec) {
+      [['biblioteca', 'Biblioteca Hallyu']].concat(completo ? [['explorar', 'Explorar']] : []).concat([
+       ['favoritos', '★ Favoritos']]).map(function (sec) {
         return '<button type="button" class="el-secao' +
           (state.secao === sec[0] ? ' active' : '') + '" data-el-secao="' + sec[0] +
           '">' + sec[1] + '</button>';
@@ -4372,7 +4374,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         '" data-el-fav="' + e.slug + '" aria-label="Favoritar ' + esc(e.nome) + '">★</button>' +
         '<small>' + esc(e.nome) + '</small></div>';
     });
-    html += '</div><div class="el-externa"><h4>Buscar na internet</h4>' +
+    html += '</div>';
+    if (completo) html += '<div class="el-externa"><h4>Buscar na internet</h4>' +
       '<div class="el-busca-ext"><input type="search" data-el-termo ' +
       'placeholder="Ex.: heart, star, sakura" value="' + esc(state.termo || '') + '">' +
       '<button type="button" data-el-buscar>Buscar</button></div>' +
@@ -4413,9 +4416,9 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       }).join('') + '</div>' +
       '<button type="button" class="el-mais" data-el-mais>Carregar mais resultados</button>';
     }
-    html += '</div>';
+    if (completo) html += '</div>';
     var giphyKey = localStorage.getItem('hallyu-studio-novo:giphy-key') || '';
-    html += '<div class="el-externa"><h4>Stickers do GIPHY</h4>' +
+    if (completo) html += '<div class="el-externa"><h4>Stickers do GIPHY</h4>' +
       '<div class="el-busca-ext"><input type="search" data-giphy-termo placeholder="Ex.: cat, heart, kawaii" value="' + esc(state.giphyTermo || '') + '">' +
       '<button type="button" data-giphy-buscar>Buscar</button></div>' +
       '<div class="el-busca-ext"><input type="password" data-giphy-key placeholder="Sua chave gratuita do GIPHY" value="' + esc(giphyKey) + '">' +
@@ -4432,7 +4435,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           '<small>GIPHY sticker</small></div>';
       }).join('') + '</div>';
     }
-    html += '</div>';
+    if (completo) html += '</div>';
     var item = selected();
     if (item) {
       var el = (item.src || item.svg) ? item : bySlug(item.slug);
@@ -5774,7 +5777,7 @@ window.HallyuRaridade={
       $('#panelInner').innerHTML = '<h2 class="panel-title">Biblioteca</h2>' +
         '<p class="panel-sub">Elementos gráficos oficiais e busca gratuita de PNG e SVG.</p>' +
         '<div id="bibliotecaHost"></div>';
-      if (window.HallyuElementos) window.HallyuElementos.renderPanel(document.getElementById('bibliotecaHost'));
+      if (window.HallyuElementos) window.HallyuElementos.renderPanel(document.getElementById('bibliotecaHost'), true);
       return;
     }
     if (id === 'texto') { window.HallyuTexto.renderPanel(); return; }
