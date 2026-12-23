@@ -310,14 +310,14 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
   letter-spacing:.24em;font-size:.62rem;font-weight:700;color:var(--gold);z-index:1}
 .stage .stage-seal{position:absolute;top:36px;left:0;right:0;text-align:center;
   font-size:1.5rem;z-index:1}
-.meta-layer{position:absolute;left:26px;right:26px;bottom:24px;z-index:10;text-align:center}
+.meta-layer{position:absolute;left:26px;right:26px;bottom:24px;z-index:61;text-align:center}
 .meta-layer .meta-nome{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;
   font-weight:600;color:var(--text);line-height:1.15}
 .meta-layer .meta-sub{margin-top:5px;font-size:.82rem;color:var(--text2);line-height:1.5}
 .meta-layer .meta-num{margin-top:9px;font-size:.68rem;letter-spacing:.2em;color:var(--gold)}
 .stage[data-type="Polaroides"] .meta-layer .meta-nome{color:#2a2118}
 .stage[data-type="Polaroides"] .meta-layer .meta-sub{color:#6b5f48}
-.text-box{position:absolute;z-index:9;min-width:60px;padding:6px 8px;border:1px solid transparent;
+.text-box{position:absolute;z-index:60;min-width:60px;padding:6px 8px;border:1px solid transparent;
   border-radius:6px;cursor:move;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;
   line-height:1.35;user-select:none;touch-action:none}
 .text-box:hover{border-color:var(--gold-dim)}
@@ -3508,6 +3508,9 @@ input[type=range]{accent-color:var(--gold)}
     });
     /* ordem final: efeitos acima da foto/papel, abaixo dos textos */
     if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
+    $$('.fx-layer', stage).forEach(function (el, i) {
+      el.style.zIndex = 40 + i;
+    });
   }
 
   /* inclinação: reflexo interativo e holografia respondem ao movimento */
