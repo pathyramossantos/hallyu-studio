@@ -5239,6 +5239,7 @@ function bindSelector(root){
 function renderStage(){
  var stage=document.querySelector('.stage'); if(!stage) return;
  var old=stage.querySelector('.selo-raridade'); if(old) old.remove();
+ if(stage.getAttribute('data-type')==='Stickers') return;
  var r=atual(), cor=corAtual();
  var el=document.createElement('div');
  el.className='selo-raridade'; el.textContent=r.nome.toUpperCase();
