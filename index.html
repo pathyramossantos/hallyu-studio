@@ -5925,6 +5925,53 @@ window.HallyuRaridade={
 
 </script>
 <script>
+(function () {
+  'use strict';
+  function linha(id, vertical) {
+    var stage = document.getElementById('stage');
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      el.style.cssText = 'position:absolute;background:#e879f9;z-index:90;pointer-events:none;' +
+        (vertical ? 'width:1px;top:0;bottom:0' : 'height:1px;left:0;right:0');
+      stage.appendChild(el);
+    }
+    return el;
+  }
+  function esconder() {
+    ['guiaV', 'guiaH'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  document.addEventListener('pointermove', function (ev) {
+    if (!ev.buttons) { esconder(); return; }
+    var box = ev.target.closest && ev.target.closest('.grafico-item, .image-box, .text-box');
+    var stage = document.getElementById('stage');
+    if (!box || !stage) { esconder(); return; }
+    var sr = stage.getBoundingClientRect(), r = box.getBoundingClientRect();
+    var cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height / 2;
+    var gv = linha('guiaV', true), gh = linha('guiaH', false);
+    var tol = 8;
+    if (Math.abs(cx - sr.width / 2) < tol) {
+      gv.style.display = 'block'; gv.style.left = (sr.width / 2) + 'px';
+      var novoLeft = sr.width / 2 - r.width / 2;
+      if (box.style.left.indexOf('%') > -1) box.style.left = (novoLeft / sr.width * 100) + '%';
+      else box.style.left = novoLeft + 'px';
+    } else gv.style.display = 'none';
+    if (Math.abs(cy - sr.height / 2) < tol) {
+      gh.style.display = 'block'; gh.style.top = (sr.height / 2) + 'px';
+      var novoTop = sr.height / 2 - r.height / 2;
+      if (box.style.top.indexOf('%') > -1) box.style.top = (novoTop / sr.height * 100) + '%';
+      else box.style.top = novoTop + 'px';
+    } else gh.style.display = 'none';
+  });
+  document.addEventListener('pointerup', esconder);
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
