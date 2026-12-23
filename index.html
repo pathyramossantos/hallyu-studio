@@ -3961,7 +3961,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     var stage = document.getElementById('stage'); if (!stage) return;
     $$('.grafico-item', stage).forEach(function (n) { n.remove(); });
     items().forEach(function (item) {
-      var el = item.src ? item : bySlug(item.slug); if (!el) return;
+      var el = (item.src || item.svg) ? item : bySlug(item.slug); if (!el) return;
       var d = document.createElement('div');
       d.className = 'grafico-item' + (item.id === state.selectedId ? ' selected' : '');
       d.setAttribute('data-grafico', item.id);
@@ -4105,7 +4105,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     html += '</div>';
     var item = selected();
     if (item) {
-      var el = item.src ? item : bySlug(item.slug);
+      var el = (item.src || item.svg) ? item : bySlug(item.slug);
       html += '<div class="el-edit"><h4>' + esc(el.nome) + '</h4>' +
         slider('opacidade', 'Opacidade', item.opacidade, 5, 100, '%') +
         slider('rot', 'Rotação', item.rot, -180, 180, '°') +
