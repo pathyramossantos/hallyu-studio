@@ -754,6 +754,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
       Uploads
     </button>
+    <button type="button" data-section="ferramentas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-.7-.7-2.1Z"/></svg>
+      Ferramentas
+    </button>
     <button type="button" data-section="camadas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
       Camadas
@@ -912,6 +916,11 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
           na composição. Arraste para mover e use o ponto dourado para redimensionar,
           sem deformar. Remover da composição não exclui o arquivo da biblioteca.</p>
         <div id="stageSlotUploads"></div>
+      </div></section>
+    <section class="view" data-view="ferramentas">
+      <div class="workspace-wrap">
+        <p class="workspace-hint">Cortar, remover fundo, ajustar e aprimorar a imagem selecionada — tudo no navegador, sem custo.</p>
+        <div id="stageSlotFerramentas"></div>
       </div></section>
     <section class="view" data-view="camadas">
       <div class="workspace-wrap">
@@ -5400,6 +5409,128 @@ window.HallyuRaridade={
 
 </script>
 <script>
+(function () {
+  'use strict';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$ (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var aj = { brilho: 100, contraste: 100, saturacao: 100, desfoque: 0, corte: 0 };
+  function inst() {
+    if (!window.HallyuUploads) return null;
+    var id = window.HallyuUploads.getSelectedId();
+    return window.HallyuUploads.getInstances().filter(function (i) { return i.id === id; })[0] ||
+      window.HallyuUploads.getInstances()[0] || null;
+  }
+  function aplicarCanvas(fn, done) {
+    var i = inst(); if (!i) { window.alert('Insira e selecione uma imagem primeiro.'); return; }
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      fn(c, img);
+      i.dataUrl = c.toDataURL('image/png');
+      window.HallyuUploads.renderInstances();
+      if (window.HallyuProjetos && window.HallyuProjetos.markDirty) window.HallyuProjetos.markDirty();
+      if (done) done();
+    };
+    img.src = i.dataUrl;
+  }
+  function comFiltro(filtro) {
+    aplicarCanvas(function (c, img) {
+      c.width = img.width; c.height = img.height;
+      var ctx = c.getContext('2d');
+      ctx.filter = filtro;
+      ctx.drawImage(img, 0, 0);
+    });
+  }
+  function renderPanel(host) {
+    var i = inst();
+    host.innerHTML = '<p class="fx-note">' + (i
+      ? 'Ferramentas na imagem selecionada: <b>' + i.name + '</b>'
+      : 'Insira uma imagem de Uploads e selecione-a para usar as ferramentas.') + '</p>' +
+      '<h4 class="fx-head">Aprimorar</h4><div class="el-cats">' +
+      '<button type="button" class="el-cat" data-fer="sem-fundo">Removedor de fundo</button>' +
+      '<button type="button" class="el-cat" data-fer="pb">Preto e branco</button>' +
+      '<button type="button" class="el-cat" data-fer="sepia">Sépia</button>' +
+      '<button type="button" class="el-cat" data-fer="inverter">Inverter cores</button></div>' +
+      slider('brilho', 'Brilho', aj.brilho, 40, 180, '%') +
+      slider('contraste', 'Contraste', aj.contraste, 40, 180, '%') +
+      slider('saturacao', 'Saturação', aj.saturacao, 0, 220, '%') +
+      slider('desfoque', 'Desfoque', aj.desfoque, 0, 12, 'px') +
+      '<button type="button" class="btn btn-gold" data-fer="ajustar" style="margin:8px 0">Aplicar ajustes</button>' +
+      '<h4 class="fx-head">Cortar e girar</h4>' +
+      slider('corte', 'Cortar bordas', aj.corte, 0, 40, '%') +
+      '<div class="el-cats">' +
+      '<button type="button" class="el-cat" data-fer="cortar">Cortar</button>' +
+      '<button type="button" class="el-cat" data-fer="girar">Girar 90°</button>' +
+      '<button type="button" class="el-cat" data-fer="espelhar">Espelhar ↔</button>' +
+      '<button type="button" class="el-cat" data-fer="redondo">Recorte redondo</button></div>' +
+      '<p class="fx-note">Tudo roda no navegador, sem custo. O original na biblioteca fica intacto.</p>';
+    $$('[data-fer-slider]', host).forEach(function (r) {
+      r.addEventListener('input', function () { aj[r.getAttribute('data-fer-slider')] = parseInt(r.value, 10); });
+    });
+    $$('[data-fer]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-fer');
+        if (a === 'ajustar') comFiltro('brightness(' + aj.brilho + '%) contrast(' + aj.contraste +
+          '%) saturate(' + aj.saturacao + '%) blur(' + aj.desfoque + 'px)');
+        else if (a === 'pb') comFiltro('grayscale(1)');
+        else if (a === 'sepia') comFiltro('sepia(.8)');
+        else if (a === 'inverter') comFiltro('invert(1)');
+        else if (a === 'cortar') aplicarCanvas(function (c, img) {
+          var m = aj.corte / 100;
+          c.width = img.width * (1 - 2 * m); c.height = img.height * (1 - 2 * m);
+          c.getContext('2d').drawImage(img, img.width * m, img.height * m, c.width, c.height, 0, 0, c.width, c.height);
+        });
+        else if (a === 'girar') aplicarCanvas(function (c, img) {
+          c.width = img.height; c.height = img.width;
+          var ctx = c.getContext('2d');
+          ctx.translate(c.width / 2, c.height / 2); ctx.rotate(Math.PI / 2);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        });
+        else if (a === 'espelhar') aplicarCanvas(function (c, img) {
+          c.width = img.width; c.height = img.height;
+          var ctx = c.getContext('2d');
+          ctx.translate(img.width, 0); ctx.scale(-1, 1);
+          ctx.drawImage(img, 0, 0);
+        });
+        else if (a === 'redondo') aplicarCanvas(function (c, img) {
+          var s = Math.min(img.width, img.height);
+          c.width = s; c.height = s;
+          var ctx = c.getContext('2d');
+          ctx.beginPath(); ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, s, s);
+        });
+        else if (a === 'sem-fundo') {
+          var i2 = inst(); if (!i2) { window.alert('Selecione uma imagem primeiro.'); return; }
+          b.textContent = 'Removendo…';
+          import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm')
+            .then(function (mod) { return mod.removeBackground(i2.dataUrl); })
+            .then(function (blob) {
+              var reader = new FileReader();
+              reader.onload = function () {
+                i2.dataUrl = reader.result;
+                window.HallyuUploads.renderInstances();
+                b.textContent = 'Removedor de fundo';
+              };
+              reader.readAsDataURL(blob);
+            })
+            .catch(function () {
+              b.textContent = 'Removedor de fundo';
+              window.alert('Não consegui remover o fundo agora; na primeira vez o modelo baixa e pode demorar.');
+            });
+        }
+      });
+    });
+  }
+  function slider(key, label, val, min, max, unit) {
+    return '<label class="fx-slider"><span>' + label + ' <b>' + val + unit + '</b></span>' +
+      '<input type="range" min="' + min + '" max="' + max + '" value="' + val +
+      '" data-fer-slider="' + key + '"></label>';
+  }
+  window.HallyuFerramentas = { renderPanel: renderPanel };
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
@@ -5626,6 +5757,11 @@ window.HallyuRaridade={
     }
     if (id === 'texto') { window.HallyuTexto.renderPanel(); return; }
     if (id === 'uploads') { window.HallyuUploads.renderPanel(); return; }
+    if (id === 'ferramentas') {
+      $('#panelInner').innerHTML = '<h2 class="panel-title">Ferramentas</h2><div id="ferramentasHost"></div>';
+      if (window.HallyuFerramentas) window.HallyuFerramentas.renderPanel(document.getElementById('ferramentasHost'));
+      return;
+    }
     if (id === 'camadas') { window.HallyuCamadas.renderPanel(); return; }
     if (id === 'projetos') { window.HallyuProjetos.renderPanel(); return; }
     var s = SECTIONS[id];
@@ -5667,6 +5803,7 @@ window.HallyuRaridade={
     if (id === 'uploads') document.getElementById('stageSlotUploads').appendChild(stage);
     if (id === 'texto') document.getElementById('stageSlotTexto').appendChild(stage);
     if (id === 'camadas') document.getElementById('stageSlotCamadas').appendChild(stage);
+    if (id === 'ferramentas') document.getElementById('stageSlotFerramentas').appendChild(stage);
     if (id === 'projetos') document.getElementById('stageSlotProjetos').appendChild(stage);
     if (id === 'modelos') document.getElementById('stageSlotModelos').appendChild(stage);
     if (id === 'elementos') document.getElementById('stageSlotElementos').appendChild(stage);
