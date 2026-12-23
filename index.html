@@ -5816,7 +5816,8 @@ window.HallyuRaridade={
       if (tb.style.display === 'none') return;
       var r = tb.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       var cs = getComputedStyle(tb);
-      ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var familia = cs.fontFamily.split(',')[0].trim();
+        ctx.font = cs.fontSize + ' ' + familia;
       ctx.fillStyle = cs.color;
       ctx.textAlign = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'right' : 'left');
       var tx = r.left - sr.left + (ctx.textAlign === 'center' ? r.width / 2 :
@@ -5924,7 +5925,8 @@ window.HallyuRaridade={
         if (si) ctx.drawImage(si, r.x - minX, r.y - minY, r.w, r.h);
       } else if (r.box.classList.contains('text-box')) {
         var cs = getComputedStyle(r.box);
-        ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var familia = cs.fontFamily.split(',')[0].trim();
+        ctx.font = cs.fontSize + ' ' + familia;
         ctx.fillStyle = cs.color; ctx.textAlign = 'center';
         (r.box.querySelector('.box-text')||r.box).innerText.split('\n').forEach(function (linha, i) {
           ctx.fillText(linha, r.x - minX + r.w / 2,
