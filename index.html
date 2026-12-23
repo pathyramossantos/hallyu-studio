@@ -310,7 +310,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
   letter-spacing:.24em;font-size:.62rem;font-weight:700;color:var(--gold);z-index:1}
 .stage .stage-seal{position:absolute;top:36px;left:0;right:0;text-align:center;
   font-size:1.5rem;z-index:1}
-.meta-layer{position:absolute;left:26px;right:26px;bottom:24px;z-index:2;text-align:center}
+.meta-layer{position:absolute;left:26px;right:26px;bottom:24px;z-index:6;text-align:center}
 .meta-layer .meta-nome{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;
   font-weight:600;color:var(--text);line-height:1.15}
 .meta-layer .meta-sub{margin-top:5px;font-size:.82rem;color:var(--text2);line-height:1.5}
@@ -532,7 +532,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
 
 .version-badge{font-size:10px;letter-spacing:.08em;color:var(--gold);border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .hex-input{width:76px}
-.fx-layer{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+.fx-layer{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;overflow:hidden}
 .fx-particle{position:absolute;pointer-events:none}
 .fx-on{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-left:8px}
 .fx-tipos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -542,6 +542,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
 @keyframes hallyuFxTwinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55)}}
 @keyframes hallyuFxFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce){.fx-layer,.fx-particle{animation:none!important}}
+
+input[type=range]{accent-color:var(--gold)}
 
 </style>
 </head>
@@ -3485,7 +3487,6 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     if (!stage) return;
     $$('.fx-layer', stage).forEach(function (el) { el.remove(); });
     var c = cfg();
-    var anchor = $('.wallpaper-layer', stage) || $('.bg-layer', stage);
     GRUPOS.forEach(function (g) {
       var e = c[g.id];
       if (!e.ativo || e.hidden) return;
@@ -3498,10 +3499,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
         var st = overlayStyle(g.id, e);
         Object.keys(st).forEach(function (k) { if (st[k]) layer.style[k] = st[k]; });
       }
-      if (anchor && anchor.nextSibling) stage.insertBefore(layer, anchor.nextSibling);
-      else if (anchor) stage.appendChild(layer);
-      else stage.insertBefore(layer, stage.firstChild);
-      anchor = layer;
+      /* acima da foto/papel de parede, abaixo dos textos (legibilidade) */
+      stage.appendChild(layer);
     });
   }
 
