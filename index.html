@@ -1714,6 +1714,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     state.instances.push(inst);
     state.selectedId = inst.id;
     renderInstances();
+    if (window.HallyuEstruturas && window.HallyuEstruturas.render) window.HallyuEstruturas.render();
     return inst;
   }
 
