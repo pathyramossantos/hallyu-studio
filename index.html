@@ -5329,7 +5329,7 @@ window.HallyuRaridade={
   }
   function aplicar() {
     var f = filtro();
-    $$('#stage .image-box img, #stage .grafico-item .grafico-art, #stage .grafico-item img')
+    $$('#stage .image-box img, #stage .grafico-item svg, #stage .grafico-item img')
       .forEach(function (el) { if (el.style.filter !== f) el.style.filter = f; });
   }
   function renderPanel(host) {
