@@ -1739,6 +1739,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
           'title="Inserir ' + esc(i.name) + ' na área de trabalho">' +
           '<img src="' + i.dataUrl + '" alt="' + esc(i.name) + '">' +
           '<span class="thumb-name">' + esc(i.name) + '</span>' +
+          '<button type="button" class="thumb-bg" data-bg="' + i.id +
+          '" title="Remover fundo" style="position:absolute;left:4px;bottom:22px;z-index:2;background:#17131f;color:#e8c96a;border:1px solid #c9a84c;border-radius:999px;font-size:10px;padding:2px 7px;cursor:pointer">Remover fundo</button>' +
           '<button type="button" class="thumb-del" data-del="' + i.id +
           '" title="Excluir da biblioteca" aria-label="Excluir ' + esc(i.name) + ' da biblioteca">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
@@ -1784,11 +1786,40 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
         if (item) insertImage(item);
       };
       thumb.addEventListener('click', function (e) {
-        if (e.target.closest('[data-del]')) return;
+        if (e.target.closest('[data-del]') || e.target.closest('[data-bg]')) return;
         insert();
       });
       thumb.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); insert(); }
+      });
+    });
+    $$('[data-bg]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var item = state.library.filter(function (i) {
+          return i.id === btn.getAttribute('data-bg');
+        })[0];
+        if (!item) return;
+        btn.textContent = 'Removendo…';
+        import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm')
+          .then(function (mod) { return mod.removeBackground(item.dataUrl); })
+          .then(function (blob) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              var novo = { id: 'up' + Date.now().toString(36),
+                name: item.name.replace(/\.[^.]+$/, '') + '-sem-fundo.png',
+                dataUrl: reader.result };
+              state.library.unshift(novo);
+              persist(novo);
+              renderPanel();
+              insertImage(novo);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function () {
+            btn.textContent = 'Remover fundo';
+            window.alert('Não consegui remover o fundo agora. Na primeira vez o modelo de IA é baixado e pode demorar; confira a conexão e tente de novo.');
+          });
       });
     });
     $$('[data-del]').forEach(function (btn) {
