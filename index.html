@@ -669,6 +669,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .album-progress i{background:linear-gradient(90deg,#f43f8e,#f59e0b)}
 .progress i{background:linear-gradient(90deg,#f43f8e,#f59e0b)}
 
+.stage[data-type="Álbuns"]{display:none}
+.album-grid{margin-top:16px}
+
 </style>
 </head>
 <body>
@@ -2949,7 +2952,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       a.simulated.length + ' de ' + a.total + ' Cards (simulação local)</p>' +
       '<button type="button" class="btn btn-gold" id="albumToggle">' +
       (state.albumOpen ? 'Fechar álbum' : 'Abrir álbum') + '</button>';
-    if (state.albumOpen) {
+    {
       html += '<div class="album-grid">' + albumNumbers().map(function (n) {
         var linkedId = a.slots[n];
         var linked = cardProjects.filter(function (p) { return p.id === linkedId; })[0];
