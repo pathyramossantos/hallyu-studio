@@ -561,7 +561,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R6</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R7</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -3292,7 +3292,7 @@ input[type=range]{accent-color:var(--gold)}
     { id: 'holografico', nome: 'Holográfico', tipos: [
         ['iridescente', 'Iridescente'], ['prismatico', 'Prismático'], ['perolado', 'Perolado'],
         ['estrelado', 'Estrelado'], ['glitter', 'Glitter holográfico']],
-      padrao: { tipo: 'iridescente', intensidade: 55, opacidade: 70, saturacao: 130, escala: 100, velocidade: 50, direcao: 115, inclinacao: 70 },
+      padrao: { tipo: 'iridescente', intensidade: 55, opacidade: 70, saturacao: 130, escala: 100, velocidade: 50, direcao: 115, inclinacao: 70, movimento: true },
       sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['opacidade', 'Opacidade', 0, 100, '%'],
         ['saturacao', 'Saturação', 0, 220, '%'], ['escala', 'Escala', 40, 220, '%'],
         ['velocidade', 'Velocidade', 0, 100, ''], ['direcao', 'Direção da luz', 0, 360, '°'],
@@ -3411,7 +3411,8 @@ input[type=range]{accent-color:var(--gold)}
       st.opacity = c.intensidade / 100;
       st.mixBlendMode = 'soft-light';
       st.filter = 'saturate(' + c.saturacao + '%)';
-      st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+      st.animation = c.movimento === false ? 'none' :
+        'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
     } else if (id === 'brilho') {
       var w = c.largura;
       st.background = 'linear-gradient(' + c.direcao + 'deg,transparent ' + (50 - w / 2) +
@@ -3420,7 +3421,8 @@ input[type=range]{accent-color:var(--gold)}
       st.opacity = c.intensidade / 100;
       st.mixBlendMode = c.tipo === 'acetinado' ? 'soft-light' : 'screen';
       if (c.tipo === 'movimento') {
-        st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+        st.animation = c.movimento === false ? 'none' :
+        'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
       } else if (c.tipo === 'interativo') {
         st.backgroundPosition = tilt.x + '% ' + tilt.y + '%';
       } else st.backgroundPosition = '30% 30%';
@@ -3505,12 +3507,12 @@ input[type=range]{accent-color:var(--gold)}
         st.backgroundSize = '260% 260%,auto,' + (240 * c.escala / 100) + '% 240%';
         st.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
       }
-      st.backgroundPosition = px + '% ' + py + '%,' + px + '% ' + py + '%,' +
-        px + '% ' + py + '%';
+      st.backgroundPosition = px + '% ' + py + '%,' + px + '% ' + py + '%,0 0,0 0';
       st.opacity = (c.intensidade / 100) * ((c.opacidade == null ? 70 : c.opacidade) / 100) * 1.5;
       st.mixBlendMode = c.tipo === 'perolado' ? 'overlay' : 'screen';
       st.filter = 'saturate(' + c.saturacao + '%) hue-rotate(' + hue + 'deg)';
-      st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+      st.animation = c.movimento === false ? 'none' :
+        'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
     } else if (id === 'sombra') {
       var a = c.intensidade / 100, soft = 30 + c.suavidade * 0.6;
       st.background = c.tipo === 'escurecimento'
@@ -3711,6 +3713,12 @@ input[type=range]{accent-color:var(--gold)}
       box.addEventListener('change', function () {
         markCustom();
         cfg()[box.getAttribute('data-fx-animadas')].animadas = box.checked;
+        renderStage(); changed();
+      });
+    });
+    $$('[data-fx-movimento]', host).forEach(function (box) {
+      box.addEventListener('change', function () {
+        cfg('holografico').movimento = box.checked;
         renderStage(); changed();
       });
     });
