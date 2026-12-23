@@ -618,6 +618,10 @@ input[type=range]{accent-color:var(--gold)}
 .panel-resizer:hover::after,.panel-resizer.dragging::after{opacity:1;background:var(--gold)}
 body.panel-dragging{cursor:ew-resize;user-select:none}
 
+.panel-resizer{position:relative;flex:0 0 9px;margin-left:-5px;cursor:ew-resize;z-index:40;touch-action:none}
+.panel-resizer::after{right:3px}
+.panel.closed + .panel-resizer{display:none}
+
 </style>
 </head>
 <body>
@@ -708,9 +712,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
   </nav>
 
   <aside class="panel closed" id="panel" aria-label="Painel contextual">
-    <div class="panel-resizer" id="panelResizer" title="Arraste para expandir ou reduzir o painel · clique duplo restaura"></div>
     <div class="panel-inner" id="panelInner"></div>
   </aside>
+  <div class="panel-resizer" id="panelResizer" title="Arraste para expandir ou reduzir o painel · clique duplo restaura"></div>
 
   <main>
     <!-- ===== tela inicial ===== -->
