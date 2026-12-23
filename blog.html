@@ -185,7 +185,7 @@ function renderPanel(){
   var n=$$('.sticker').length;
   h='<h2>Camadas</h2><p class="sub">'+(n?n+' elemento(s) sobre a página. Clique num elemento para selecionar; × remove.':'Nenhum elemento ainda. Adicione em Elementos.')+'</p>';
  }
- h+='<h2 style="margin-top:26px">Publicação</h2>'+
+ if(section==='inicio')h+='<h2 style="margin-top:26px">Publicação</h2>'+
  '<div class="field"><label>Categoria</label><select id="cat"><option>Resenha</option><option>Notícias</option><option>Curiosidades</option><option>OST</option><option>Atores</option></select></div>'+
  '<div class="field"><label>Referências (dorama ou atores)</label><input id="refs" placeholder="Obra ou artista relacionado"></div>'+
  '<div class="field"><label>Tags</label><input id="tags" placeholder="romance, coreano"></div>'+
