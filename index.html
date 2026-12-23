@@ -561,7 +561,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R5</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R6</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -3364,11 +3364,17 @@ input[type=range]{accent-color:var(--gold)}
         ? ['#ffd6e8', '#c8f4ff', '#e6ffd6', '#fff3c8'][i % 4]
         : c.tipo === 'metalico' ? (i % 3 ? c.cor : '#ffffff') : c.cor;
       var op = (0.35 + rnd() * 0.65).toFixed(2);
-      if (c.tipo === 'estrelado' && i % 5 === 0) {
-        circles += '<path d="M' + x + ' ' + (y - r * 3) + ' L' + (+x + r) + ' ' + (+y - r) +
-          ' L' + (+x + r * 3) + ' ' + y + ' L' + (+x + r) + ' ' + (+y + r) + ' L' + x + ' ' +
-          (+y + r * 3) + ' L' + (+x - r) + ' ' + (+y + r) + ' L' + (+x - r * 3) + ' ' + y +
-          ' L' + (+x - r) + ' ' + (+y - r) + ' Z" fill="' + fill + '" opacity="' + op + '"/>';
+      if (c.tipo === 'estrelado') {
+        var R = r * 3.2, pts = '';
+        for (var k = 0; k < 10; k++) {
+          var rad = k % 2 ? R * 0.45 : R;
+          var a = -Math.PI / 2 + k * Math.PI / 5;
+          pts += (+x + rad * Math.cos(a)).toFixed(1) + ',' +
+            (+y + rad * Math.sin(a)).toFixed(1) + ' ';
+        }
+        var starFill = ['#bfe8ff', '#ffd9f2', '#fff3c8', '#d9ffe8', '#e6d9ff'][i % 5];
+        circles += '<polygon points="' + pts + '" fill="' + starFill +
+          '" opacity="' + op + '"/>';
       } else {
         circles += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill +
           '" opacity="' + op + '"/>';
@@ -3439,27 +3445,29 @@ input[type=range]{accent-color:var(--gold)}
         '%,rgba(255,255,255,.5),transparent 55%)';
       var film;
       if (c.tipo === 'prismatico') {
-        /* facetas cristalinas geométricas */
-        var facet = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="104">' +
-          '<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0" stop-color="#38c8ff"/><stop offset=".5" stop-color="#9d6bff"/>' +
-          '<stop offset="1" stop-color="#ff9ecb"/></linearGradient>' +
-          '<linearGradient id="b" x1="1" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="#ffc44d"/><stop offset=".5" stop-color="#4dff9d"/>' +
-          '<stop offset="1" stop-color="#6bc8ff"/></linearGradient></defs>' +
-          '<polygon points="30,0 60,26 30,52 0,26" fill="url(#a)"/>' +
-          '<polygon points="90,0 120,26 90,52 60,26" fill="url(#b)"/>' +
-          '<polygon points="60,26 90,52 60,78 30,52" fill="url(#b)"/>' +
-          '<polygon points="30,52 60,78 30,104 0,78" fill="url(#b)"/>' +
-          '<polygon points="90,52 120,78 90,104 60,78" fill="url(#a)"/>' +
-          '<polygon points="60,78 90,104 30,104" fill="url(#a)"/>' +
-          '<polygon points="0,0 30,0 0,26" fill="url(#b)"/>' +
-          '<polygon points="120,0 120,26 90,0" fill="url(#a)"/>' +
-          '<polygon points="0,78 30,104 0,104" fill="url(#a)"/>' +
-          '<polygon points="120,78 120,104 90,104" fill="url(#b)"/></svg>';
-        film = 'url("data:image/svg+xml,' + encodeURIComponent(facet) + '")';
+        /* mosaico prismático: cacos irregulares pastel, como a referência */
+        var seed = 7, shards = '', size = 240;
+        var rnd2 = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+        var hues = [265, 320, 200, 150, 45, 285, 175, 340];
+        var cols = 9, rows = 9, cw = size / cols, ch = size / rows;
+        for (var gy = 0; gy < rows; gy++) for (var gx = 0; gx < cols; gx++) {
+          var cx = gx * cw + cw / 2, cy = gy * ch + ch / 2;
+          var npts = 4 + Math.floor(rnd2() * 3), poly = '';
+          for (var q = 0; q < npts; q++) {
+            var ang2 = q / npts * Math.PI * 2 + rnd2() * 0.7;
+            var rr = (0.55 + rnd2() * 0.55) * cw * 0.75;
+            poly += (cx + rr * Math.cos(ang2)).toFixed(1) + ',' +
+              (cy + rr * Math.sin(ang2)).toFixed(1) + ' ';
+          }
+          var hue2 = hues[Math.floor(rnd2() * hues.length)] + Math.floor(rnd2() * 30 - 15);
+          shards += '<polygon points="' + poly + '" fill="hsl(' + hue2 + ',85%,' +
+            (72 + Math.floor(rnd2() * 16)) + '%)" opacity="0.9"/>';
+        }
+        var mosaic = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size +
+          '" height="' + size + '">' + shards + '</svg>';
+        film = 'url("data:image/svg+xml,' + encodeURIComponent(mosaic) + '")';
         st.backgroundImage = sheen + ',' + glow + ',' + film;
-        st.backgroundSize = '260% 260%,auto,' + Math.round(72 * c.escala / 100) + 'px auto';
+        st.backgroundSize = '260% 260%,auto,' + Math.round(240 * c.escala / 100) + 'px auto';
         st.backgroundRepeat = 'no-repeat,no-repeat,repeat';
       } else if (c.tipo === 'perolado') {
         /* pérola: véu champagne acetinado, sem arco-íris */
