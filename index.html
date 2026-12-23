@@ -5808,6 +5808,9 @@ window.HallyuRaridade={
     a.href = canvas.toDataURL(mime, 0.92);
     a.click();
   }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('#btnExportar')) abrir();
+  });
   window.HallyuExportar = { abrir: abrir, baixar: baixar };
 })();
 
