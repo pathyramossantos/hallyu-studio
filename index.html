@@ -545,6 +545,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
 
 input[type=range]{accent-color:var(--gold)}
 
+@keyframes hallyuFxSweep{0%{background-position:-70% 50%}55%{background-position:170% 50%}100%{background-position:170% 50%}}
+
 </style>
 </head>
 <body>
@@ -561,7 +563,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R7</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">EFEITOS-001-R8</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -3424,7 +3426,8 @@ input[type=range]{accent-color:var(--gold)}
         st.animation = c.movimento === false ? 'none' :
         'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
       } else if (c.tipo === 'interativo') {
-        st.backgroundPosition = tilt.x + '% ' + tilt.y + '%';
+        /* reflexo corre pelo Card, como nos cards originais */
+        st.animation = 'hallyuFxSweep ' + dur(c.velocidade) + ' ease-in-out infinite';
       } else st.backgroundPosition = '30% 30%';
     } else if (id === 'glitter') {
       st.backgroundImage = glitterTile(c);
