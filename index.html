@@ -705,6 +705,13 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .stage[data-type="Polaroides"] .bg-layer,.stage[data-type="Polaroides"] .wallpaper-layer{z-index:1;border-radius:inherit}
 .stage[data-type="Polaroides"] .polaroid-window{z-index:6}
 
+.meta-layer.pacote-info{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:18% 10% 8%;pointer-events:none;z-index:20}
+.pacote-titulo{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:#f5f0e8;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.pacote-sub{font-size:.95rem;font-style:italic;color:#e8c96a;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.pacote-qtd{margin-top:14px;padding:5px 16px;border:1px solid #c9a84c;border-radius:999px;color:#f5f0e8;font-weight:600;background:rgba(0,0,0,.35)}
+.pacote-edicao{letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;color:#f5f0e8;opacity:.9}
+.pacote-abertura{position:absolute;top:9%;left:50%;transform:translateX(-50%);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#e8c96a}
+
 </style>
 </head>
 <body>
@@ -991,8 +998,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       ['titulo', 'Título'], ['tituloOriginal', 'Título original'],
       ['colecao', 'Coleção'], ['descricao', 'Descrição'], ['edicao', 'Edição']],
     'Pacotes': [
-      ['nome', 'Nome'], ['colecao', 'Coleção'],
-      ['descricao', 'Descrição'], ['edicao', 'Edição']],
+      ['titulo', 'Título do pacote'], ['subtitulo', 'Subtítulo'],
+      ['quantidade', 'Quantidade de cards'], ['edicao', 'Edição'],
+      ['abertura', 'Texto de abertura']],
     'Stickers': [],
     'Polaroides': []
   };
@@ -1023,6 +1031,11 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     state.meta[t] = {};
     CAMPOS[t].forEach(function (c) { state.meta[t][c[0]] = { valor: '', visivel: true }; });
   });
+  state.meta.Pacotes.titulo.valor = 'Mystery Pack';
+  state.meta.Pacotes.subtitulo.valor = 'Every pack holds a surprise';
+  state.meta.Pacotes.quantidade.valor = '5 Cards';
+  state.meta.Pacotes.edicao.valor = 'First Edition';
+  state.meta.Pacotes.abertura.valor = 'Tear here';
 
   function selectedBox() {
     return state.boxes.filter(function (b) { return b.id === state.selectedId; })[0] || null;
@@ -1079,6 +1092,16 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
           '</div>' +
           (get('numeracao') ? '<div class="meta-num">' + get('numeracao') + '</div>' : '');
       }
+      return;
+    }
+    if (state.type === 'Pacotes') {
+      layer.className = 'meta-layer pacote-info';
+      layer.innerHTML =
+        (get('titulo') ? '<div class="pacote-titulo">' + get('titulo') + '</div>' : '') +
+        (get('subtitulo') ? '<div class="pacote-sub">' + get('subtitulo') + '</div>' : '') +
+        (get('quantidade') ? '<div class="pacote-qtd">' + get('quantidade') + '</div>' : '') +
+        (get('edicao') ? '<div class="pacote-edicao">' + get('edicao') + '</div>' : '') +
+        (get('abertura') ? '<div class="pacote-abertura">' + get('abertura') + '</div>' : '');
       return;
     }
     layer.className = 'meta-layer';
