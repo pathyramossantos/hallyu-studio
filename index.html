@@ -2933,7 +2933,12 @@ document.addEventListener('pointerdown', function (e) {
     } else if (state.type === 'Álbuns') {
       html = '<span class="workspace-hint">Configurador de álbum — sem edição gráfica</span>';
     }
+    if (state.type !== 'Álbuns') html += '<button type="button" class="btn btn-gold" id="btn3d">Ver em 3D</button>';
     bar.innerHTML = html;
+    var btn3d = $('#btn3d');
+    if (btn3d) btn3d.addEventListener('click', function () {
+      if (window.Hallyu3D) window.Hallyu3D.abrir();
+    });
     if (window.HallyuRaridade) window.HallyuRaridade.bindSelector(bar);
     $$('[data-face]', bar).forEach(function (b) {
       b.addEventListener('click', function () { switchFace(b.getAttribute('data-face')); });
@@ -5599,6 +5604,72 @@ window.HallyuRaridade={
       '" data-fer-slider="' + key + '"></label>';
   }
   window.HallyuFerramentas = { renderPanel: renderPanel };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  function abrir() {
+    var stage = document.getElementById('stage');
+    if (!stage) return;
+    fechar();
+    var overlay = document.createElement('div');
+    overlay.id = 'tresdOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(5,5,10,.88);z-index:999;' +
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;perspective:1200px';
+    var clone = stage.cloneNode(true);
+    clone.id = 'tresdCard';
+    clone.querySelectorAll('.box-tools,.grafico-handle,.grafico-rotate,.grafico-x,.resize-handle')
+      .forEach(function (n) { n.remove(); });
+    clone.querySelectorAll('.selected').forEach(function (n) { n.classList.remove('selected'); });
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var escala = Math.min(1, (window.innerHeight * 0.72) / h, (window.innerWidth * 0.8) / w);
+    clone.style.cssText += ';width:' + w + 'px;height:' + h + 'px;flex:none;' +
+      'transform-style:preserve-3d;transition:transform .18s ease-out;' +
+      'box-shadow:0 40px 80px rgba(0,0,0,.65)';
+    var shine = document.createElement('div');
+    shine.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:inherit;' +
+      'background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);' +
+      'background-size:250% 250%;background-position:80% 50%';
+    clone.appendChild(shine);
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'transform:scale(' + escala + ')';
+    wrap.appendChild(clone);
+    var flip = 0;
+    overlay.addEventListener('pointermove', function (ev) {
+      var r = clone.getBoundingClientRect();
+      var px = (ev.clientX - r.left) / r.width - 0.5;
+      var py = (ev.clientY - r.top) / r.height - 0.5;
+      clone.style.transform = 'rotateY(' + (flip + px * 34) + 'deg) rotateX(' + (-py * 26) + 'deg)';
+      shine.style.backgroundPosition = (80 - px * 90) + '% 50%';
+    });
+    var barra = document.createElement('div');
+    barra.style.cssText = 'display:flex;gap:10px';
+    barra.innerHTML =
+      '<button type="button" class="btn btn-gold" id="tresdFlip">Virar</button>' +
+      '<button type="button" class="btn" id="tresdFechar">Fechar</button>';
+    var dica = document.createElement('p');
+    dica.textContent = 'Mova o mouse para inclinar · Virar gira o colecionável';
+    dica.style.cssText = 'color:#e8c96a;margin:0;font-size:.9rem';
+    overlay.appendChild(wrap);
+    overlay.appendChild(barra);
+    overlay.appendChild(dica);
+    document.body.appendChild(overlay);
+    document.getElementById('tresdFechar').addEventListener('click', fechar);
+    document.getElementById('tresdFlip').addEventListener('click', function () {
+      flip += 180;
+      clone.style.transition = 'transform .7s cubic-bezier(.3,.7,.3,1)';
+      clone.style.transform = 'rotateY(' + flip + 'deg)';
+      setTimeout(function () { clone.style.transition = 'transform .18s ease-out'; }, 720);
+    });
+    overlay.addEventListener('click', function (ev) { if (ev.target === overlay) fechar(); });
+  }
+  function fechar() {
+    var o = document.getElementById('tresdOverlay');
+    if (o) o.remove();
+  }
+  window.Hallyu3D = { abrir: abrir, fechar: fechar };
 })();
 
 </script>
