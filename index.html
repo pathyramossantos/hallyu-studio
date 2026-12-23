@@ -702,6 +702,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .stage[data-type="Stickers"] .bg-layer,.stage[data-type="Stickers"] .wallpaper-layer{display:none!important}
 .stage[data-type="Polaroides"] .image-box{display:none!important}
 .stage .polaroid-window{z-index:6}
+.stage[data-type="Polaroides"] .bg-layer,.stage[data-type="Polaroides"] .wallpaper-layer{z-index:1;border-radius:inherit}
+.stage[data-type="Polaroides"] .polaroid-window{z-index:6}
 
 </style>
 </head>
@@ -3273,7 +3275,7 @@ document.addEventListener('pointerdown', function (e) {
   function cfg() { return faces[currentFace]; }
   function compatible() {
     var t = window.HallyuEstruturas ? window.HallyuEstruturas.getState().type : 'Cards';
-    return t === 'Cards' || t === 'Pacotes';
+    return t === 'Cards' || t === 'Pacotes' || t === 'Polaroides';
   }
 
   function gradientCSS(c) {
