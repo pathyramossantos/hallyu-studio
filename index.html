@@ -693,6 +693,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .font-cat{border:1px solid var(--border,#333);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.85rem}
 .font-cat.active{border-color:#c9a84c;color:#e8c96a}
 
+/* Stickers: fundo transparente de verdade — sem fundo/wallpaper do Design */
+.stage[data-type="Stickers"] .design-bg,.stage[data-type="Stickers"] .wallpaper-layer{display:none!important}
+
 </style>
 </head>
 <body>
@@ -3957,7 +3960,7 @@ document.addEventListener('pointerdown', function (e) {
             });
         }
         if (insts.length) {
-          var masks = insts.map(function (inst) { return 'url(' + inst.dataUrl + ')'; }).join(',');
+          var masks = insts.map(function (inst) { return 'url("' + inst.dataUrl + '")'; }).join(',');
           var poss = insts.map(function (inst) { return inst.x + 'px ' + inst.y + 'px'; }).join(',');
           var sizes = insts.map(function (inst) { return inst.w + 'px auto'; }).join(',');
           el.style.webkitMaskImage = masks; el.style.maskImage = masks;
