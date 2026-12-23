@@ -5844,30 +5844,6 @@ window.HallyuRaridade={
 (function () {
   'use strict';
   var selecionados = [], modo = false;
-  function botaoModo() {
-    var b = document.getElementById('btnModoAgrupar');
-    if (b) return b;
-    b = document.createElement('button');
-    b.id = 'btnModoAgrupar'; b.type = 'button'; b.className = 'btn';
-    b.textContent = 'Agrupar itens';
-    b.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:996;padding:10px 16px';
-    b.addEventListener('click', function () {
-      modo = !modo;
-      b.textContent = modo ? 'Clique nos itens… (cancelar)' : 'Agrupar itens';
-      b.classList.toggle('btn-gold', modo);
-      if (!modo) {
-        selecionados.forEach(function (x) { x.style.outline = ''; });
-        selecionados = []; modo = false;
-    var bm = document.getElementById('btnModoAgrupar');
-    if (bm) { bm.textContent = 'Agrupar itens'; bm.classList.remove('btn-gold'); }
-    botao();
-      }
-    });
-    document.body.appendChild(b);
-    return b;
-  }
-  document.addEventListener('DOMContentLoaded', botaoModo);
-  setTimeout(botaoModo, 800);
   function botao() {
     var b = document.getElementById('btnAgrupar');
     if (selecionados.length < 2) { if (b) b.remove(); return; }
@@ -5879,8 +5855,27 @@ window.HallyuRaridade={
       b.addEventListener('click', agrupar);
       document.body.appendChild(b);
     }
-    b.textContent = 'Agrupar ' + selecionados.length + ' itens numa imagem só';
+    b.textContent = 'Agrupar ' + selecionados.length + ' itens';
   }
+  function botaoModo() {
+    if (document.getElementById('btnModoAgrupar')) return;
+    var b = document.createElement('button');
+    b.id = 'btnModoAgrupar'; b.type = 'button'; b.className = 'btn';
+    b.textContent = 'Agrupar itens';
+    b.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:996;padding:10px 16px';
+    b.addEventListener('click', function () {
+      modo = !modo;
+      b.textContent = modo ? 'Clique nos itens… (cancelar)' : 'Agrupar itens';
+      b.classList.toggle('btn-gold', modo);
+      if (!modo) {
+        selecionados.forEach(function (x) { x.style.outline = ''; });
+        selecionados = []; botao();
+      }
+    });
+    document.body.appendChild(b);
+  }
+  document.addEventListener('DOMContentLoaded', botaoModo);
+  setTimeout(botaoModo, 800);
   document.addEventListener('pointerdown', function (ev) {
     if (!ev.shiftKey && !modo) return;
     var box = ev.target.closest && ev.target.closest('.grafico-item, .image-box, .text-box');
@@ -5891,14 +5886,7 @@ window.HallyuRaridade={
     else { selecionados.push(box); box.style.outline = '2px dashed #e8c96a'; }
     botao();
   }, true);
-  function loadImg(src) {
-    return new Promise(function (res) {
-      var i = new Image(); i.crossOrigin = 'anonymous';
-      i.onload = function () { res(i); }; i.onerror = function () { res(null); };
-      i.src = src;
-    });
-  }
-  async function agrupar() {
+  function agrupar() {
     var stage = document.getElementById('stage');
     var sr = stage.getBoundingClientRect();
     var rects = selecionados.map(function (box) {
@@ -5909,60 +5897,37 @@ window.HallyuRaridade={
     var minY = Math.min.apply(null, rects.map(function (r) { return r.y; }));
     var maxX = Math.max.apply(null, rects.map(function (r) { return r.x + r.w; }));
     var maxY = Math.max.apply(null, rects.map(function (r) { return r.y + r.h; }));
-    var escala = 2;
-    var canvas = document.createElement('canvas');
-    canvas.width = (maxX - minX) * escala; canvas.height = (maxY - minY) * escala;
-    var ctx = canvas.getContext('2d'); ctx.scale(escala, escala);
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    for (var k = 0; k < rects.length; k++) {
-      var r = rects[k], img = r.box.querySelector('img');
-      if (img) {
-        var ii = await loadImg(img.src);
-        if (ii) ctx.drawImage(ii, r.x - minX, r.y - minY, r.w, r.h);
-      } else if (r.box.querySelector('svg')) {
-        var s = new XMLSerializer().serializeToString(r.box.querySelector('svg'));
-        var si = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
-        if (si) ctx.drawImage(si, r.x - minX, r.y - minY, r.w, r.h);
-      } else if (r.box.classList.contains('text-box')) {
-        var cs = getComputedStyle(r.box);
-        var familia = cs.fontFamily.split(',')[0].trim();
-        var texto = (r.box.querySelector('.box-text') || r.box).innerText;
-        var svgTxt = '<svg xmlns="http://www.w3.org/2000/svg" width="' + r.w + '" height="' + r.h + '">' +
-          '<text x="50%" y="' + parseFloat(cs.fontSize) + '" text-anchor="middle" ' +
-          'font-family=' + familia + ' font-size="' + parseFloat(cs.fontSize) + '" ' +
-          'fill="' + cs.color + '" stroke="#ffffff" stroke-width="6" paint-order="stroke" ' +
-          'stroke-linejoin="round">' +
-          texto.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text></svg>';
-        var ti = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgTxt));
-        if (ti) ctx.drawImage(ti, r.x - minX, r.y - minY, r.w, r.h);
-      }
-    }
-    var dataUrl = canvas.toDataURL('image/png');
+    var grupo = document.createElement('div');
+    grupo.className = 'grupo-itens';
+    grupo.style.cssText = 'position:absolute;left:' + minX + 'px;top:' + minY + 'px;width:' +
+      (maxX - minX) + 'px;height:' + (maxY - minY) + 'px;z-index:45;cursor:move';
     rects.forEach(function (r) {
-      var id = r.box.getAttribute('data-instance') || r.box.getAttribute('data-grafico') ||
-        r.box.getAttribute('data-box');
-      [window.HallyuUploads && window.HallyuUploads.getInstances(),
-       window.HallyuElementos && window.HallyuElementos.getItems(),
-       window.HallyuTexto && window.HallyuTexto.getBoxes && window.HallyuTexto.getBoxes()]
-        .forEach(function (list) {
-          (list || []).forEach(function (it) { if (it.id === id) it.hidden = true; });
-        });
-      r.box.remove();
+      r.box.style.outline = '';
+      r.box.style.left = (r.x - minX) + 'px';
+      r.box.style.top = (r.y - minY) + 'px';
+      r.box.style.width = r.w + 'px';
+      grupo.appendChild(r.box);
+    });
+    stage.appendChild(grupo);
+    grupo.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      var startX = ev.clientX, startY = ev.clientY;
+      var origX = parseFloat(grupo.style.left), origY = parseFloat(grupo.style.top);
+      function move(e2) {
+        grupo.style.left = (origX + e2.clientX - startX) + 'px';
+        grupo.style.top = (origY + e2.clientY - startY) + 'px';
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
     });
     selecionados = []; modo = false;
     var bm = document.getElementById('btnModoAgrupar');
     if (bm) { bm.textContent = 'Agrupar itens'; bm.classList.remove('btn-gold'); }
     botao();
-    if (window.HallyuUploads && window.HallyuUploads.insertDataUrl) {
-      window.HallyuUploads.insertDataUrl(dataUrl, 'grupo.png', minX, minY, maxX - minX);
-    } else {
-      var el = document.createElement('div');
-      el.className = 'image-box';
-      el.style.cssText = 'position:absolute;left:' + minX + 'px;top:' + minY +
-        'px;width:' + (maxX - minX) + 'px';
-      el.innerHTML = '<img alt="" draggable="false" src="' + dataUrl + '" style="width:100%">';
-      stage.appendChild(el);
-    }
     if (window.HallyuProjetos && window.HallyuProjetos.markDirty) window.HallyuProjetos.markDirty();
   }
   window.HallyuAgrupar = { agrupar: agrupar };
