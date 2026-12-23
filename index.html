@@ -625,6 +625,12 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .panel-resizer::after{right:5px;width:4px}
 .panel-resizer:hover{background:rgba(201,168,76,.12)}
 
+.raridade-seletor{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;margin-bottom:8px}
+.raridade-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(20,16,31,.75);color:var(--text2);font-size:.74rem;cursor:pointer}
+.raridade-btn i{width:8px;height:8px;border-radius:50%;background:var(--rar-cor);flex:none}
+.raridade-btn.on{border-color:var(--rar-cor);color:#fff;box-shadow:0 0 0 1px var(--rar-cor),0 0 12px color-mix(in srgb,var(--rar-cor) 55%,transparent)}
+.selo-raridade{position:absolute;top:14px;right:14px;z-index:45;padding:4px 12px;border-radius:999px;border:1.5px solid var(--rar-cor);color:var(--rar-cor);background:rgba(10,8,16,.72);font-size:.68rem;font-weight:700;letter-spacing:.14em;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -641,7 +647,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">MOLDURAS-001</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">RARIDADE-001</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -2096,7 +2102,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       design: window.HallyuDesign ? window.HallyuDesign.getState() : null,
       efeitos: window.HallyuEfeitos ? window.HallyuEfeitos.getState() : null,
       graficos: window.HallyuElementos ? window.HallyuElementos.getState() : null,
-      moldura: window.HallyuMolduras ? window.HallyuMolduras.getState() : null
+      moldura: window.HallyuMolduras ? window.HallyuMolduras.getState() : null,
+      raridade: window.HallyuRaridade ? window.HallyuRaridade.getState() : null
       /* efeitos, molduras e demais recursos entram aqui nas próximas etapas */
     };
   }
@@ -2112,6 +2119,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     if (window.HallyuEfeitos) window.HallyuEfeitos.setState(data.efeitos);
     if (window.HallyuElementos) window.HallyuElementos.setState(data.graficos);
     if (window.HallyuMolduras) window.HallyuMolduras.setState(data.moldura);
+    if (window.HallyuRaridade) window.HallyuRaridade.setState(data.raridade);
   }
   function hasContent() {
     return window.HallyuTexto.getBoxes().length > 0 ||
@@ -2591,6 +2599,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     if (window.HallyuEfeitos) window.HallyuEfeitos.reset();
     if (window.HallyuElementos) window.HallyuElementos.reset();
     if (window.HallyuMolduras) window.HallyuMolduras.reset();
+    if (window.HallyuRaridade) window.HallyuRaridade.reset();
     if (window.HallyuProjetos) window.HallyuProjetos.resetCurrent();
     render();
   }
@@ -2649,6 +2658,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     if (window.HallyuEfeitos) window.HallyuEfeitos.renderStage();
     if (window.HallyuElementos) window.HallyuElementos.renderStage();
     if (window.HallyuMolduras) window.HallyuMolduras.renderStage();
+    if (window.HallyuRaridade) window.HallyuRaridade.renderStage();
     renderBar();
     renderAlbum();
   }
@@ -2689,7 +2699,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     bar.classList.toggle('polaroid-controls', state.type === 'Polaroides');
     var html = '';
     if (state.type === 'Cards') {
-      html = seg([['frente', 'Frente'], ['verso', 'Verso']], state.face, 'face') +
+      html = (window.HallyuRaridade ? window.HallyuRaridade.selectorHTML() : '') +
+        seg([['frente', 'Frente'], ['verso', 'Verso']], state.face, 'face') +
         '<span class="workspace-hint">900 × 1350 px · proporção 2:3</span>';
     } else if (state.type === 'Stickers') {
       html = seg([['claro', 'Claro'], ['escuro', 'Escuro'],
@@ -2710,6 +2721,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       html = '<span class="workspace-hint">Configurador de álbum — sem edição gráfica</span>';
     }
     bar.innerHTML = html;
+    if (window.HallyuRaridade) window.HallyuRaridade.bindSelector(bar);
     $$('[data-face]', bar).forEach(function (b) {
       b.addEventListener('click', function () { switchFace(b.getAttribute('data-face')); });
     });
@@ -2940,6 +2952,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     newStructure: newStructure,
     switchFace: switchFace,
     render: render,
+    renderBar: renderBar,
     renderAlbumPanel: renderAlbumPanel,
     setAlbum: setAlbum,
     formatNumber: formatNumber,
@@ -4962,6 +4975,79 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
 
 </script>
 <script>
+// HU-STUDIO-RARIDADE-001 — selo de raridade (seletor acima do card).
+(function(){
+'use strict';
+var RARIDADES=[
+ {id:'comum',nome:'Comum',cor:'#aab4c0'},
+ {id:'incomum',nome:'Incomum',cor:'#22c55e'},
+ {id:'raro',nome:'Raro',cor:'#38bdf8'},
+ {id:'epico',nome:'Épico',cor:'#a855f7'},
+ {id:'lendario',nome:'Lendário',cor:'#f59e0b'},
+ {id:'ultra-raro',nome:'Ultra raro',cor:'#f43f5e'}
+];
+var state={raridade:'comum',cores:{}};
+function atual(){return RARIDADES.filter(function(r){return r.id===state.raridade;})[0]||RARIDADES[0];}
+function corAtual(){return state.cores[state.raridade]||atual().cor;}
+function dirty(){if(window.HallyuProjetos&&window.HallyuProjetos.markDirty)window.HallyuProjetos.markDirty();}
+function selectorHTML(){
+ return '<div class="raridade-seletor" role="radiogroup" aria-label="Raridade">'+RARIDADES.map(function(r){
+  var cor=state.cores[r.id]||r.cor, on=r.id===state.raridade;
+  return '<button type="button" class="raridade-btn'+(on?' on':'')+'" data-raridade="'+r.id+'" '+
+   'style="--rar-cor:'+cor+'" aria-checked="'+on+'"><i></i>'+r.nome+'</button>';
+ }).join('')+'</div>';
+}
+function bindSelector(root){
+ if(!root) return;
+ root.querySelectorAll('[data-raridade]').forEach(function(b){
+  b.addEventListener('click',function(){
+   state.raridade=b.getAttribute('data-raridade');
+   renderStage();dirty();
+   if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();
+   var host=document.getElementById('seloHost'); if(host) renderPanel(host);
+  });
+ });
+}
+function renderStage(){
+ var stage=document.querySelector('.stage'); if(!stage) return;
+ var old=stage.querySelector('.selo-raridade'); if(old) old.remove();
+ var r=atual(), cor=corAtual();
+ var el=document.createElement('div');
+ el.className='selo-raridade'; el.textContent=r.nome.toUpperCase();
+ el.style.cssText='--rar-cor:'+cor;
+ stage.appendChild(el);
+}
+function renderPanel(host){
+ var r=atual(), cor=corAtual();
+ host.innerHTML='<div class="fx-group"><div class="fx-head"><span>Cor do selo · '+r.nome+'</span></div>'+
+  '<div class="md-cor"><input type="color" id="seloCor" value="'+cor+'">'+
+  '<input type="text" id="seloHex" value="'+cor.toUpperCase()+'" maxlength="7" aria-label="HEX da cor do selo"></div>'+
+  '<button type="button" class="btn" id="seloRestaurar">Restaurar cor original</button></div>';
+ var c=host.querySelector('#seloCor'), h=host.querySelector('#seloHex');
+ c.addEventListener('input',function(){state.cores[state.raridade]=c.value;h.value=c.value.toUpperCase();renderStage();dirty();
+  if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();});
+ h.addEventListener('change',function(){
+  var v=h.value.trim(); if(v[0]!=='#')v='#'+v;
+  if(/^#[0-9a-fA-F]{6}$/.test(v)){state.cores[state.raridade]=v.toLowerCase();renderPanel(host);renderStage();dirty();
+   if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();}
+  else h.value=corAtual().toUpperCase();
+ });
+ host.querySelector('#seloRestaurar').addEventListener('click',function(){
+  delete state.cores[state.raridade];renderPanel(host);renderStage();dirty();
+  if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();
+ });
+}
+window.HallyuRaridade={
+ RARIDADES:RARIDADES, selectorHTML:selectorHTML, bindSelector:bindSelector,
+ renderStage:renderStage, renderPanel:renderPanel,
+ getState:function(){return JSON.parse(JSON.stringify(state));},
+ setState:function(s){state={raridade:(s&&s.raridade)||'comum',cores:(s&&s.cores)||{}};renderStage();},
+ reset:function(){state={raridade:'comum',cores:{}};renderStage();}
+};
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
@@ -5144,6 +5230,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           ? '<div id="elementosHost"></div>'
           : g[0] === 'Molduras'
           ? '<div id="moldurasHost"></div>'
+          : g[0] === 'Selo de raridade'
+          ? '<div id="seloHost"></div>'
           : '<div class="empty"><span class="kr">韓</span>' + g[1] +
             '<br>Controles em etapa própria.</div>') + '</div></div>';
     });
@@ -5157,6 +5245,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     if (elementosHost && window.HallyuElementos) window.HallyuElementos.renderPanel(elementosHost);
     var moldurasHost = document.getElementById('moldurasHost');
     if (moldurasHost && window.HallyuMolduras) window.HallyuMolduras.renderPanel(moldurasHost);
+    var seloHost = document.getElementById('seloHost');
+    if (seloHost && window.HallyuRaridade) window.HallyuRaridade.renderPanel(seloHost);
     $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var g = head.parentElement.getAttribute('data-group');
