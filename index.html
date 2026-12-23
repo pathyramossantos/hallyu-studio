@@ -1089,7 +1089,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
         .filter(Boolean).join(' ') || 'none') + ';' +
       'text-align:' + b.align + ';letter-spacing:' + b.letterSpacing + 'px;' +
       'line-height:' + b.lineHeight + ';opacity:' + b.opacity + ';' +
-      'transform:rotate(' + b.rotation + 'deg)';
+      'transform:rotate(' + b.rotation + 'deg);' +
+      (b.strokeW ? '-webkit-text-stroke:' + b.strokeW + 'px ' + (b.strokeColor || '#ffffff') +
+        ';paint-order:stroke fill;' : '');
   }
 
   function renderBoxes() {
@@ -1181,7 +1183,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       font: 'Playfair Display', size: 28, color: '#c9a84c',
       bold: false, italic: false, underline: false, strike: false,
       align: 'center', letterSpacing: 0, lineHeight: 1.35,
-      opacity: 1, rotation: 0, hidden: false, locked: false
+      opacity: 1, rotation: 0, hidden: false, locked: false, strokeW: 0, strokeColor: '#ffffff'
     };
     state.boxes.push(b);
     state.selectedId = b.id;
@@ -1292,6 +1294,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
         sel ? sel.lineHeight : 1.35, '') +
       rangeRow('opacity', 'Opacidade', 0.1, 1, 0.01, sel ? sel.opacity : 1, '') +
       rangeRow('rotation', 'Rotação', -180, 180, 1, sel ? sel.rotation : 0, '°') +
+      rangeRow('strokeW', 'Borda da letra', 0, 12, 0.5, sel ? (sel.strokeW || 0) : 0, 'px') +
+      '<label class="field-label">Cor da borda <input type="color" id="strokeColor" value="' +
+      (sel ? (sel.strokeColor || '#ffffff') : '#ffffff') + '"></label>' +
       '</div></div></div></div>';
 
     box.innerHTML = html;
@@ -1410,6 +1415,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       $('#stage').setAttribute('data-type', state.type);
       renderMeta(); renderPanel();
     });
+    var sc = $('#strokeColor');
+    if (sc) sc.addEventListener('input', function () { updateSelected({ strokeColor: sc.value }); });
     var head = $('#metaHead');
     if (head) head.addEventListener('click', function () {
       var body = $('#metaBody');
