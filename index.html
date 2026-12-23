@@ -3864,7 +3864,10 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
 
   function artHtml(el, cores) {
     if (el.svg && el.slug === 'externo') {
-      return el.svg.split('currentColor').join((cores && cores[0]) || '#f27ba7');
+      var cor = (cores && cores[0]) || '#f27ba7';
+      return el.svg.split('currentColor').join(cor)
+        .replace(/fill="(?!none)[^"]*"/g, 'fill="' + cor + '"')
+        .replace(/fill:(?!none)[^;"]+/g, 'fill:' + cor);
     }
     if (el.src) return '<img alt="" draggable="false" src="' + el.src + '">';
     if (el.svg) {
@@ -4204,7 +4207,15 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           fetch(e.src).then(function (r) { return r.text(); }).then(function (svg) {
             var item = insertExternal(null, e.nome, origem);
             item.svg = sanitizarSvg(svg); item.cores = ['#f27ba7'];
-            item.recolorivel = true; renderStage(); changed();
+            item.recolorivel = true;
+        if (!item.svg && item.src && /\.svg($|\?)/.test(item.src)) {
+          var urlSvg = item.src;
+          fetch(urlSvg).then(function (r) { return r.text(); }).then(function (svg) {
+            item.svg = sanitizarSvg(svg); item.src = null;
+            renderStage(); changed();
+          }).catch(function () {});
+        }
+        renderStage(); changed();
             var h3 = document.getElementById('elementosHost');
             if (h3) renderPanel(h3);
           }).catch(function () { insertExternal(e.src, e.nome, origem); });
