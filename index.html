@@ -5649,7 +5649,8 @@ window.HallyuRaridade={
       '<button type="button" class="el-cat" data-fer="cortar">Cortar</button>' +
       '<button type="button" class="el-cat" data-fer="girar">Girar 90°</button>' +
       '<button type="button" class="el-cat" data-fer="espelhar">Espelhar ↔</button>' +
-      '<button type="button" class="el-cat" data-fer="redondo">Recorte redondo</button></div>' +
+       '<button type="button" class="el-cat" data-fer="redondo">Recorte redondo</button>' +
+      '<button type="button" class="el-cat" data-fer="preencher">Preencher de canto a canto</button></div>' +
       '<p class="fx-note">Tudo roda no navegador, sem custo. O original na biblioteca fica intacto.</p>';
     $$('[data-fer-slider]', host).forEach(function (r) {
       r.addEventListener('input', function () { aj[r.getAttribute('data-fer-slider')] = parseInt(r.value, 10); });
@@ -5686,6 +5687,16 @@ window.HallyuRaridade={
           ctx.beginPath(); ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2); ctx.clip();
           ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, s, s);
         });
+        else if (a === 'preencher') {
+          var i3 = inst(); if (!i3) { window.alert('Selecione uma imagem primeiro.'); return; }
+          var stage = document.getElementById('stage');
+          var box = document.querySelector('[data-instance="' + i3.id + '"]');
+          if (!i3.h && box) i3.h = box.offsetHeight;
+          i3.x = 0; i3.w = stage.clientWidth;
+          window.HallyuUploads.renderInstances();
+          if (window.HallyuEstruturas) window.HallyuEstruturas.render();
+          window.HallyuUploads.renderInstances();
+        }
         else if (a === 'sem-fundo') {
           var i2 = inst(); if (!i2) { window.alert('Selecione uma imagem primeiro.'); return; }
           b.textContent = 'Removendo…';
