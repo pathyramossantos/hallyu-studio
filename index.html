@@ -2904,10 +2904,11 @@ document.addEventListener('pointerdown', function (e) {
       img.src = inst.dataUrl;
       img.alt = inst.name;
       var zoom = state.polaroid.zoom;
-      img.style.width = (100 * zoom) + '%';
-      img.style.height = 'auto';
-      img.style.left = (state.polaroid.x - 50 * zoom) + '%';
-      img.style.top = (state.polaroid.y - 50 * zoom) + '%';
+      img.style.width = '100%'; img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = state.polaroid.x + '% ' + state.polaroid.y + '%';
+      img.style.transform = 'scale(' + zoom + ')';
+      img.style.left = '0'; img.style.top = '0';
       win.appendChild(img);
       var box = $('[data-instance="' + inst.id + '"]', stage);
       if (box) box.style.visibility = 'hidden';
