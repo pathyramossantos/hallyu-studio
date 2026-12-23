@@ -165,12 +165,21 @@ function renderPanel(){
   '<div class="field"><label>Cor do título</label><input type="color" id="titleColor" value="#f5f0e8"></div>'+
   '<button class="btn" id="addPara2" style="width:100%;margin-bottom:8px">＋ Parágrafo</button>'+
   '<button class="btn" id="addQuote2" style="width:100%">＋ Citação</button>';
- }else if(section==='elementos'||section==='biblioteca'){
-  h='<h2>'+(section==='elementos'?'Elementos':'Biblioteca')+'</h2><p class="sub">Clique para colocar na publicação. Arraste para posicionar.</p>'+
+ }else if(section==='elementos'){
+  h='<h2>Elementos</h2><p class="sub">Biblioteca oficial Hallyu. Clique para colocar na publicação e arraste para posicionar.</p>'+
   '<div class="chips"><button class="chip on">Todos</button><button class="chip">Amor</button><button class="chip">Celestial</button><button class="chip">Kawaii</button><button class="chip">Premium</button></div>'+
   '<div class="grid">'+Object.keys(SHAPES).map(function(k){
-   return '<div class="tile" data-shape="'+k+'" title="'+k+'">'+SHAPES[k]+'</div>'}).join('')+'</div>'+
-  (section==='biblioteca'?'<p class="sub" style="margin-top:14px">Busca externa de imagens e stickers entra aqui, igual à Biblioteca do Studio de colecionáveis.</p>':'');
+   return '<div class="tile" data-shape="'+k+'" title="'+k+'">'+SHAPES[k]+'</div>'}).join('')+'</div>';
+ }else if(section==='biblioteca'){
+  h='<h2>Biblioteca</h2><p class="sub">Busca externa de elementos, imagens e stickers gratuitos.</p>'+
+  '<div class="field"><label>Buscar na internet</label><input id="extQ" placeholder="Ex.: coração, estrela, sakura"></div>'+
+  '<button class="btn btn-gold" id="extBtn" style="width:100%;margin-bottom:14px">Buscar</button>'+
+  '<div class="grid" id="extGrid"></div>'+
+  '<h2 style="margin-top:24px">Stickers do GIPHY</h2>'+
+  '<div class="field"><label>Buscar sticker</label><input id="giphyQ" placeholder="Ex.: gato, coração"></div>'+
+  '<div class="field"><label>Chave GIPHY (fica só no teu navegador)</label><input id="giphyKey" type="password" placeholder="Cole a chave"></div>'+
+  '<button class="btn" id="giphyBtn" style="width:100%">Buscar stickers</button>'+
+  '<div class="grid" id="giphyGrid" style="margin-top:14px"></div>';
  }else if(section==='uploads'){
   h='<h2>Uploads</h2><p class="sub">Suas fotos para capa e dentro do texto.</p>'+
   '<button class="btn btn-gold" id="upBtn" style="width:100%">Fazer upload de imagem</button>'+
@@ -200,6 +209,34 @@ function renderPanel(){
  var up=$('#upBtn',p);if(up)up.addEventListener('click',function(){$('#fileInput').click()});
  var ap=$('#addPara2',p);if(ap)ap.addEventListener('click',addPara);
  var aq=$('#addQuote2',p);if(aq)aq.addEventListener('click',addQuote);
+ var eb=$('#extBtn',p);if(eb)eb.addEventListener('click',function(){
+  var q=($('#extQ',p).value||'heart').trim();
+  var trad={'coração':'heart','estrela':'star','flor':'flower','gato':'cat','lua':'moon','coroa':'crown'};
+  q=trad[q.toLowerCase()]||q;
+  $('#extGrid',p).innerHTML='<p class="sub">Buscando…</p>';
+  fetch('https://api.iconify.design/search?query='+encodeURIComponent(q)+'&limit=24')
+   .then(function(r){return r.json()}).then(function(d){
+    $('#extGrid',p).innerHTML=(d.icons||[]).map(function(ic){
+     return '<div class="tile" data-ext="'+ic+'"><img src="https://api.iconify.design/'+ic.replace(':','/')+'.svg" style="width:62%;height:62%"></div>'}).join('')||'<p class="sub">Nada encontrado.</p>';
+    $$('[data-ext]',p).forEach(function(tile){tile.addEventListener('click',function(){
+     addSticker('<img src="https://api.iconify.design/'+tile.getAttribute('data-ext').replace(':','/')+'.svg" style="width:100%;height:100%">')})});
+   }).catch(function(){$('#extGrid',p).innerHTML='<p class="sub">Busca indisponível agora.</p>'});
+ });
+ var gb=$('#giphyBtn',p);if(gb)gb.addEventListener('click',function(){
+  var key=$('#giphyKey',p).value.trim()||localStorage.getItem('hallyu-studio-novo:giphy-key')||'';
+  if(key)localStorage.setItem('hallyu-studio-novo:giphy-key',key);
+  if(!key){toast('Cole tua chave GIPHY primeiro');return}
+  var q=($('#giphyQ',p).value||'cat').trim();
+  $('#giphyGrid',p).innerHTML='<p class="sub">Buscando…</p>';
+  fetch('https://api.giphy.com/v1/stickers/search?api_key='+encodeURIComponent(key)+'&q='+encodeURIComponent(q)+'&limit=24&rating=g')
+   .then(function(r){return r.json()}).then(function(d){
+    $('#giphyGrid',p).innerHTML=(d.data||[]).map(function(g){
+     var s=g.images.fixed_width_still.url;
+     return '<div class="tile" data-giphy="'+s+'"><img src="'+s+'" style="width:100%;height:100%;object-fit:contain"></div>'}).join('')||'<p class="sub">Nada encontrado.</p>';
+    $$('[data-giphy]',p).forEach(function(tile){tile.addEventListener('click',function(){
+     addSticker('<img src="'+tile.getAttribute('data-giphy')+'" style="width:100%;height:100%;object-fit:contain">')})});
+   }).catch(function(){$('#giphyGrid',p).innerHTML='<p class="sub">GIPHY indisponível agora.</p>'});
+ });
  var np=$('#newPost',p);if(np)np.addEventListener('click',function(){toast('Nova publicação em branco (prévia)')});
 }
 function addPara(){
