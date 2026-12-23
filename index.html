@@ -1705,6 +1705,10 @@ input[type=range]{accent-color:var(--gold)}
         else if (e.kind === 'text') {
           var idx = order.findIndex(function (o) { return o.kind === 'image'; });
           if (idx === -1) order.push(e); else order.splice(idx, 0, e);
+        } else if (e.kind === 'efeito') {
+          var eIdx = order.findIndex(function (o) {
+            return o.kind === 'image' || o.kind === 'wallpaper'; });
+          if (eIdx === -1) order.push(e); else order.splice(eIdx, 0, e);
         } else if (e.kind === 'wallpaper') order.push(e);
         else {
           var wIdx = order.findIndex(function (o) { return o.kind === 'wallpaper'; });
@@ -3502,6 +3506,8 @@ input[type=range]{accent-color:var(--gold)}
       /* acima da foto/papel de parede, abaixo dos textos (legibilidade) */
       stage.appendChild(layer);
     });
+    /* ordem final: efeitos acima da foto/papel, abaixo dos textos */
+    if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
   }
 
   /* inclinação: reflexo interativo e holografia respondem ao movimento */
