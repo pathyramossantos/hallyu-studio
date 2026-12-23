@@ -3590,7 +3590,8 @@ input[type=range]{accent-color:var(--gold)}
       renderPanel(host); renderStage(); changed();
     });
     $$('[data-fx-head]', host).forEach(function (head) {
-      head.addEventListener('click', function () {
+      head.addEventListener('click', function (ev) {
+        ev.stopPropagation();
         var id = head.getAttribute('data-fx-head');
         openGroup = openGroup === id ? null : id;
         renderPanel(host);
@@ -3815,7 +3816,7 @@ input[type=range]{accent-color:var(--gold)}
       again.focus();
       try { again.setSelectionRange(pos, pos); } catch (e) {}
     });
-    $$('.acc-head').forEach(function (head) {
+    $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var cat = head.parentElement.getAttribute('data-cat');
         state.openCategory = state.openCategory === cat ? null : cat;
@@ -3883,7 +3884,7 @@ input[type=range]{accent-color:var(--gold)}
     if (designHost && window.HallyuDesign) window.HallyuDesign.renderPanel(designHost);
     var efeitosHost = document.getElementById('efeitosHost');
     if (efeitosHost && window.HallyuEfeitos) window.HallyuEfeitos.renderPanel(efeitosHost);
-    $$('.acc-head').forEach(function (head) {
+    $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var g = head.parentElement.getAttribute('data-group');
         state.openGroup = state.openGroup === g ? null : g;
