@@ -235,7 +235,7 @@ function renderPanel(){
  '<div class="field"><label>Tags</label><input id="tags" placeholder="romance, coreano"></div>'+
  '<label style="display:flex;gap:8px;align-items:center;font-size:.88rem"><input type="checkbox" id="spoiler"> Contém spoilers</label>';
  p.innerHTML=h;
- $$('.tile',p).forEach(function(t){t.addEventListener('click',function(){addSticker(SHAPES[t.getAttribute('data-shape')])})});
+ $$('.tile[data-shape]',p).forEach(function(t){t.addEventListener('click',function(){addSticker(SHAPES[t.getAttribute('data-shape')])})});
  var tf=$('#titleFont',p);if(tf)tf.addEventListener('change',function(){$('#title').style.fontFamily="'"+tf.value+"',serif"});
  var ts=$('#titleSize',p);if(ts)ts.addEventListener('input',function(){$('#title').style.fontSize=ts.value+'px'});
  var tc=$('#titleColor',p);if(tc)tc.addEventListener('input',function(){$('#title').style.color=tc.value});
