@@ -2686,7 +2686,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     state.albumOpen = false;
     if (type === 'Álbuns') {
       state.album = { cover: '', name: '', collection: '', total: 12, start: 1,
-        format: '001', slots: {}, simulated: [] };
+        format: '001', slots: {}, simulated: [], coverZoom: 1, coverX: 50, coverY: 22 };
     }
     applySnapshot(null, type);
     if (window.HallyuDesign) window.HallyuDesign.reset();
@@ -2938,7 +2938,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     var pct = albumProgress();
     var html = '<div class="album-preview">' +
       '<div class="album-cover">' +
-      (a.cover ? '<img src="' + a.cover + '" alt="Capa do álbum">'
+      (a.cover ? '<img src="' + a.cover + '" alt="Capa do álbum" style="object-position:' +
+        (a.coverX != null ? a.coverX : 50) + '% ' + (a.coverY != null ? a.coverY : 22) +
+        '%;transform:scale(' + (a.coverZoom || 1) + ')">'
         : '<span class="kr" style="font-size:2.4rem">韓</span>') + '</div>' +
       '<div class="album-body"><h3>' + esc(a.name || 'Nome do álbum') + '</h3>' +
       '<p class="colecao">' + esc(a.collection || 'Coleção') + '</p>' +
@@ -3015,6 +3017,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       ['1', '01', '001', '0001'].map(function (f) {
         return '<option' + (f === a.format ? ' selected' : '') + '>' + f + '</option>';
       }).join('') + '</select>' +
+      '<label class="field-label">Direção da capa</label>' +
+      '<label class="workspace-hint" style="display:block;text-align:left">Zoom <input type="range" id="albumCoverZoom" min="1" max="3" step="0.05" value="' + (a.coverZoom || 1) + '" style="width:100%;accent-color:var(--gold)"></label>' +
+      '<label class="workspace-hint" style="display:block;text-align:left">Horizontal <input type="range" id="albumCoverX" min="0" max="100" value="' + (a.coverX != null ? a.coverX : 50) + '" style="width:100%;accent-color:var(--gold)"></label>' +
+      '<label class="workspace-hint" style="display:block;text-align:left">Vertical <input type="range" id="albumCoverY" min="0" max="100" value="' + (a.coverY != null ? a.coverY : 22) + '" style="width:100%;accent-color:var(--gold)"></label>' +
       '<p class="panel-sub" style="margin-top:14px">Os espaços numerados são gerados ' +
       'automaticamente. Vincule projetos de Cards na pré-visualização do álbum aberto.</p>';
     $('#albumName').addEventListener('input', function () {
@@ -3033,6 +3039,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     $('#albumFormat').addEventListener('change', function () {
       setAlbum({ format: this.value });
     });
+    $('#albumCoverZoom').addEventListener('input', function () { setAlbum({ coverZoom: parseFloat(this.value) }); });
+    $('#albumCoverX').addEventListener('input', function () { setAlbum({ coverX: parseInt(this.value, 10) }); });
+    $('#albumCoverY').addEventListener('input', function () { setAlbum({ coverY: parseInt(this.value, 10) }); });
     $('#albumCover').addEventListener('change', function () {
       var file = this.files && this.files[0];
       if (!file) return;
