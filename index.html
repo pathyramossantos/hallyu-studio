@@ -637,6 +637,24 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 .selo-raridade.duas-cores{border-color:transparent;color:#fff;background:linear-gradient(rgba(10,8,16,.85),rgba(10,8,16,.85)) padding-box,linear-gradient(90deg,var(--rar-cor),var(--rar-cor2)) border-box;box-shadow:0 0 14px color-mix(in srgb,var(--rar-cor) 45%,transparent)}
 .selo-raridade{top:28px;right:28px}
 
+.meta-layer.card-frente{left:28px;right:28px;bottom:26px;text-align:left;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.meta-layer.card-frente .meta-nome{font-size:2rem;line-height:1.08}
+.meta-linha{margin-top:6px;font-size:.86rem;color:rgba(255,255,255,.88)}
+.meta-losangos{display:flex;gap:7px;margin-top:12px}
+.meta-losangos i{width:8px;height:8px;transform:rotate(45deg);display:block}
+.meta-layer.card-frente .meta-num{margin:0;white-space:nowrap;color:rgba(255,255,255,.9);letter-spacing:.12em}
+.meta-layer.card-verso{left:28px;right:28px;top:15%;bottom:auto;text-align:center;display:flex;flex-direction:column;align-items:center}
+.meta-emblema{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#1b1230;background:linear-gradient(140deg,var(--rar-cor),var(--rar-cor2));border:3px solid rgba(255,255,255,.75);box-shadow:0 0 34px color-mix(in srgb,var(--rar-cor) 55%,transparent);margin-bottom:20px}
+.meta-layer.card-verso .meta-nome{font-size:1.9rem}
+.meta-frase{margin-top:8px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.02rem;color:rgba(255,255,255,.92)}
+.meta-layer.card-verso .meta-linha{margin-top:14px}
+.meta-layer.card-verso .meta-linha + .meta-linha{margin-top:4px}
+.meta-raridade{margin-top:20px;font-weight:800;letter-spacing:.3em;font-size:.92rem}
+.meta-barcode{display:flex;align-items:stretch;height:46px;margin-top:16px}
+.meta-barcode i{background:#fff;display:block}
+.meta-layer.card-verso .meta-num{margin-top:10px;color:rgba(255,255,255,.9)}
+.meta-original{margin-top:4px;font-family:'Noto Serif KR',serif;font-size:1rem;color:rgba(255,255,255,.85)}
+
 </style>
 </head>
 <body>
@@ -898,9 +916,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 
   var CAMPOS = {
     'Cards': [
-      ['nome', 'Nome do colecionável'], ['artista', 'Artista'],
-      ['obra', 'Dorama / Obra'], ['colecao', 'Coleção'],
-      ['edicao', 'Edição'], ['numeracao', 'Numeração']],
+      ['nome', 'Nome do colecionável'], ['nomeOriginal', 'Nome original (coreano)'],
+      ['obra', 'Dorama / Obra / Categoria'], ['colecao', 'Coleção'],
+      ['frase', 'Frase do verso'], ['numeracao', 'Numeração (ex.: 001 / 12)']],
     'Álbuns': [
       ['titulo', 'Título'], ['tituloOriginal', 'Título original'],
       ['colecao', 'Coleção'], ['descricao', 'Descrição'], ['edicao', 'Edição']],
@@ -931,6 +949,16 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
   }
 
   /* ---------- representação visual dos metadados ---------- */
+  function barcodeHTML(seed) {
+    var h = 2166136261, bars = '';
+    for (var i = 0; i < 42; i++) {
+      var ch = seed.charCodeAt(i % Math.max(seed.length, 1)) || 65;
+      h = ((h ^ (ch + i * 31)) * 16777619) >>> 0;
+      var w = 1 + (h % 4), gap = 1 + ((h >> 3) % 3);
+      bars += '<i style="width:' + w + 'px;margin-right:' + gap + 'px"></i>';
+    }
+    return '<div class="meta-barcode" aria-label="Código de barras">' + bars + '</div>';
+  }
   function renderMeta() {
     var layer = $('#metaLayer');
     var campos = CAMPOS[state.type];
@@ -939,8 +967,44 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     var get = function (k) {
       return m[k] && m[k].visivel && m[k].valor.trim() ? esc(m[k].valor) : '';
     };
+    if (state.type === 'Cards') {
+      var face = (window.HallyuEstruturas && window.HallyuEstruturas.getFace)
+        ? window.HallyuEstruturas.getFace() : 'frente';
+      var rar = window.HallyuRaridade ? window.HallyuRaridade.getState() : { raridade: 'comum', cores: {}, cores2: {} };
+      var lista = window.HallyuRaridade ? window.HallyuRaridade.RARIDADES : [];
+      var idx = 0, rarNome = '', rarCor = '#aab4c0', rarCor2 = '';
+      lista.forEach(function (r, i) {
+        if (r.id === rar.raridade) { idx = i; rarNome = r.nome; rarCor = (rar.cores && rar.cores[r.id]) || r.cor; rarCor2 = (rar.cores2 && rar.cores2[r.id]) || ''; }
+      });
+      layer.className = 'meta-layer card-' + face;
+      if (face === 'verso') {
+        layer.innerHTML =
+          '<div class="meta-emblema" style="--rar-cor:' + rarCor + ';--rar-cor2:' + (rarCor2 || rarCor) + '">✦</div>' +
+          (get('nome') ? '<div class="meta-nome">' + get('nome') + '</div>' : '') +
+          (get('nomeOriginal') ? '<div class="meta-original">' + get('nomeOriginal') + '</div>' : '') +
+          (get('frase') ? '<div class="meta-frase">' + get('frase') + '</div>' : '') +
+          (get('obra') ? '<div class="meta-linha">' + get('obra') + '</div>' : '') +
+          (get('colecao') ? '<div class="meta-linha">' + get('colecao') + '</div>' : '') +
+          (rarNome ? '<div class="meta-raridade" style="color:' + rarCor + '">' + esc(rarNome.toUpperCase()) + '</div>' : '') +
+          barcodeHTML((m.nome ? m.nome.valor : '') + '|' + (m.numeracao ? m.numeracao.valor : '') + '|' + rar.raridade) +
+          (get('numeracao') ? '<div class="meta-num">' + get('numeracao') + '</div>' : '');
+      } else {
+        var losangos = '';
+        for (var i = 0; i < idx + 1; i++) losangos += '<i style="background:' + rarCor + '"></i>';
+        layer.innerHTML =
+          '<div class="meta-frente-info">' +
+          (get('nome') ? '<div class="meta-nome">' + get('nome') + '</div>' : '') +
+          (get('nomeOriginal') ? '<div class="meta-original">' + get('nomeOriginal') + '</div>' : '') +
+          (get('obra') ? '<div class="meta-linha">' + get('obra') + '</div>' : '') +
+          (get('colecao') ? '<div class="meta-linha">' + get('colecao') + '</div>' : '') +
+          '<div class="meta-losangos">' + losangos + '</div></div>' +
+          (get('numeracao') ? '<div class="meta-num">' + get('numeracao') + '</div>' : '');
+      }
+      return;
+    }
+    layer.className = 'meta-layer';
     var nome = get('nome') || get('titulo');
-    var subs = ['artista', 'obra', 'tituloOriginal', 'colecao', 'descricao', 'edicao']
+    var subs = ['obra', 'tituloOriginal', 'colecao', 'descricao', 'edicao']
       .map(get).filter(Boolean);
     var num = get('numeracao');
     layer.innerHTML =
@@ -1388,6 +1452,12 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     setState: function (data) {
       state.type = data.type || 'Cards';
       state.meta = data.meta || state.meta;
+      Object.keys(CAMPOS).forEach(function (tp) {
+        if (!state.meta[tp]) state.meta[tp] = {};
+        CAMPOS[tp].forEach(function (c) {
+          if (!state.meta[tp][c[0]]) state.meta[tp][c[0]] = { valor: '', visivel: true };
+        });
+      });
       state.boxes = data.boxes || [];
       state.selectedId = null;
       state.seq = Math.max(state.seq, state.boxes.length + 100);
@@ -2959,6 +3029,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     switchFace: switchFace,
     render: render,
     renderBar: renderBar,
+    getFace: function () { return state.face; },
     renderAlbumPanel: renderAlbumPanel,
     setAlbum: setAlbum,
     formatNumber: formatNumber,
