@@ -593,6 +593,17 @@ input[type=range]{accent-color:var(--gold)}
 .el-thumb{background:#f5f0e8}
 .el-thumb small{color:#4a4258;opacity:1}
 .el-fonte{display:block;font-size:9.5px;color:#8a6d1f;margin-top:2px}
+.moldura-layer{position:absolute;inset:0;pointer-events:none}
+.md-grid{max-height:52vh}
+.md-thumb.active{border-color:#c9a84c;box-shadow:0 0 0 1px #c9a84c}
+.md-thumb .el-art{height:72px;background:#241d33;border-radius:8px}
+.md-sem{display:flex;align-items:center;justify-content:center;font-size:26px;color:#8a8296}
+.md-cor{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:7px 0}
+.md-cor span{display:flex;gap:6px;align-items:center}
+.md-cor input[type=color]{width:34px;height:26px;border:0;background:none;padding:0;cursor:pointer}
+.md-cor input[type=text]{width:76px;padding:5px 7px;border-radius:8px;border:1px solid var(--border,#3a3348);background:transparent;color:inherit;font-size:11.5px;text-transform:uppercase}
+@keyframes hallyuNeonPulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes hallyuAuraPulse{0%,100%{box-shadow:0 0 var(--aura-alcance,60px) 20px var(--aura-cor,#c9a84c),0 30px 70px rgba(0,0,0,.5)}50%{box-shadow:0 0 calc(var(--aura-alcance,60px)*.55) 8px var(--aura-cor,#c9a84c),0 30px 70px rgba(0,0,0,.5)}}
 
 </style>
 </head>
@@ -610,7 +621,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">ELEMENTOS-001-R1</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">MOLDURAS-001</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -1739,6 +1750,9 @@ input[type=range]{accent-color:var(--gold)}
         list.push({ kind: 'grafico', id: i.id });
       });
     }
+    if (window.HallyuMolduras && window.HallyuMolduras.hasFrame()) {
+      list.push({ kind: 'moldura', id: 'moldura' });
+    }
     if (window.HallyuEfeitos) {
       window.HallyuEfeitos.activeEffects().forEach(function (fx) {
         list.push({ kind: 'efeito', id: fx.id });
@@ -1787,6 +1801,7 @@ input[type=range]{accent-color:var(--gold)}
         .filter(function (f) { return f.id === e.id; })[0];
       return fx ? fx.cfg : { hidden: false, locked: false };
     }
+    if (e.kind === 'moldura') return window.HallyuMolduras.getCfg();
     if (e.kind === 'grafico') return window.HallyuElementos.getItem(e.id);
     if (e.kind === 'text') {
       return window.HallyuTexto.getBoxes().filter(function (b) { return b.id === e.id; })[0];
@@ -1804,6 +1819,9 @@ input[type=range]{accent-color:var(--gold)}
     }
     if (e.kind === 'wallpaper') {
       return { nome: 'Papel de parede', detalhe: t.wallpaper ? t.wallpaper.name : '' };
+    }
+    if (e.kind === 'moldura') {
+      return { nome: 'Moldura', detalhe: window.HallyuMolduras.nomeAtual() };
     }
     if (e.kind === 'grafico') {
       var gi = window.HallyuElementos.listItems()
@@ -1829,6 +1847,7 @@ input[type=range]{accent-color:var(--gold)}
       else if (e.kind === 'wallpaper') el = $('.wallpaper-layer');
       else if (e.kind === 'efeito') el = $('[data-fx="' + e.id + '"]');
       else if (e.kind === 'grafico') el = $('[data-grafico="' + e.id + '"]');
+      else if (e.kind === 'moldura') el = $('.moldura-layer');
       else el = $('[data-instance="' + e.id + '"]');
       if (el) el.style.zIndex = z;
     });
@@ -2055,7 +2074,8 @@ input[type=range]{accent-color:var(--gold)}
       estruturas: window.HallyuEstruturas ? window.HallyuEstruturas.getState() : null,
       design: window.HallyuDesign ? window.HallyuDesign.getState() : null,
       efeitos: window.HallyuEfeitos ? window.HallyuEfeitos.getState() : null,
-      graficos: window.HallyuElementos ? window.HallyuElementos.getState() : null
+      graficos: window.HallyuElementos ? window.HallyuElementos.getState() : null,
+      moldura: window.HallyuMolduras ? window.HallyuMolduras.getState() : null
       /* efeitos, molduras e demais recursos entram aqui nas próximas etapas */
     };
   }
@@ -2070,6 +2090,7 @@ input[type=range]{accent-color:var(--gold)}
     if (window.HallyuDesign) window.HallyuDesign.setState(data.design);
     if (window.HallyuEfeitos) window.HallyuEfeitos.setState(data.efeitos);
     if (window.HallyuElementos) window.HallyuElementos.setState(data.graficos);
+    if (window.HallyuMolduras) window.HallyuMolduras.setState(data.moldura);
   }
   function hasContent() {
     return window.HallyuTexto.getBoxes().length > 0 ||
@@ -2548,6 +2569,7 @@ input[type=range]{accent-color:var(--gold)}
     if (window.HallyuDesign) window.HallyuDesign.reset();
     if (window.HallyuEfeitos) window.HallyuEfeitos.reset();
     if (window.HallyuElementos) window.HallyuElementos.reset();
+    if (window.HallyuMolduras) window.HallyuMolduras.reset();
     if (window.HallyuProjetos) window.HallyuProjetos.resetCurrent();
     render();
   }
@@ -2560,6 +2582,7 @@ input[type=range]{accent-color:var(--gold)}
     if (window.HallyuDesign) window.HallyuDesign.onFaceChange(face);
     if (window.HallyuEfeitos) window.HallyuEfeitos.setFace(face);
     if (window.HallyuElementos) window.HallyuElementos.setFace(face);
+    if (window.HallyuMolduras) window.HallyuMolduras.setFace(face);
     render();
   }
 
@@ -2604,6 +2627,7 @@ input[type=range]{accent-color:var(--gold)}
     if (window.HallyuDesign) window.HallyuDesign.renderStage();
     if (window.HallyuEfeitos) window.HallyuEfeitos.renderStage();
     if (window.HallyuElementos) window.HallyuElementos.renderStage();
+    if (window.HallyuMolduras) window.HallyuMolduras.renderStage();
     renderBar();
     renderAlbum();
   }
@@ -4342,6 +4366,581 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
 
 </script>
 <script>
+/* HU-STUDIO-DESIGN-006 — HallyuFrames
+   Biblioteca oficial de molduras personalizáveis do Hallyu Studio.
+   Independente de modelo e raridade; área interna transparente; nenhum efeito
+   automático. Cantos e ornamentos são desenhados em tamanho fixo nas quatro
+   pontas e as bordas acompanham a proporção — sem deformar (técnica 9-slice
+   por geração vetorial no tamanho real do card).
+
+   Uso:
+     HallyuFrames.apply(document.querySelector('.card'), 'premium', {
+       colors: ['#b89442', '#e0c06a'], gradient: true, animated: false,
+       thickness: 1, radius: 26, glow: 24, opacity: 1,
+       rarity: null // ou 'lendario' para usar as cores da raridade
+     });
+     const svg = HallyuFrames.toSVG('floral', 900, 1350, { ... });
+   Compatível com DESIGN-004: a moldura fica acima dos efeitos e abaixo dos
+   textos (z-index via .hallyu-frame), sem tocar foto nem composição. */
+(function (global) {
+  'use strict';
+
+  const RARITIES = {
+    comum:    { label: 'Comum',      colors: ['#94a3b8', '#e2e8f0'] },
+    incomum:  { label: 'Incomum',    colors: ['#10b981', '#a7f3d0'] },
+    raro:     { label: 'Raro',       colors: ['#0ea5e9', '#a5b4fc'] },
+    epico:    { label: 'Épico',      colors: ['#a855f7', '#f0abfc'] },
+    lendario: { label: 'Lendário',   colors: ['#f59e0b', '#fde68a'] },
+    ultra:    { label: 'Ultra raro', colors: ['#f43f5e', '#22d3ee'] }
+  };
+
+  const FRAMES = [
+    { id: 'classica',        nome: 'Clássica',            cores: ['#b89442', '#e0c06a'], desc: 'Linha nobre com filete interno' },
+    { id: 'minimalista',     nome: 'Minimalista',         cores: ['#e9e2d2', '#ffffff'], desc: 'Uma linha limpa, nada mais' },
+    { id: 'linha-dupla',     nome: 'Linha dupla',         cores: ['#8ec9e8', '#c4b5fd'], desc: 'Duas linhas paralelas' },
+    { id: 'delicada',        nome: 'Delicada',            cores: ['#f7b8cd', '#fff3d6'], desc: 'Pontinhos suaves ao redor' },
+    { id: 'romantica',       nome: 'Romântica',           cores: ['#f27ba7', '#f7b8cd'], desc: 'Corações nos cantos' },
+    { id: 'floral',          nome: 'Floral',              cores: ['#f2a7c3', '#7fb069'], desc: 'Flores de cerejeira nos cantos' },
+    { id: 'ornamental',      nome: 'Ornamental',          cores: ['#b89442', '#e0c06a'], desc: 'Arabescos clássicos' },
+    { id: 'vintage',         nome: 'Vintage',             cores: ['#8a5a44', '#e8cfa8'], desc: 'Cantoneiras de álbum antigo' },
+    { id: 'cinematografica', nome: 'Cinematográfica',     cores: ['#14101f', '#e0c06a'], desc: 'Barras e perfurações de filme' },
+    { id: 'art-deco',        nome: 'Art déco',            cores: ['#b89442', '#2e7d6b'], desc: 'Degraus e leques geométricos' },
+    { id: 'metalica',        nome: 'Metálica',            cores: ['#9aa7b8', '#e8eef5'], desc: 'Aço escovado com rebites' },
+    { id: 'holografica',     nome: 'Holográfica',         cores: ['#f27ba7', '#8ec9e8', '#c4b5fd'], desc: 'Degradê iridescente com brilhos' },
+    { id: 'celestial',       nome: 'Celestial',           cores: ['#c4b5fd', '#ffe9a8'], desc: 'Lua e estrelas nos cantos' },
+    { id: 'coreana',         nome: 'Coreana tradicional', cores: ['#2e7d6b', '#d6455b', '#e0c06a'], desc: 'Cantos dancheong' },
+    { id: 'premium',         nome: 'Premium',             cores: ['#b89442', '#f3d27a'], desc: 'Ouro duplo com gema central' },
+    { id: 'kawaii',          nome: 'Kawaii',              cores: ['#f7b8cd', '#b8e3d4'], desc: 'Borda ondulada fofa' },
+    { id: 'neon-kpop',       nome: 'Neon K-Pop',          cores: ['#f43f5e', '#22d3ee'], desc: 'Neon de palco com brilho' },
+    { id: 'natureza',        nome: 'Natureza',            cores: ['#7fb069', '#a7c957'], desc: 'Folhas nos cantos' }
+  ];
+
+  const DEFAULTS = {
+    colors: null,          // padrão: cores do estilo (ou da raridade, se rarity)
+    gradient: true,        // degradê entre as cores; false = cor principal
+    animated: false,       // animação opcional do degradê
+    thickness: 1,          // 0.4–2.4
+    radius: 26,            // cantos arredondados (px no tamanho gerado)
+    glow: 0,               // brilho externo 0–60
+    opacity: 1,
+    rarity: null,          // id da raridade para herdar as cores
+    reducedMotion: null
+  };
+
+  let uid = 0;
+  const esc = s => String(s).replace(/[<>&"]/g, '');
+  const heart = (x, y, s, fill) =>
+    `<path transform="translate(${x} ${y}) scale(${s})" style="fill:${fill}" d="M0 30 C-34 5 -46 -13 -46 -28 C-46 -45 -33 -54 -20 -54 C-9 -54 -2 -48 0 -40 C2 -48 9 -54 20 -54 C33 -54 46 -45 46 -28 C46 -13 34 5 0 30 Z"/>`;
+  const star4 = (x, y, r, fill) => {
+    const k = r * .22;
+    return `<path style="fill:${fill}" d="M${x} ${y-r} L${x+k} ${y-k} L${x+r} ${y} L${x+k} ${y+k} L${x} ${y+r} L${x-k} ${y+k} L${x-r} ${y} L${x-k} ${y-k} Z"/>`;
+  };
+  const flower = (x, y, r, fill, center) => {
+    let out = '';
+    for (let i = 0; i < 5; i++) {
+      const a = i * 72, rad = a * Math.PI / 180;
+      out += `<ellipse cx="${(x + r * .58 * Math.sin(rad)).toFixed(1)}" cy="${(y - r * .58 * Math.cos(rad)).toFixed(1)}" rx="${r * .42}" ry="${r * .62}" transform="rotate(${a} ${(x + r * .58 * Math.sin(rad)).toFixed(1)} ${(y - r * .58 * Math.cos(rad)).toFixed(1)})" style="fill:${fill}"/>`;
+    }
+    return out + `<circle cx="${x}" cy="${y}" r="${r * .3}" style="fill:${center}"/>`;
+  };
+  const leaf = (x, y, s, rot, fill) =>
+    `<path transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" style="fill:${fill}" d="M0 0 C28 -34 62 -40 88 -34 C84 -4 58 26 18 30 C8 31 0 18 0 0 Z"/>`;
+
+  function resolve(frameId, options) {
+    const frame = FRAMES.find(f => f.id === frameId);
+    if (!frame) throw new Error('HallyuFrames: moldura desconhecida "' + frameId + '".');
+    const o = { ...DEFAULTS, ...(options || {}) };
+    let colors = o.colors && o.colors.length ? o.colors
+      : (o.rarity && RARITIES[o.rarity] ? RARITIES[o.rarity].colors : frame.cores);
+    colors = colors.map(esc);
+    o.thickness = Math.min(2.4, Math.max(.4, parseFloat(o.thickness) || 1));
+    o.opacity = Math.min(1, Math.max(0, parseFloat(o.opacity)));
+    if (isNaN(o.opacity)) o.opacity = 1;
+    o.radius = Math.max(0, parseFloat(o.radius) || 0);
+    o.glow = Math.min(60, Math.max(0, parseFloat(o.glow) || 0));
+    const reduced = o.reducedMotion ??
+      (global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
+    return { frame, o, colors, reduced };
+  }
+
+  /* Gera o SVG da moldura no tamanho real (W×H): cantos fixos, bordas acompanham. */
+  function toSVG(frameId, W, H, options) {
+    const { frame, o, colors, reduced } = resolve(frameId, options);
+    const t = o.thickness, r = Math.min(o.radius, W / 2, H / 2);
+    const gid = 'hfg' + (++uid);
+    const paint = o.gradient && colors.length > 1 ? `url(#${gid})` : colors[0];
+    const c1 = colors[0], c2 = colors[1] || colors[0], c3 = colors[2] || c2;
+    const inset = 10 * t + 4;
+    const rect = (i, sw, stroke, extra = '') =>
+      `<rect x="${i}" y="${i}" width="${W - 2 * i}" height="${H - 2 * i}" rx="${Math.max(0, r - i * .6)}" fill="none" style="stroke:${stroke}" stroke-width="${sw}" ${extra}/>`;
+    const corners = [[0, 0], [W, 0], [W, H], [0, H]];
+    const cornerAt = fn => corners.map(([x, y], i) => fn(x, y, i)).join('');
+    const sx = i => (i === 0 || i === 3) ? 1 : -1;   // direção horizontal p/ dentro
+    const sy = i => i < 2 ? 1 : -1;                  // direção vertical p/ dentro
+
+    let body = '';
+    switch (frame.id) {
+      case 'minimalista':
+        body = rect(inset, 3 * t, paint); break;
+      case 'linha-dupla':
+        body = rect(inset, 4 * t, paint) + rect(inset + 12 * t, 2.5 * t, c2); break;
+      case 'classica':
+        body = rect(inset, 7 * t, paint) + rect(inset + 14 * t, 2 * t, c2)
+          + cornerAt((x, y, i) => `<circle cx="${x + sx(i) * (inset + 7 * t)}" cy="${y + sy(i) * (inset + 7 * t)}" r="${5 * t}" style="fill:${c2}"/>`);
+        break;
+      case 'delicada': {
+        body = rect(inset, 2.5 * t, paint);
+        const step = 34 * t, pts = [];
+        for (let x = inset + step; x < W - inset; x += step) pts.push([x, inset], [x, H - inset]);
+        for (let y = inset + step; y < H - inset; y += step) pts.push([inset, y], [W - inset, y]);
+        body += pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${3.4 * t}" style="fill:${c2}"/>`).join('');
+        break;
+      }
+      case 'romantica':
+        body = rect(inset, 4 * t, paint)
+          + cornerAt((x, y, i) => heart(x + sx(i) * 44 * t, y + sy(i) * 46 * t, .62 * t, c1)
+              + heart(x + sx(i) * 84 * t, y + sy(i) * 30 * t, .36 * t, c2));
+        break;
+      case 'floral':
+        body = rect(inset, 3.5 * t, paint)
+          + cornerAt((x, y, i) => flower(x + sx(i) * 52 * t, y + sy(i) * 52 * t, 34 * t, c1, '#ffe9a8')
+              + flower(x + sx(i) * 98 * t, y + sy(i) * 34 * t, 20 * t, c2, '#ffe9a8')
+              + leaf(x + sx(i) * 30 * t, y + sy(i) * 92 * t, .5 * t, sx(i) * sy(i) * 40, '#7fb069'));
+        break;
+      case 'ornamental':
+        body = rect(inset, 4 * t, paint) + rect(inset + 16 * t, 1.8 * t, c2)
+          + cornerAt((x, y, i) => `<path transform="translate(${x + sx(i) * inset} ${y + sy(i) * inset}) scale(${sx(i)} ${sy(i)})" fill="none" style="stroke:${c1}" stroke-width="${5 * t}" d="M0 ${86 * t} C0 ${34 * t} ${34 * t} 0 ${86 * t} 0 M${14 * t} ${86 * t} c${30 * t} 0 ${40 * t} ${-20 * t} ${28 * t} ${-34 * t} c${-11 * t} ${-13 * t} ${-31 * t} ${-6 * t} ${-29 * t} ${9 * t} c${2 * t} ${13 * t} ${18 * t} ${14 * t} ${24 * t} ${5 * t}"/>`
+              + star4(x + sx(i) * 104 * t, y + sy(i) * 104 * t, 11 * t, c2));
+        break;
+      case 'vintage':
+        body = rect(inset, 3 * t, paint)
+          + cornerAt((x, y, i) => `<path transform="translate(${x} ${y}) scale(${sx(i)} ${sy(i)})" style="fill:${c1}" d="M0 0 H${104 * t} L${84 * t} ${26 * t} H${26 * t} V${84 * t} L0 ${104 * t} Z"/>`
+              + `<circle cx="${x + sx(i) * 20 * t}" cy="${y + sy(i) * 20 * t}" r="${6 * t}" style="fill:${c2}"/>`);
+        break;
+      case 'cinematografica': {
+        const bar = Math.max(26 * t, H * .045);
+        body = `<rect x="0" y="0" width="${W}" height="${bar}" style="fill:${c1}"/>`
+          + `<rect x="0" y="${H - bar}" width="${W}" height="${bar}" style="fill:${c1}"/>`
+          + rect(inset + bar * .4, 2.5 * t, c2);
+        const step = 44 * t;
+        for (let x = step; x < W - 10; x += step) {
+          body += `<rect x="${x}" y="${bar * .28}" width="${20 * t}" height="${bar * .44}" rx="${4 * t}" style="fill:#f7ead9" opacity=".9"/>`
+            + `<rect x="${x}" y="${H - bar * .72}" width="${20 * t}" height="${bar * .44}" rx="${4 * t}" style="fill:#f7ead9" opacity=".9"/>`;
+        }
+        break;
+      }
+      case 'art-deco':
+        body = rect(inset, 4 * t, paint)
+          + cornerAt((x, y, i) => `<g transform="translate(${x} ${y}) scale(${sx(i)} ${sy(i)})" fill="none" style="stroke:${c1}" stroke-width="${5 * t}">`
+              + `<path d="M${inset} ${110 * t} V${inset + 34 * t} H${inset + 34 * t}"/>`
+              + `<path d="M${inset + 18 * t} ${110 * t} V${inset + 52 * t} H${110 * t}"/></g>`
+              + `<path transform="translate(${x + sx(i) * (inset + 34 * t)} ${y + sy(i) * (inset + 34 * t)}) scale(${sx(i)} ${sy(i)})" style="fill:${c2}" d="M0 0 L${34 * t} ${-8 * t} L${26 * t} ${12 * t} L${40 * t} ${26 * t} L${12 * t} ${26 * t} L${8 * t} ${40 * t} Z"/>`);
+        break;
+      case 'metalica':
+        body = rect(inset, 12 * t, paint) + rect(inset + 14 * t, 2 * t, c2)
+          + cornerAt((x, y, i) => `<circle cx="${x + sx(i) * (inset + 6 * t)}" cy="${y + sy(i) * (inset + 6 * t)}" r="${6 * t}" style="fill:${c2}" stroke="#5b6b7d" stroke-width="${2 * t}"/>`)
+          + `<circle cx="${W / 2}" cy="${inset + 6 * t}" r="${6 * t}" style="fill:${c2}"/>`
+          + `<circle cx="${W / 2}" cy="${H - inset - 6 * t}" r="${6 * t}" style="fill:${c2}"/>`;
+        break;
+      case 'holografica':
+        body = rect(inset, 9 * t, paint) + rect(inset + 15 * t, 2 * t, '#ffffff', 'opacity=".75"')
+          + cornerAt((x, y, i) => star4(x + sx(i) * 52 * t, y + sy(i) * 52 * t, 17 * t, '#ffffff')
+              + star4(x + sx(i) * 92 * t, y + sy(i) * 34 * t, 10 * t, c3));
+        break;
+      case 'celestial':
+        body = rect(inset, 3.5 * t, paint)
+          + cornerAt((x, y, i) => (i % 2 === 0
+              ? `<path transform="translate(${x + sx(i) * 54 * t} ${y + sy(i) * 54 * t}) scale(${sx(i) * t} ${sy(i) * t})" style="fill:${c2}" d="M26 -34 A40 40 0 1 0 26 34 A31 31 0 1 1 26 -34 Z"/>`
+              : star4(x + sx(i) * 52 * t, y + sy(i) * 52 * t, 24 * t, c2))
+              + star4(x + sx(i) * 96 * t, y + sy(i) * 34 * t, 11 * t, c1)
+              + `<circle cx="${x + sx(i) * 34 * t}" cy="${y + sy(i) * 96 * t}" r="${4 * t}" style="fill:${c1}"/>`);
+        break;
+      case 'coreana':
+        body = rect(inset, 5 * t, paint)
+          + cornerAt((x, y, i) => `<g transform="translate(${x} ${y}) scale(${sx(i)} ${sy(i)})">`
+              + `<path style="fill:${c1}" d="M0 ${96 * t} V${40 * t} a${40 * t} ${40 * t} 0 0 1 ${40 * t} ${-40 * t} h${56 * t} v${20 * t} H${52 * t} a${12 * t} ${12 * t} 0 0 0 ${-12 * t} ${12 * t} v${64 * t} Z"/>`
+              + `<path style="fill:${c2}" d="M0 ${96 * t} V${58 * t} a${18 * t} ${18 * t} 0 0 1 ${18 * t} ${-18 * t} h${22 * t} v${14 * t} H${26 * t} a${4 * t} ${4 * t} 0 0 0 ${-4 * t} ${4 * t} v${38 * t} Z"/></g>`
+              + flower(x + sx(i) * 76 * t, y + sy(i) * 76 * t, 17 * t, c3, c2));
+        break;
+      case 'premium':
+        body = rect(inset, 8 * t, paint) + rect(inset + 16 * t, 2.5 * t, c2)
+          + cornerAt((x, y, i) => `<path transform="translate(${x + sx(i) * (inset + 4 * t)} ${y + sy(i) * (inset + 4 * t)}) scale(${sx(i)} ${sy(i)})" style="fill:${c1}" d="M0 ${64 * t} L0 0 L${64 * t} 0 L${44 * t} ${20 * t} L${20 * t} ${20 * t} L${20 * t} ${44 * t} Z"/>`)
+          + `<path transform="translate(${W / 2} ${inset + 4 * t})" style="fill:#d6455b" d="M0 ${-20 * t} L${17 * t} 0 L0 ${24 * t} L${-17 * t} 0 Z"/>`
+          + star4(W / 2, H - inset - 4 * t, 13 * t, c2);
+        break;
+      case 'kawaii': {
+        body = rect(inset + 8 * t, 5 * t, paint);
+        const step = 42 * t;
+        for (let x = inset + step / 2; x < W - inset; x += step)
+          body += `<circle cx="${x}" cy="${inset + 8 * t}" r="${11 * t}" style="fill:${c1}"/>`
+            + `<circle cx="${x}" cy="${H - inset - 8 * t}" r="${11 * t}" style="fill:${c2}"/>`;
+        for (let y = inset + step / 2; y < H - inset; y += step)
+          body += `<circle cx="${inset + 8 * t}" cy="${y}" r="${11 * t}" style="fill:${c2}"/>`
+            + `<circle cx="${W - inset - 8 * t}" cy="${y}" r="${11 * t}" style="fill:${c1}"/>`;
+        body += cornerAt((x, y, i) => heart(x + sx(i) * 46 * t, y + sy(i) * 48 * t, .45 * t, '#f27ba7'));
+        break;
+      }
+      case 'neon-kpop':
+        body = rect(inset, 5 * t, paint) + rect(inset + 13 * t, 2 * t, c2, 'opacity=".85"')
+          + cornerAt((x, y, i) => star4(x + sx(i) * 48 * t, y + sy(i) * 48 * t, 15 * t, c2));
+        break;
+      case 'natureza':
+        body = rect(inset, 3.5 * t, paint)
+          + cornerAt((x, y, i) => leaf(x + sx(i) * 26 * t, y + sy(i) * 64 * t, .72 * t, sx(i) * sy(i) * -38, c1)
+              + leaf(x + sx(i) * 64 * t, y + sy(i) * 26 * t, .6 * t, sx(i) * sy(i) * 128, c2)
+              + flower(x + sx(i) * 54 * t, y + sy(i) * 54 * t, 16 * t, '#f7b8cd', '#ffe9a8'));
+        break;
+      default:
+        body = rect(inset, 5 * t, paint);
+    }
+
+    const stops = colors.map((c, i) =>
+      `<stop offset="${colors.length === 1 ? 0 : i / (colors.length - 1)}" stop-color="${c}"/>`).join('');
+    const animate = o.animated && o.gradient && !reduced
+      ? `<animate attributeName="x1" values="0;1;0" dur="6s" repeatCount="indefinite"/>`
+        + `<animate attributeName="x2" values="1;0;1" dur="6s" repeatCount="indefinite"/>`
+      : '';
+    const glowFilter = o.glow > 0
+      ? `<filter id="${gid}f" x="-20%" y="-20%" width="140%" height="140%">`
+        + `<feDropShadow dx="0" dy="0" stdDeviation="${(o.glow / 2.4).toFixed(1)}" flood-color="${c1}" flood-opacity=".65"/></filter>`
+      : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" `
+      + `role="img" aria-label="Moldura ${frame.nome}"><title>Moldura ${frame.nome} — HU-STUDIO-DESIGN-006</title>`
+      + `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">${animate}${stops}</linearGradient>${glowFilter}</defs>`
+      + `<g opacity="${o.opacity}"${o.glow > 0 ? ` filter="url(#${gid}f)"` : ''}>${body}</g></svg>`;
+  }
+
+  /* Aplica a moldura sobre um elemento (card/face), gerando no tamanho real.
+     Redimensiona com o elemento via ResizeObserver. Retorna {update, destroy}. */
+  function apply(el, frameId, options) {
+    if (!el) throw new Error('HallyuFrames: elemento não encontrado.');
+    let layer = el.querySelector(':scope > .hallyu-frame');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'hallyu-frame';
+      layer.setAttribute('aria-hidden', 'true');
+      el.appendChild(layer);
+    }
+    let current = { frameId, options: { ...(options || {}) } };
+    const draw = () => {
+      const W = Math.max(60, Math.round(el.clientWidth || 600));
+      const H = Math.max(60, Math.round(el.clientHeight || 900));
+      layer.innerHTML = toSVG(current.frameId, W, H, current.options);
+      const svg = layer.querySelector('svg');
+      if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; svg.style.display = 'block'; }
+    };
+    draw();
+    let ro = null;
+    if (global.ResizeObserver) { ro = new global.ResizeObserver(draw); ro.observe(el); }
+    return {
+      update(nextFrameId, nextOptions) {
+        if (nextFrameId) current.frameId = nextFrameId;
+        if (nextOptions) current.options = { ...current.options, ...nextOptions };
+        draw();
+      },
+      getState() { return JSON.parse(JSON.stringify(current)); },
+      destroy() { if (ro) ro.disconnect(); layer.remove(); }
+    };
+  }
+
+  global.HallyuFrames = { FRAMES, RARITIES, DEFAULTS, toSVG, apply };
+  if (typeof module !== 'undefined' && module.exports) module.exports = global.HallyuFrames;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* HU-STUDIO-MOLDURAS-001 — aba Molduras (acervo DESIGN-006) */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function padrao() {
+    return { modelo: null, cores: ['#b89442', '#e0c06a', '#f27ba7'], qtdCores: 2,
+      degrade: true, animado: false, direcao: 45, sentido: 'horario', velocidade: 50,
+      pausado: false, espessura: 1, opacidade: 100, raio: 26,
+      neon: { ativo: false, cor: '#f43f5e', intensidade: 60, difusao: 24,
+        modo: 'continuo', velocidade: 50 },
+      aura: { ativo: false, usarCoresMoldura: true, cor: '#c9a84c', intensidade: 60,
+        alcance: 60, suavidade: 50, modo: 'estatico', velocidade: 50 },
+      hidden: false, locked: false };
+  }
+  var cfg = padrao();
+  function changed() { if (window.HallyuProjetos) window.HallyuProjetos.markDirty(); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function coresAtivas() { return cfg.cores.slice(0, cfg.qtdCores); }
+
+  function svgMoldura(W, H) {
+    var svg = window.HallyuFrames.toSVG(cfg.modelo, W, H, {
+      colors: coresAtivas(), gradient: cfg.degrade && cfg.qtdCores > 1,
+      animated: false, thickness: cfg.espessura, radius: cfg.raio,
+      opacity: cfg.opacidade / 100, glow: 0 });
+    var rad = cfg.direcao * Math.PI / 180;
+    var x1 = (0.5 - Math.cos(rad) / 2).toFixed(3), y1 = (0.5 - Math.sin(rad) / 2).toFixed(3);
+    var x2 = (0.5 + Math.cos(rad) / 2).toFixed(3), y2 = (0.5 + Math.sin(rad) / 2).toFixed(3);
+    svg = svg.replace(/<linearGradient id="([^"]+)" x1="0" y1="0" x2="1" y2="1">/,
+      function (m, id) {
+        var anim = '';
+        if (cfg.animado && !cfg.pausado && cfg.degrade && cfg.qtdCores > 1) {
+          var dur = Math.max(2, 22 - cfg.velocidade / 5);
+          var de = cfg.sentido === 'horario' ? 0 : 360;
+          var ate = cfg.sentido === 'horario' ? 360 : 0;
+          anim = '<animateTransform attributeName="gradientTransform" type="rotate" ' +
+            'from="' + de + ' 0.5 0.5" to="' + ate + ' 0.5 0.5" dur="' + dur +
+            's" repeatCount="indefinite"/>';
+        }
+        return '<linearGradient id="' + id + '" x1="' + x1 + '" y1="' + y1 +
+          '" x2="' + x2 + '" y2="' + y2 + '">' + anim;
+      });
+    return svg;
+  }
+
+  function renderStage() {
+    var stage = document.getElementById('stage'); if (!stage) return;
+    $$('.moldura-layer', stage).forEach(function (n) { n.remove(); });
+    /* aura atrás do card, sem corte */
+    var auraCor = cfg.aura.usarCoresMoldura ? coresAtivas()[0] : cfg.aura.cor;
+    if (cfg.aura.ativo && cfg.modelo) {
+      var alcance = cfg.aura.alcance, suave = cfg.aura.suavidade;
+      stage.style.boxShadow = '0 0 ' + alcance + 'px ' + Math.round(suave / 2) + 'px ' +
+        auraCor + ', 0 30px 70px rgba(0,0,0,.5)';
+      stage.style.animation = cfg.aura.modo === 'pulsante'
+        ? 'hallyuAuraPulse ' + Math.max(1.5, 8 - cfg.aura.velocidade / 14) + 's ease-in-out infinite'
+        : '';
+      stage.style.setProperty('--aura-cor', auraCor);
+      stage.style.setProperty('--aura-alcance', alcance + 'px');
+    } else {
+      stage.style.boxShadow = '';
+      stage.style.animation = '';
+    }
+    if (!cfg.modelo || cfg.hidden) return;
+    var d = document.createElement('div');
+    d.className = 'moldura-layer';
+    d.setAttribute('data-moldura', cfg.modelo);
+    d.innerHTML = svgMoldura(900, 1350);
+    var svg = d.querySelector('svg');
+    if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; svg.style.display = 'block'; }
+    if (cfg.neon.ativo) {
+      var inten = cfg.neon.intensidade / 100, dif = cfg.neon.difusao;
+      d.style.filter = 'drop-shadow(0 0 ' + Math.round(dif / 3) + 'px ' + cfg.neon.cor + ')' +
+        ' drop-shadow(0 0 ' + dif + 'px ' + cfg.neon.cor + ')' +
+        ' brightness(' + (1 + inten * 0.5) + ')';
+      d.style.animation = cfg.neon.modo === 'pulsante'
+        ? 'hallyuNeonPulse ' + Math.max(1, 6 - cfg.neon.velocidade / 18) + 's ease-in-out infinite'
+        : '';
+    }
+    stage.appendChild(d);
+    if (window.HallyuCamadas) window.HallyuCamadas.applyOrder();
+    if (!d.style.zIndex) d.style.zIndex = 35;
+  }
+
+  function slider(key, label, val, min, max, unit, step) {
+    return '<label class="fx-slider"><span>' + label + ' <b>' + val + unit + '</b></span>' +
+      '<input type="range" min="' + min + '" max="' + max + '" step="' + (step || 1) +
+      '" value="' + val + '" data-md-slider="' + key + '"></label>';
+  }
+  function check(key, label, val) {
+    return '<label class="fx-check"><input type="checkbox" data-md-check="' + key + '"' +
+      (val ? ' checked' : '') + '> ' + label + '</label>';
+  }
+  function corInput(idx) {
+    return '<label class="md-cor">Cor ' + (idx + 1) +
+      '<span><input type="color" data-md-cor="' + idx + '" value="' + cfg.cores[idx] + '">' +
+      '<input type="text" data-md-hex="' + idx + '" value="' + cfg.cores[idx] +
+      '" maxlength="7" spellcheck="false"></span></label>';
+  }
+
+  function renderPanel(host) {
+    var frames = window.HallyuFrames ? window.HallyuFrames.FRAMES : [];
+    var html = '<div class="el-grid md-grid">' +
+      '<div class="el-thumb md-thumb' + (!cfg.modelo ? ' active' : '') +
+      '" data-md-modelo=""><span class="el-art md-sem">∅</span><small>Sem moldura</small></div>' +
+      frames.map(function (f) {
+        var thumb = '';
+        try {
+          thumb = window.HallyuFrames.toSVG(f.id, 300, 450,
+            { colors: f.cores, gradient: true, thickness: 1.4, radius: 26 });
+        } catch (e) {}
+        return '<div class="el-thumb md-thumb' + (cfg.modelo === f.id ? ' active' : '') +
+          '" data-md-modelo="' + f.id + '" title="' + esc(f.desc) + '">' +
+          '<span class="el-art">' + thumb + '</span><small>' + esc(f.nome) + '</small></div>';
+      }).join('') + '</div>';
+    if (cfg.modelo) {
+      html += '<div class="el-edit"><h4>Cores</h4>' +
+        '<div class="el-cats">' + [1, 2, 3].map(function (n) {
+          return '<button type="button" class="el-cat' + (cfg.qtdCores === n ? ' active' : '') +
+            '" data-md-qtd="' + n + '">' + n + (n === 1 ? ' cor' : ' cores') + '</button>';
+        }).join('') + '</div>' +
+        coresAtivas().map(function (_, i) { return corInput(i); }).join('') +
+        check('degrade', 'Degradê', cfg.degrade) +
+        slider('direcao', 'Direção do degradê', cfg.direcao, 0, 360, '°') +
+        check('animado', 'Degradê animado (cores circulam pelo contorno)', cfg.animado) +
+        '<div class="el-cats">' +
+        [['horario', 'Horário ↻'], ['antihorario', 'Anti-horário ↺']].map(function (o) {
+          return '<button type="button" class="el-cat' + (cfg.sentido === o[0] ? ' active' : '') +
+            '" data-md-sentido="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div>' +
+        slider('velocidade', 'Velocidade da animação', cfg.velocidade, 0, 100, '') +
+        check('pausado', 'Pausar animação', cfg.pausado) +
+        '<h4>Estrutura</h4>' +
+        slider('espessura', 'Espessura', cfg.espessura, 0.4, 2.4, '×', 0.1) +
+        slider('opacidade', 'Opacidade', cfg.opacidade, 5, 100, '%') +
+        slider('raio', 'Arredondamento dos cantos', cfg.raio, 0, 90, 'px') +
+        '<button type="button" class="el-mais" data-md-restaurar>Restaurar configurações originais</button>' +
+        '<h4>Neon</h4>' +
+        check('neon.ativo', 'Efeito neon na moldura', cfg.neon.ativo) +
+        '<label class="md-cor">Cor do neon<span><input type="color" data-md-neon-cor value="' +
+        cfg.neon.cor + '"><input type="text" data-md-neon-hex value="' + cfg.neon.cor +
+        '" maxlength="7"></span></label>' +
+        slider('neon.intensidade', 'Intensidade luminosa', cfg.neon.intensidade, 0, 100, '%') +
+        slider('neon.difusao', 'Difusão do brilho', cfg.neon.difusao, 0, 60, 'px') +
+        '<div class="el-cats">' +
+        [['continuo', 'Contínuo'], ['pulsante', 'Pulsante']].map(function (o) {
+          return '<button type="button" class="el-cat' + (cfg.neon.modo === o[0] ? ' active' : '') +
+            '" data-md-neon-modo="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div>' +
+        slider('neon.velocidade', 'Velocidade da pulsação', cfg.neon.velocidade, 0, 100, '') +
+        '<h4>Brilho externo — Aura</h4>' +
+        check('aura.ativo', 'Aura atrás do card', cfg.aura.ativo) +
+        check('aura.usarCoresMoldura', 'Usar as cores da moldura', cfg.aura.usarCoresMoldura) +
+        '<label class="md-cor">Cor independente<span><input type="color" data-md-aura-cor value="' +
+        cfg.aura.cor + '"><input type="text" data-md-aura-hex value="' + cfg.aura.cor +
+        '" maxlength="7"></span></label>' +
+        slider('aura.intensidade', 'Intensidade', cfg.aura.intensidade, 0, 100, '%') +
+        slider('aura.alcance', 'Alcance do brilho', cfg.aura.alcance, 10, 160, 'px') +
+        slider('aura.suavidade', 'Suavidade e difusão', cfg.aura.suavidade, 0, 100, '') +
+        '<div class="el-cats">' +
+        [['estatico', 'Estático'], ['pulsante', 'Pulsante']].map(function (o) {
+          return '<button type="button" class="el-cat' + (cfg.aura.modo === o[0] ? ' active' : '') +
+            '" data-md-aura-modo="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div>' +
+        slider('aura.velocidade', 'Velocidade da pulsação', cfg.aura.velocidade, 0, 100, '') +
+        '</div>';
+    }
+    host.innerHTML = html;
+    bind(host);
+  }
+
+  function setPath(path, val) {
+    var parts = path.split('.');
+    if (parts.length === 1) cfg[parts[0]] = val;
+    else cfg[parts[0]][parts[1]] = val;
+  }
+  function refresh(host) { renderStage(); changed(); if (host) renderPanel(host); }
+
+  function bind(host) {
+    $$('[data-md-modelo]', host).forEach(function (t) {
+      t.addEventListener('click', function () {
+        var id = t.getAttribute('data-md-modelo') || null;
+        cfg.modelo = id;
+        if (id) {
+          var f = window.HallyuFrames.FRAMES.filter(function (x) { return x.id === id; })[0];
+          if (f) {
+            cfg.cores = [f.cores[0], f.cores[1] || f.cores[0], f.cores[2] || '#f27ba7'];
+            cfg.qtdCores = Math.min(3, f.cores.length);
+          }
+        }
+        refresh(host);
+      });
+    });
+    $$('[data-md-qtd]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cfg.qtdCores = +b.getAttribute('data-md-qtd'); refresh(host);
+      });
+    });
+    $$('[data-md-sentido]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cfg.sentido = b.getAttribute('data-md-sentido'); refresh(host);
+      });
+    });
+    $$('[data-md-neon-modo]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cfg.neon.modo = b.getAttribute('data-md-neon-modo'); refresh(host);
+      });
+    });
+    $$('[data-md-aura-modo]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cfg.aura.modo = b.getAttribute('data-md-aura-modo'); refresh(host);
+      });
+    });
+    $$('[data-md-cor]', host).forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        cfg.cores[+inp.getAttribute('data-md-cor')] = inp.value;
+        renderStage(); changed();
+        var hex = host.querySelector('[data-md-hex="' + inp.getAttribute('data-md-cor') + '"]');
+        if (hex) hex.value = inp.value;
+      });
+    });
+    $$('[data-md-hex]', host).forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var v = inp.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          cfg.cores[+inp.getAttribute('data-md-hex')] = v; refresh(host);
+        } else inp.value = cfg.cores[+inp.getAttribute('data-md-hex')];
+      });
+    });
+    [['neon', 'cor'], ['aura', 'cor']].forEach(function (pair) {
+      var inp = host.querySelector('[data-md-' + pair[0] + '-cor]');
+      if (inp) inp.addEventListener('input', function () {
+        cfg[pair[0]].cor = inp.value; renderStage(); changed();
+        var hex = host.querySelector('[data-md-' + pair[0] + '-hex]');
+        if (hex) hex.value = inp.value;
+      });
+      var hexInp = host.querySelector('[data-md-' + pair[0] + '-hex]');
+      if (hexInp) hexInp.addEventListener('change', function () {
+        if (/^#[0-9a-fA-F]{6}$/.test(hexInp.value.trim())) {
+          cfg[pair[0]].cor = hexInp.value.trim(); refresh(host);
+        }
+      });
+    });
+    $$('[data-md-slider]', host).forEach(function (r) {
+      r.addEventListener('input', function () {
+        setPath(r.getAttribute('data-md-slider'), +r.value);
+        renderStage(); changed();
+        var b = r.parentElement.querySelector('b');
+        if (b) b.textContent = r.value;
+      });
+    });
+    $$('[data-md-check]', host).forEach(function (c) {
+      c.addEventListener('change', function () {
+        setPath(c.getAttribute('data-md-check'), c.checked); refresh(host);
+      });
+    });
+    var btn = host.querySelector('[data-md-restaurar]');
+    if (btn) btn.addEventListener('click', function () {
+      var modelo = cfg.modelo;
+      cfg = padrao(); cfg.modelo = modelo;
+      var f = window.HallyuFrames.FRAMES.filter(function (x) { return x.id === modelo; })[0];
+      if (f) {
+        cfg.cores = [f.cores[0], f.cores[1] || f.cores[0], f.cores[2] || '#f27ba7'];
+        cfg.qtdCores = Math.min(3, f.cores.length);
+      }
+      refresh(host);
+    });
+  }
+
+  window.HallyuMolduras = {
+    renderPanel: renderPanel, renderStage: renderStage,
+    /* sincronização frente/verso: mesma configuração nas duas faces */
+    setFace: function () { renderStage(); },
+    reset: function () { cfg = padrao(); renderStage(); },
+    getState: function () { return JSON.parse(JSON.stringify(cfg)); },
+    setState: function (data) {
+      cfg = Object.assign(padrao(), data || {});
+      cfg.neon = Object.assign(padrao().neon, (data && data.neon) || {});
+      cfg.aura = Object.assign(padrao().aura, (data && data.aura) || {});
+      renderStage();
+    },
+    hasFrame: function () { return !!cfg.modelo; },
+    getCfg: function () { return cfg; },
+    nomeAtual: function () {
+      var f = window.HallyuFrames.FRAMES.filter(function (x) { return x.id === cfg.modelo; })[0];
+      return f ? f.nome : 'Moldura';
+    }
+  };
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
@@ -4522,6 +5121,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           ? '<div id="efeitosHost"></div>'
           : g[0] === 'Elementos gráficos'
           ? '<div id="elementosHost"></div>'
+          : g[0] === 'Molduras'
+          ? '<div id="moldurasHost"></div>'
           : '<div class="empty"><span class="kr">韓</span>' + g[1] +
             '<br>Controles em etapa própria.</div>') + '</div></div>';
     });
@@ -4533,6 +5134,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     if (efeitosHost && window.HallyuEfeitos) window.HallyuEfeitos.renderPanel(efeitosHost);
     var elementosHost = document.getElementById('elementosHost');
     if (elementosHost && window.HallyuElementos) window.HallyuElementos.renderPanel(elementosHost);
+    var moldurasHost = document.getElementById('moldurasHost');
+    if (moldurasHost && window.HallyuMolduras) window.HallyuMolduras.renderPanel(moldurasHost);
     $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var g = head.parentElement.getAttribute('data-group');
