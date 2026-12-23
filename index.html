@@ -3446,28 +3446,37 @@ input[type=range]{accent-color:var(--gold)}
       var film;
       if (c.tipo === 'prismatico') {
         /* mosaico prismático: cacos irregulares pastel, como a referência */
-        var seed = 7, shards = '', size = 240;
+        var seed = 7, shards = '', size = 360;
         var rnd2 = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-        var hues = [265, 320, 200, 150, 45, 285, 175, 340];
-        var cols = 9, rows = 9, cw = size / cols, ch = size / rows;
-        for (var gy = 0; gy < rows; gy++) for (var gx = 0; gx < cols; gx++) {
-          var cx = gx * cw + cw / 2, cy = gy * ch + ch / 2;
-          var npts = 4 + Math.floor(rnd2() * 3), poly = '';
-          for (var q = 0; q < npts; q++) {
-            var ang2 = q / npts * Math.PI * 2 + rnd2() * 0.7;
-            var rr = (0.55 + rnd2() * 0.55) * cw * 0.75;
-            poly += (cx + rr * Math.cos(ang2)).toFixed(1) + ',' +
-              (cy + rr * Math.sin(ang2)).toFixed(1) + ' ';
+        var hues = [200, 265, 320, 175, 285, 340, 220, 45];
+        var cols = 6, rows = 6, cw = size / cols, ch = size / rows, pts2 = [];
+        for (var gy = 0; gy <= rows; gy++) { pts2.push([]);
+          for (var gx = 0; gx <= cols; gx++) {
+            var jx = (gx === 0 || gx === cols) ? 0 : (rnd2() - 0.5) * cw * 0.9;
+            var jy = (gy === 0 || gy === rows) ? 0 : (rnd2() - 0.5) * ch * 0.9;
+            pts2[gy].push([gx * cw + jx, gy * ch + jy]);
+          } }
+        var tri = function (a, b, c2) {
+          var hue2 = hues[Math.floor(rnd2() * hues.length)] + Math.floor(rnd2() * 36 - 18);
+          shards += '<polygon points="' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ' ' +
+            b[0].toFixed(1) + ',' + b[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' +
+            c2[1].toFixed(1) + '" fill="hsl(' + hue2 + ',88%,' +
+            (68 + Math.floor(rnd2() * 20)) + '%)" opacity="0.92"/>';
+        };
+        for (var y2 = 0; y2 < rows; y2++) for (var x2 = 0; x2 < cols; x2++) {
+          if (rnd2() > 0.5) {
+            tri(pts2[y2][x2], pts2[y2][x2 + 1], pts2[y2 + 1][x2]);
+            tri(pts2[y2][x2 + 1], pts2[y2 + 1][x2 + 1], pts2[y2 + 1][x2]);
+          } else {
+            tri(pts2[y2][x2], pts2[y2][x2 + 1], pts2[y2 + 1][x2 + 1]);
+            tri(pts2[y2][x2], pts2[y2 + 1][x2 + 1], pts2[y2 + 1][x2]);
           }
-          var hue2 = hues[Math.floor(rnd2() * hues.length)] + Math.floor(rnd2() * 30 - 15);
-          shards += '<polygon points="' + poly + '" fill="hsl(' + hue2 + ',85%,' +
-            (72 + Math.floor(rnd2() * 16)) + '%)" opacity="0.9"/>';
         }
         var mosaic = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size +
           '" height="' + size + '">' + shards + '</svg>';
         film = 'url("data:image/svg+xml,' + encodeURIComponent(mosaic) + '")';
         st.backgroundImage = sheen + ',' + glow + ',' + film;
-        st.backgroundSize = '260% 260%,auto,' + Math.round(240 * c.escala / 100) + 'px auto';
+        st.backgroundSize = '260% 260%,auto,' + Math.round(360 * c.escala / 100) + 'px auto';
         st.backgroundRepeat = 'no-repeat,no-repeat,repeat';
       } else if (c.tipo === 'perolado') {
         /* pérola: véu champagne acetinado, sem arco-íris */
