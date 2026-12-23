@@ -2648,7 +2648,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       camadasMeta: window.HallyuCamadas.getMetaState()
     };
   }
-  function applySnapshot(snap, type) {
+  function applySnapshot(snap, type, preservarMeta) {
     var metaAtual = window.HallyuTexto.getState().meta;
     if (!snap) {
       window.HallyuTexto.setState(cleanMeta(type));
@@ -2659,7 +2659,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       window.HallyuUploads.setInstances(snap.imagens);
       window.HallyuCamadas.setOrder(snap.camadas, snap.camadasMeta);
     }
-    if (snap && type === 'Cards') {
+    if (preservarMeta && type === 'Cards') {
       var st = window.HallyuTexto.getState(); st.meta = metaAtual;
       window.HallyuTexto.setState(st);
     }
@@ -2693,7 +2693,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     if (state.type !== 'Cards' || face === state.face) return;
     state.faces[state.face] = snapshot();
     state.face = face;
-    applySnapshot(state.faces[face], 'Cards');
+    applySnapshot(state.faces[face], 'Cards', true);
     if (window.HallyuDesign) window.HallyuDesign.onFaceChange(face);
     if (window.HallyuEfeitos) window.HallyuEfeitos.setFace(face);
     if (window.HallyuElementos) window.HallyuElementos.setFace(face);
