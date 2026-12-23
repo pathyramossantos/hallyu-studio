@@ -532,6 +532,16 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
 
 .version-badge{font-size:10px;letter-spacing:.08em;color:var(--gold);border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .hex-input{width:76px}
+.fx-layer{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+.fx-particle{position:absolute;pointer-events:none}
+.fx-on{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-left:8px}
+.fx-tipos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fx-tipo{background:transparent;border:1px solid var(--border);color:inherit;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.fx-tipo.selected{border-color:var(--gold);color:var(--gold)}
+@keyframes hallyuFxShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes hallyuFxTwinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55)}}
+@keyframes hallyuFxFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.fx-layer,.fx-particle{animation:none!important}}
 
 </style>
 </head>
@@ -1672,6 +1682,11 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     if (window.HallyuDesign && window.HallyuDesign.hasWallpaper()) {
       list.push({ kind: 'wallpaper', id: 'wallpaper' });
     }
+    if (window.HallyuEfeitos) {
+      window.HallyuEfeitos.activeEffects().forEach(function (fx) {
+        list.push({ kind: 'efeito', id: fx.id });
+      });
+    }
     return list;
   }
 
@@ -1701,6 +1716,11 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
   function target(e) {
     if (e.kind === 'meta') return metaState;
     if (e.kind === 'wallpaper') return window.HallyuDesign.getCfg();
+    if (e.kind === 'efeito') {
+      var fx = window.HallyuEfeitos.activeEffects()
+        .filter(function (f) { return f.id === e.id; })[0];
+      return fx ? fx.cfg : { hidden: false, locked: false };
+    }
     if (e.kind === 'text') {
       return window.HallyuTexto.getBoxes().filter(function (b) { return b.id === e.id; })[0];
     }
@@ -1718,6 +1738,11 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     if (e.kind === 'wallpaper') {
       return { nome: 'Papel de parede', detalhe: t.wallpaper ? t.wallpaper.name : '' };
     }
+    if (e.kind === 'efeito') {
+      var fx2 = window.HallyuEfeitos.activeEffects()
+        .filter(function (f) { return f.id === e.id; })[0];
+      return { nome: fx2 ? fx2.nome : 'Efeito', detalhe: 'efeito visual' };
+    }
     return { nome: 'Foto', detalhe: t.name };
   }
 
@@ -1730,6 +1755,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
       if (e.kind === 'meta') el = $('#metaLayer');
       else if (e.kind === 'text') el = $('[data-box="' + e.id + '"]');
       else if (e.kind === 'wallpaper') el = $('.wallpaper-layer');
+      else if (e.kind === 'efeito') el = $('[data-fx="' + e.id + '"]');
       else el = $('[data-instance="' + e.id + '"]');
       if (el) el.style.zIndex = z;
     });
@@ -1953,7 +1979,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
       camadas: window.HallyuCamadas.getOrder(),
       camadasMeta: window.HallyuCamadas.getMetaState(),
       estruturas: window.HallyuEstruturas ? window.HallyuEstruturas.getState() : null,
-      design: window.HallyuDesign ? window.HallyuDesign.getState() : null
+      design: window.HallyuDesign ? window.HallyuDesign.getState() : null,
+      efeitos: window.HallyuEfeitos ? window.HallyuEfeitos.getState() : null
       /* efeitos, molduras e demais recursos entram aqui nas próximas etapas */
     };
   }
@@ -1966,6 +1993,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     window.HallyuCamadas.applyOrder();
     if (window.HallyuEstruturas) window.HallyuEstruturas.setState(data.estruturas);
     if (window.HallyuDesign) window.HallyuDesign.setState(data.design);
+    if (window.HallyuEfeitos) window.HallyuEfeitos.setState(data.efeitos);
   }
   function hasContent() {
     return window.HallyuTexto.getBoxes().length > 0 ||
@@ -2350,6 +2378,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     capture: capture,
     undo: undo,
     redo: redo,
+    markDirty: markDirty,
     historyState: function () {
       return { undo: history.undo.length, redo: history.redo.length };
     },
@@ -2441,6 +2470,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     }
     applySnapshot(null, type);
     if (window.HallyuDesign) window.HallyuDesign.reset();
+    if (window.HallyuEfeitos) window.HallyuEfeitos.reset();
     if (window.HallyuProjetos) window.HallyuProjetos.resetCurrent();
     render();
   }
@@ -2451,6 +2481,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     state.face = face;
     applySnapshot(state.faces[face], 'Cards');
     if (window.HallyuDesign) window.HallyuDesign.onFaceChange(face);
+    if (window.HallyuEfeitos) window.HallyuEfeitos.setFace(face);
     render();
   }
 
@@ -2493,6 +2524,7 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     }
     if (state.type === 'Polaroides') renderPolaroid(stage);
     if (window.HallyuDesign) window.HallyuDesign.renderStage();
+    if (window.HallyuEfeitos) window.HallyuEfeitos.renderStage();
     renderBar();
     renderAlbum();
   }
@@ -3214,6 +3246,448 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
 
 </script>
 <script>
+/* HU-STUDIO-EFEITOS-001 — Grupo Efeitos Visuais.
+   Reaproveita os motores e acabamentos dos pacotes DESIGN-001/002/004:
+   arco-íris, brilho/iluminação, glitter, holográfico (película com variação
+   cromática dependente de movimento/inclinação), partículas, sombra e
+   texturas. Todos começam desativados, combinam sem se anular, têm
+   ativação/desativação/restauração próprios, agem em tempo real sobre a
+   composição, respeitam os limites da arte e a transparência dos Stickers,
+   integram Camadas e sincronizam frente→verso por padrão com
+   personalização independente. Parâmetros animados ficam salvos no projeto. */
+(function () {
+  'use strict';
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+
+  var GRUPOS = [
+    { id: 'arcoiris', nome: 'Arco-íris', tipos: [
+        ['suave', 'Suave'], ['iridescente', 'Iridescente'], ['prismatico', 'Prismático']],
+      padrao: { tipo: 'suave', intensidade: 45, saturacao: 120, escala: 100, velocidade: 50 },
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 200, '%'],
+        ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, '']] },
+    { id: 'brilho', nome: 'Brilho e iluminação', tipos: [
+        ['acetinado', 'Acetinado'], ['movimento', 'Luz em movimento'], ['interativo', 'Reflexo interativo']],
+      padrao: { tipo: 'acetinado', intensidade: 50, direcao: 115, largura: 45, velocidade: 50 },
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['direcao', 'Direção', 0, 360, '°'],
+        ['largura', 'Largura', 10, 100, '%'], ['velocidade', 'Velocidade', 0, 100, '']] },
+    { id: 'glitter', nome: 'Glitter', tipos: [
+        ['fino', 'Fino'], ['metalico', 'Metálico'], ['holografico', 'Holográfico'], ['estrelado', 'Estrelado']],
+      padrao: { tipo: 'fino', cor: '#e8c96a', intensidade: 60, densidade: 45, tamanho: 40, cintilacao: 50 },
+      cor: true,
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['densidade', 'Densidade', 5, 100, '%'],
+        ['tamanho', 'Tamanho dos grãos', 10, 100, '%'], ['cintilacao', 'Cintilação', 0, 100, '']] },
+    { id: 'holografico', nome: 'Holográfico', tipos: [
+        ['iridescente', 'Iridescente'], ['prismatico', 'Prismático'], ['perolado', 'Perolado'],
+        ['estrelado', 'Estrelado'], ['glitter', 'Glitter holográfico']],
+      padrao: { tipo: 'iridescente', intensidade: 55, saturacao: 130, escala: 100, velocidade: 50, inclinacao: 70 },
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 220, '%'],
+        ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, ''],
+        ['inclinacao', 'Resposta à inclinação', 0, 100, '%']] },
+    { id: 'particulas', nome: 'Partículas', tipos: [
+        ['estrela', 'Estrelas'], ['coracao', 'Corações'], ['circulo', 'Círculos'], ['brilho', 'Brilhos']],
+      padrao: { tipo: 'estrela', cor: '#e8c96a', quantidade: 40, tamanho: 45, velocidade: 45,
+        intensidade: 70, brilho: 60, animadas: true },
+      cor: true, animadas: true,
+      sliders: [['quantidade', 'Quantidade', 5, 100, '%'], ['tamanho', 'Tamanho', 10, 100, '%'],
+        ['velocidade', 'Velocidade', 0, 100, ''], ['intensidade', 'Intensidade', 0, 100, '%'],
+        ['brilho', 'Brilho', 0, 100, '%']] },
+    { id: 'sombra', nome: 'Sombra', tipos: [
+        ['escurecimento', 'Escurecimento'], ['vinheta', 'Vinheta'], ['profundidade', 'Profundidade']],
+      padrao: { tipo: 'vinheta', cor: '#000000', intensidade: 45, suavidade: 60 },
+      cor: true,
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['suavidade', 'Suavidade', 0, 100, '%']] },
+    { id: 'texturas', nome: 'Texturas', tipos: [
+        ['papel', 'Papel'], ['linho', 'Linho'], ['cetim', 'Cetim'], ['perola', 'Pérola'], ['grade', 'Grade fina']],
+      padrao: { tipo: 'papel', intensidade: 40, escala: 100, opacidade: 60 },
+      sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['escala', 'Escala', 40, 220, '%'],
+        ['opacidade', 'Opacidade', 0, 100, '%']] }
+  ];
+
+  function emptyFace() {
+    var f = {};
+    GRUPOS.forEach(function (g) {
+      f[g.id] = Object.assign({ ativo: false, hidden: false, locked: false }, clone(g.padrao));
+    });
+    return f;
+  }
+  var faces = { frente: emptyFace(), verso: emptyFace() };
+  var currentFace = 'frente';
+  var sync = true;
+  var openGroup = null;
+  var tilt = { x: 50, y: 50 };
+
+  function cfg() { return faces[currentFace]; }
+  function grupo(id) { return GRUPOS.filter(function (g) { return g.id === id; })[0]; }
+
+  function syncFromFront() {
+    if (!sync) return;
+    if (faces.verso.custom) return;
+    faces.verso = clone(faces.frente);
+  }
+  function markCustom() {
+    if (currentFace === 'verso' && sync) faces.verso.custom = true;
+  }
+
+  /* ---------- renderização dos efeitos sobre a arte ---------- */
+  function rainbowCSS(c) {
+    var stops = c.tipo === 'prismatico'
+      ? 'red,orange,yellow,green,cyan,blue,violet,red'
+      : c.tipo === 'iridescente'
+        ? '#ffd6e8,#c8f4ff,#e6ffd6,#fff3c8,#ffd6e8'
+        : '#ffb3c8,#ffe3b3,#c8ffd6,#b3e5ff,#d9b3ff,#ffb3c8';
+    return 'linear-gradient(115deg,' + stops + ')';
+  }
+  function glitterTile(c) {
+    /* grãos delicados gerados deterministicamente (distribuição natural) */
+    var size = 140, seed = 42, circles = '';
+    var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    var n = Math.round(30 + c.densidade * 1.6);
+    var rBase = 0.5 + c.tamanho / 45;
+    for (var i = 0; i < n; i++) {
+      var x = (rnd() * size).toFixed(1), y = (rnd() * size).toFixed(1);
+      var r = (rBase * (0.5 + rnd())).toFixed(2);
+      var fill = c.tipo === 'holografico'
+        ? ['#ffd6e8', '#c8f4ff', '#e6ffd6', '#fff3c8'][i % 4]
+        : c.tipo === 'metalico' ? (i % 3 ? c.cor : '#ffffff') : c.cor;
+      var op = (0.35 + rnd() * 0.65).toFixed(2);
+      if (c.tipo === 'estrelado' && i % 5 === 0) {
+        circles += '<path d="M' + x + ' ' + (y - r * 3) + ' L' + (+x + r) + ' ' + (+y - r) +
+          ' L' + (+x + r * 3) + ' ' + y + ' L' + (+x + r) + ' ' + (+y + r) + ' L' + x + ' ' +
+          (+y + r * 3) + ' L' + (+x - r) + ' ' + (+y + r) + ' L' + (+x - r * 3) + ' ' + y +
+          ' L' + (+x - r) + ' ' + (+y - r) + ' Z" fill="' + fill + '" opacity="' + op + '"/>';
+      } else {
+        circles += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill +
+          '" opacity="' + op + '"/>';
+      }
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' +
+      circles + '</svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
+  function textureCSS(c) {
+    var s = Math.max(4, Math.round(14 * c.escala / 100));
+    switch (c.tipo) {
+      case 'linho': return 'repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px ' + s + 'px),' +
+        'repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,transparent 1px ' + s + 'px)';
+      case 'cetim': return 'repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 ' + s + 'px,rgba(0,0,0,.08) ' + s + 'px ' + (s * 2) + 'px)';
+      case 'perola': return 'radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),transparent 55%),' +
+        'radial-gradient(circle at 75% 70%,rgba(255,214,232,.30),transparent 55%)';
+      case 'grade': return 'repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px ' + s + 'px),' +
+        'repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px ' + s + 'px)';
+      default: return 'repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.10) 0 1px,transparent 1px ' + s + 'px)';
+    }
+  }
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function overlayStyle(id, c) {
+    var st = { background: '', opacity: 1, mixBlendMode: 'normal', backgroundSize: '', animation: '' };
+    var dur = function (v) { return (14 - v / 10).toFixed(1) + 's'; };
+    if (id === 'arcoiris') {
+      st.background = rainbowCSS(c);
+      st.backgroundSize = (220 * c.escala / 100) + '% 220%';
+      st.opacity = c.intensidade / 100;
+      st.mixBlendMode = 'overlay';
+      st.filter = 'saturate(' + c.saturacao + '%)';
+      st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+    } else if (id === 'brilho') {
+      var w = c.largura;
+      st.background = 'linear-gradient(' + c.direcao + 'deg,transparent ' + (50 - w / 2) +
+        '%,rgba(255,255,255,.85) 50%,transparent ' + (50 + w / 2) + '%)';
+      st.backgroundSize = '260% 260%';
+      st.opacity = c.intensidade / 100;
+      st.mixBlendMode = c.tipo === 'acetinado' ? 'soft-light' : 'screen';
+      if (c.tipo === 'movimento') {
+        st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+      } else if (c.tipo === 'interativo') {
+        st.backgroundPosition = tilt.x + '% ' + tilt.y + '%';
+      } else st.backgroundPosition = '30% 30%';
+    } else if (id === 'glitter') {
+      st.backgroundImage = glitterTile(c);
+      st.backgroundSize = '140px 140px';
+      st.opacity = c.intensidade / 100;
+      st.mixBlendMode = c.tipo === 'metalico' ? 'screen' : 'normal';
+      if (c.cintilacao > 0) {
+        st.animation = 'hallyuFxTwinkle ' + (3.4 - c.cintilacao / 45).toFixed(2) + 's ease-in-out infinite';
+      }
+    } else if (id === 'holografico') {
+      var resp = c.inclinacao / 100;
+      var px = 50 + (tilt.x - 50) * resp, py = 50 + (tilt.y - 50) * resp;
+      var hue = Math.round((tilt.x - 50) * resp * 1.6);
+      var base = c.tipo === 'perolado'
+        ? 'linear-gradient(120deg,#fdfbf7,#f6e8f2,#e8f2fb,#fdfbf7)'
+        : c.tipo === 'prismatico'
+          ? 'repeating-linear-gradient(115deg,#ff9ecb,#ffe29e,#b6ffb0,#9ee8ff,#c9a8ff,#ff9ecb)'
+          : 'linear-gradient(115deg,#ffd6e8,#c8f4ff,#e6ffd6,#fff3c8,#e3d6ff,#ffd6e8)';
+      st.background = 'radial-gradient(circle at ' + px + '% ' + py +
+        '%,rgba(255,255,255,.75),transparent 55%),' + base;
+      if (c.tipo === 'glitter' || c.tipo === 'estrelado') {
+        st.backgroundImage = glitterTile({ tipo: c.tipo === 'estrelado' ? 'estrelado' : 'holografico',
+          cor: '#ffffff', densidade: 55, tamanho: 40 }) + ',' + st.background;
+        st.backgroundSize = '140px 140px,auto';
+      } else st.backgroundSize = (240 * c.escala / 100) + '% 240%';
+      st.backgroundPosition = px + '% ' + py + '%';
+      st.opacity = c.intensidade / 100;
+      st.mixBlendMode = c.tipo === 'perolado' ? 'soft-light' : 'overlay';
+      st.filter = 'saturate(' + c.saturacao + '%) hue-rotate(' + hue + 'deg)';
+      st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
+    } else if (id === 'sombra') {
+      var a = c.intensidade / 100, soft = 30 + c.suavidade * 0.6;
+      st.background = c.tipo === 'escurecimento'
+        ? 'linear-gradient(180deg,transparent 45%,' + hexA(c.cor, a) + ' 100%)'
+        : c.tipo === 'profundidade'
+          ? 'radial-gradient(ellipse at center,transparent ' + (soft - 18) + '%,' + hexA(c.cor, a) + ' 100%),' +
+            'linear-gradient(180deg,transparent 60%,' + hexA(c.cor, a * 0.7) + ' 100%)'
+          : 'radial-gradient(ellipse at center,transparent ' + soft + '%,' + hexA(c.cor, a) + ' 100%)';
+    } else if (id === 'texturas') {
+      st.background = textureCSS(c);
+      st.opacity = (c.intensidade / 100) * (c.opacidade / 100) * 1.6;
+      st.mixBlendMode = 'overlay';
+    }
+    return st;
+  }
+
+  function particlesHTML(c) {
+    var shapes = {
+      estrela: 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z',
+      coracao: 'M12 21s-8-5.5-8-11a4.6 4.6 0 0 1 8-3.4A4.6 4.6 0 0 1 20 10c0 5.5-8 11-8 11Z',
+      circulo: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z',
+      brilho: 'M12 2v20M2 12h20M5 5l14 14M19 5L5 19'
+    };
+    var seed = 7, html = '';
+    var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    var n = Math.round(6 + c.quantidade * 0.5);
+    for (var i = 0; i < n; i++) {
+      var size = (6 + c.tamanho / 4 * (0.5 + rnd())).toFixed(1);
+      var left = (rnd() * 94).toFixed(1), top = (rnd() * 94).toFixed(1);
+      var delay = (rnd() * 4).toFixed(2);
+      var durP = (5.5 - c.velocidade / 28).toFixed(2);
+      html += '<svg class="fx-particle" viewBox="0 0 24 24" style="left:' + left + '%;top:' + top +
+        '%;width:' + size + 'px;height:' + size + 'px;opacity:' + (c.intensidade / 100) +
+        ';filter:drop-shadow(0 0 ' + (c.brilho / 12).toFixed(1) + 'px ' + c.cor + ')' +
+        (c.animadas ? ';animation:hallyuFxFloat ' + durP + 's ease-in-out ' + delay + 's infinite' : '') +
+        '"><path d="' + shapes[c.tipo] + '" fill="' + c.cor + '"/></svg>';
+    }
+    return html;
+  }
+
+  function renderStage() {
+    syncFromFront();
+    var stage = $('#stage');
+    if (!stage) return;
+    $$('.fx-layer', stage).forEach(function (el) { el.remove(); });
+    var c = cfg();
+    var anchor = $('.wallpaper-layer', stage) || $('.bg-layer', stage);
+    GRUPOS.forEach(function (g) {
+      var e = c[g.id];
+      if (!e.ativo || e.hidden) return;
+      var layer = document.createElement('div');
+      layer.className = 'fx-layer';
+      layer.setAttribute('data-fx', g.id);
+      if (g.id === 'particulas') {
+        layer.innerHTML = particlesHTML(e);
+      } else {
+        var st = overlayStyle(g.id, e);
+        Object.keys(st).forEach(function (k) { if (st[k]) layer.style[k] = st[k]; });
+      }
+      if (anchor && anchor.nextSibling) stage.insertBefore(layer, anchor.nextSibling);
+      else if (anchor) stage.appendChild(layer);
+      else stage.insertBefore(layer, stage.firstChild);
+      anchor = layer;
+    });
+  }
+
+  /* inclinação: reflexo interativo e holografia respondem ao movimento */
+  document.addEventListener('pointermove', function (ev) {
+    var stage = $('#stage');
+    if (!stage) return;
+    var r = stage.getBoundingClientRect();
+    if (!r.width || ev.clientX < r.left || ev.clientX > r.right ||
+        ev.clientY < r.top || ev.clientY > r.bottom) return;
+    tilt.x = Math.round((ev.clientX - r.left) / r.width * 100);
+    tilt.y = Math.round((ev.clientY - r.top) / r.height * 100);
+    var c = cfg();
+    if ((c.holografico.ativo && !c.holografico.hidden) ||
+        (c.brilho.ativo && c.brilho.tipo === 'interativo' && !c.brilho.hidden)) renderStage();
+  });
+
+  /* ---------- painel ---------- */
+  function sliderHTML(g, s, e) {
+    return '<div class="design-field"><label>' + s[1] +
+      ' <output data-fx-out="' + g.id + ':' + s[0] + '">' + e[s[0]] + s[4] + '</output></label>' +
+      '<input type="range" min="' + s[2] + '" max="' + s[3] + '" value="' + e[s[0]] +
+      '" data-fx="' + g.id + '" data-key="' + s[0] + '" data-suffix="' + s[4] + '"></div>';
+  }
+
+  function renderPanel(host) {
+    syncFromFront();
+    var c = cfg();
+    var isCard = !window.HallyuEstruturas || (window.HallyuEstruturas.getState().type || 'Cards') === 'Cards';
+    var html = '';
+    if (isCard && currentFace === 'verso') {
+      html += '<label class="check-row"><input type="checkbox" id="fxSync"' + (sync ? ' checked' : '') +
+        '> Sincronizar efeitos com a frente</label>' +
+        (c.custom ? '<button type="button" class="add-box-btn" id="fxRestoreSync">' +
+          'Restaurar efeitos da frente</button>' : '');
+    }
+    GRUPOS.forEach(function (g) {
+      var e = c[g.id];
+      var open = openGroup === g.id;
+      html += '<div class="acc-item group fx-group' + (open ? ' open' : '') + '" data-fx-group="' + g.id + '">' +
+        '<button type="button" class="acc-head" data-fx-head="' + g.id + '" aria-expanded="' + open + '">' +
+        g.nome + (e.ativo ? ' <span class="fx-on">ativo</span>' : '') +
+        '<svg class="chev" style="margin-left:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button>' +
+        '<div class="acc-body">';
+      if (open) {
+        html += '<label class="check-row"><input type="checkbox" data-fx-toggle="' + g.id + '"' +
+          (e.ativo ? ' checked' : '') + '> Ativar ' + g.nome.toLowerCase() + '</label>' +
+          '<div class="fx-tipos">' + g.tipos.map(function (t) {
+            return '<button type="button" class="fx-tipo' + (e.tipo === t[0] ? ' selected' : '') +
+              '" data-fx-tipo="' + g.id + ':' + t[0] + '">' + t[1] + '</button>';
+          }).join('') + '</div>';
+        if (g.cor) {
+          html += '<div class="design-field"><label>Cor</label><div class="color-row">' +
+            '<input type="color" value="' + e.cor + '" data-fx-cor="' + g.id + '">' +
+            '<input class="hex-input" value="' + e.cor + '" data-fx-hex="' + g.id + '" maxlength="7"></div></div>';
+        }
+        g.sliders.forEach(function (s) { html += sliderHTML(g, s, e); });
+        if (g.animadas) {
+          html += '<label class="check-row"><input type="checkbox" data-fx-animadas="' + g.id + '"' +
+            (e.animadas ? ' checked' : '') + '> Partículas animadas</label>';
+        }
+        html += '<button type="button" class="add-box-btn" data-fx-reset="' + g.id + '">' +
+          'Restaurar ajustes de ' + g.nome.toLowerCase() + '</button>';
+      }
+      html += '</div></div>';
+    });
+    host.innerHTML = html;
+
+    var syncBox = $('#fxSync', host);
+    if (syncBox) syncBox.addEventListener('change', function () {
+      sync = this.checked;
+      if (sync) { faces.verso.custom = false; syncFromFront(); }
+      renderPanel(host); renderStage(); changed();
+    });
+    var restore = $('#fxRestoreSync', host);
+    if (restore) restore.addEventListener('click', function () {
+      faces.verso.custom = false; syncFromFront();
+      renderPanel(host); renderStage(); changed();
+    });
+    $$('[data-fx-head]', host).forEach(function (head) {
+      head.addEventListener('click', function () {
+        var id = head.getAttribute('data-fx-head');
+        openGroup = openGroup === id ? null : id;
+        renderPanel(host);
+      });
+    });
+    $$('[data-fx-toggle]', host).forEach(function (box) {
+      box.addEventListener('change', function () {
+        markCustom();
+        cfg()[box.getAttribute('data-fx-toggle')].ativo = box.checked;
+        renderPanel(host); renderStage(); changed();
+      });
+    });
+    $$('[data-fx-tipo]', host).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var parts = btn.getAttribute('data-fx-tipo').split(':');
+        markCustom();
+        cfg()[parts[0]].tipo = parts[1];
+        cfg()[parts[0]].ativo = true;
+        renderPanel(host); renderStage(); changed();
+      });
+    });
+    $$('[data-fx]', host).forEach(function (input) {
+      input.addEventListener('input', function () {
+        markCustom();
+        var id = input.getAttribute('data-fx'), key = input.getAttribute('data-key');
+        cfg()[id][key] = parseFloat(input.value);
+        var out = $('[data-fx-out="' + id + ':' + key + '"]', host);
+        if (out) out.textContent = input.value + input.getAttribute('data-suffix');
+        renderStage(); changed();
+      });
+    });
+    $$('[data-fx-cor]', host).forEach(function (input) {
+      input.addEventListener('input', function () {
+        markCustom();
+        cfg()[input.getAttribute('data-fx-cor')].cor = input.value;
+        var hex = $('[data-fx-hex="' + input.getAttribute('data-fx-cor') + '"]', host);
+        if (hex) hex.value = input.value;
+        renderStage(); changed();
+      });
+    });
+    $$('[data-fx-hex]', host).forEach(function (input) {
+      input.addEventListener('change', function () {
+        var v = input.value.trim();
+        if (!/^#[0-9a-fA-F]{6}$/.test(v)) { input.value = cfg()[input.getAttribute('data-fx-hex')].cor; return; }
+        markCustom();
+        cfg()[input.getAttribute('data-fx-hex')].cor = v;
+        renderPanel(host); renderStage(); changed();
+      });
+    });
+    $$('[data-fx-animadas]', host).forEach(function (box) {
+      box.addEventListener('change', function () {
+        markCustom();
+        cfg()[box.getAttribute('data-fx-animadas')].animadas = box.checked;
+        renderStage(); changed();
+      });
+    });
+    $$('[data-fx-reset]', host).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-fx-reset');
+        markCustom();
+        var ativo = cfg()[id].ativo;
+        cfg()[id] = Object.assign({ ativo: ativo, hidden: false, locked: false }, clone(grupo(id).padrao));
+        renderPanel(host); renderStage(); changed();
+      });
+    });
+  }
+
+  function changed() {
+    if (window.HallyuProjetos) window.HallyuProjetos.markDirty();
+  }
+
+  window.HallyuEfeitos = {
+    renderPanel: renderPanel,
+    renderStage: renderStage,
+    setFace: function (face) { currentFace = face; syncFromFront(); renderStage(); },
+    getFace: function () { return currentFace; },
+    isSync: function () { return sync; },
+    grupos: GRUPOS,
+    activeEffects: function () {
+      syncFromFront();
+      return GRUPOS.filter(function (g) { return cfg()[g.id].ativo; })
+        .map(function (g) { return { id: g.id, nome: g.nome, cfg: cfg()[g.id] }; });
+    },
+    getState: function () { return { faces: clone(faces), sync: sync, currentFace: currentFace }; },
+    setState: function (data) {
+      if (!data) { faces = { frente: emptyFace(), verso: emptyFace() }; sync = true; }
+      else {
+        faces = { frente: Object.assign(emptyFace(), clone(data.faces.frente || {})),
+                  verso: Object.assign(emptyFace(), clone(data.faces.verso || {})) };
+        if (data.faces.verso && data.faces.verso.custom) faces.verso.custom = true;
+        sync = data.sync !== false;
+        currentFace = data.currentFace || 'frente';
+      }
+      renderStage();
+    },
+    reset: function () {
+      faces = { frente: emptyFace(), verso: emptyFace() };
+      sync = true; currentFace = 'frente'; openGroup = null;
+      renderStage();
+    }
+  };
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
@@ -3390,6 +3864,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
         'stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></button>' +
         '<div class="acc-body">' + (g[0] === 'Design'
           ? '<div id="designHost"></div>'
+          : g[0] === 'Efeitos visuais'
+          ? '<div id="efeitosHost"></div>'
           : '<div class="empty"><span class="kr">韓</span>' + g[1] +
             '<br>Controles em etapa própria.</div>') + '</div></div>';
     });
@@ -3397,6 +3873,8 @@ input[type=range].gold-range{width:100%;accent-color:var(--gold);height:26px}
     $('#panelInner').innerHTML = html;
     var designHost = document.getElementById('designHost');
     if (designHost && window.HallyuDesign) window.HallyuDesign.renderPanel(designHost);
+    var efeitosHost = document.getElementById('efeitosHost');
+    if (efeitosHost && window.HallyuEfeitos) window.HallyuEfeitos.renderPanel(efeitosHost);
     $$('.acc-head').forEach(function (head) {
       head.addEventListener('click', function () {
         var g = head.parentElement.getAttribute('data-group');
