@@ -5399,7 +5399,7 @@ window.HallyuRaridade={
   var TIPOS = [
     ['nenhuma', 'Sem borda'], ['normal', 'Normal'], ['metalica', 'Metálica'],
     ['neon', 'Neon'], ['holografica', 'Holográfica'], ['dupla', 'Dupla'],
-    ['suave', 'Suave / sombra']
+    ['suave', 'Suave / sombra'], ['3d', '3D fofo']
   ];
   var cfg = { tipo: 'nenhuma', cor: '#ffffff', cor2: '#c9a84c', espessura: 3 };
   function $(s, r) { return (r || document).querySelector(s); }
@@ -5439,6 +5439,19 @@ window.HallyuRaridade={
         '<feComposite in="c1" in2="d1" operator="in" result="b1"/>' +
         '<feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
         break;
+      case '3d':
+        defs.innerHTML =
+          '<filter id="bordaAtiva" x="-30%" y="-30%" width="160%" height="160%">' +
+          '<feMorphology in="SourceAlpha" operator="dilate" radius="' + (e + 5) + '" result="d"/>' +
+          '<feFlood flood-color="#ffffff" result="cw"/>' +
+          '<feComposite in="cw" in2="d" operator="in" result="branca"/>' +
+          '<feOffset in="branca" dx="0" dy="' + (e + 4) + '" result="prof1"/>' +
+          '<feFlood flood-color="#c9c2d8" result="cg"/>' +
+          '<feComposite in="cg" in2="prof1" operator="in" result="profundidade"/>' +
+          '<feMerge><feMergeNode in="profundidade"/><feMergeNode in="branca"/>' +
+          '<feMergeNode in="SourceGraphic"/></feMerge></filter>';
+        return 'url(#bordaAtiva) drop-shadow(0 ' + (e * 3) + 'px ' + (e * 4) +
+          'px rgba(40,25,70,.40)) saturate(1.12) contrast(1.05)';
       case 'suave': return 'drop-shadow(0 ' + (e * 2) + 'px ' + (e * 3) + 'px rgba(0,0,0,.45))';
       default: return '';
     }
