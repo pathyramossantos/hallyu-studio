@@ -4617,7 +4617,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
 
 document.addEventListener('pointerdown', function (ev) {
   if (!state.selectedId) return;
-  if (ev.target.closest && (ev.target.closest('.grafico-box') || ev.target.closest('.panel') || ev.target.closest('.rail'))) return;
+  if (ev.target.closest && (ev.target.closest('.grafico-item') || ev.target.closest('.panel') || ev.target.closest('.rail'))) return;
   state.selectedId = null;
   renderStage();
   var host = document.getElementById('bibliotecaHost') || document.getElementById('elementosHost');
@@ -5329,7 +5329,7 @@ window.HallyuRaridade={
   }
   function aplicar() {
     var f = filtro();
-    $$('#stage .image-box img, #stage .grafico-box .grafico-art, #stage .grafico-box img')
+    $$('#stage .image-box img, #stage .grafico-item .grafico-art, #stage .grafico-item img')
       .forEach(function (el) { el.style.filter = f; });
   }
   function renderPanel(host) {
