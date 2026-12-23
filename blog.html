@@ -126,6 +126,25 @@ var SHAPES={
  nota:'<svg viewBox="0 0 100 100"><path d="M38 78V22l44-8v52" fill="none" stroke="#38bdf8" stroke-width="9"/><circle cx="28" cy="80" r="13" fill="#38bdf8" stroke="#fff" stroke-width="4"/><circle cx="72" cy="68" r="13" fill="#38bdf8" stroke="#fff" stroke-width="4"/></svg>',
  lacinho:'<svg viewBox="0 0 100 100"><path d="M50 50C30 26 8 24 8 42c0 16 22 16 42 8Zm0 0c20-24 42-26 42-8 0 16-22 16-42 8Z" fill="#f472b6" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="10" fill="#e8c96a"/></svg>',
  gatinho:'<svg viewBox="0 0 100 100"><path d="M22 34 16 12l22 12a38 38 0 0 1 24 0l22-12-6 22a36 34 0 1 1-56 0Z" fill="#fff" stroke="#e5d9c5" stroke-width="4"/><circle cx="38" cy="56" r="4" fill="#333"/><circle cx="62" cy="56" r="4" fill="#333"/><path d="M45 68q5 5 10 0" stroke="#f27ba7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+var WALLPAPERS=[
+ {nome:'Liso',css:'#f5f0e8'},
+ {nome:'Sakura',css:'radial-gradient(circle at 12% 18%,rgba(249,168,212,.55) 0 14px,transparent 15px),radial-gradient(circle at 88% 12%,rgba(249,168,212,.45) 0 11px,transparent 12px),radial-gradient(circle at 78% 88%,rgba(249,168,212,.4) 0 13px,transparent 14px),linear-gradient(160deg,#241430,#17141f)'},
+ {nome:'Romance',css:'radial-gradient(circle at 85% 15%,rgba(244,114,182,.35),transparent 45%),linear-gradient(155deg,#2b1418,#1a0d12)'},
+ {nome:'Vintage',css:'linear-gradient(160deg,#2e2417,#1c150d)'},
+ {nome:'Noite estrelada',css:'radial-gradient(circle at 20% 25%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 15%,#ffe9a3 0 1.5px,transparent 2px),radial-gradient(circle at 85% 60%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 40% 80%,#ffe9a3 0 1.5px,transparent 2px),linear-gradient(165deg,#0f1e3e,#0a1024)'},
+ {nome:'Diário coreano',css:'linear-gradient(160deg,#eef3ea,#dde8d8)'},
+ {nome:'Natureza',css:'radial-gradient(circle at 10% 90%,rgba(74,222,128,.3),transparent 40%),linear-gradient(160deg,#12261a,#0b1710)'},
+ {nome:'Tangerinas',css:'radial-gradient(circle at 88% 88%,rgba(251,146,60,.55) 0 16px,transparent 17px),linear-gradient(160deg,#1a2030,#11141f)'},
+ {nome:'Chuva de primavera',css:'linear-gradient(165deg,#e8f0f2,#cfdde2)'},
+ {nome:'Lavanda',css:'radial-gradient(circle at 15% 85%,rgba(167,139,250,.4),transparent 45%),linear-gradient(160deg,#efe9f7,#ddd0ee)'},
+ {nome:'Palácio real',css:'linear-gradient(160deg,#1c1a22,#100e14)'},
+ {nome:'Cinema',css:'linear-gradient(165deg,#23262e,#12141a)'},
+ {nome:'Café de Seul',css:'linear-gradient(160deg,#f7efe2,#ecdfc9)'},
+ {nome:'Pautado',css:'repeating-linear-gradient(180deg,#fbf7ee 0 30px,#e3d5bd 30px 31px)'},
+ {nome:'Pontilhado',css:'radial-gradient(circle,#d8c9a8 1.6px,transparent 1.7px) 0 0/22px 22px,#fbf7ee'},
+ {nome:'Floral',css:'radial-gradient(circle at 20% 30%,rgba(249,168,212,.5) 0 10px,transparent 11px),radial-gradient(circle at 80% 70%,rgba(249,168,212,.4) 0 12px,transparent 13px),#fdf3f5'},
+ {nome:'Estrelado',css:'radial-gradient(circle at 25% 20%,#e8c96a 0 2px,transparent 3px),radial-gradient(circle at 75% 45%,#e8c96a 0 2px,transparent 3px),radial-gradient(circle at 55% 85%,#e8c96a 0 2px,transparent 3px),#f7efdc'},
+ {nome:'Corações',css:'radial-gradient(circle at 18% 22%,rgba(244,114,182,.45) 0 9px,transparent 10px),radial-gradient(circle at 82% 78%,rgba(244,114,182,.4) 0 11px,transparent 12px),#fdf0f4'}];
 var page=$('#page');
 function addSticker(html){
  var d=document.createElement('div');
@@ -189,7 +208,11 @@ function renderPanel(){
   '<div class="field"><label>Cor da página</label><input type="color" id="pageColor" value="#17141f"></div>'+
   '<div class="field"><label>Cor de destaque</label><input type="color" id="accentColor" value="#e8c96a"></div>'+
   '<div class="chips">'+['#17141f','#1d1030','#0f1e2e','#2b1418','#f5f0e8'].map(function(c){
-   return '<button class="chip" data-pagebg="'+c+'" style="background:'+c+';width:38px;height:38px;border-radius:50%"></button>'}).join('')+'</div>';
+   return '<button class="chip" data-pagebg="'+c+'" style="background:'+c+';width:38px;height:38px;border-radius:50%"></button>'}).join('')+'</div>'+
+  '<h2 style="margin-top:20px">Papel de parede</h2>'+
+  '<div class="grid" style="grid-template-columns:repeat(2,1fr)">'+WALLPAPERS.map(function(w,i){
+   return '<div class="tile" data-wall="'+i+'" style="background:'+w.css+';aspect-ratio:4/3;position:relative">'+
+   '<span style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:.68rem;padding:2px 9px;border-radius:999px;white-space:nowrap">'+w.nome+'</span></div>'}).join('')+'</div>';
  }else if(section==='camadas'){
   var n=$$('.sticker').length;
   h='<h2>Camadas</h2><p class="sub">'+(n?n+' elemento(s) sobre a página. Clique num elemento para selecionar; × remove.':'Nenhum elemento ainda. Adicione em Elementos.')+'</p>';
@@ -206,6 +229,9 @@ function renderPanel(){
  var tc=$('#titleColor',p);if(tc)tc.addEventListener('input',function(){$('#title').style.color=tc.value});
  var pc=$('#pageColor',p);if(pc)pc.addEventListener('input',function(){page.style.background=pc.value});
  $$('[data-pagebg]',p).forEach(function(b){b.addEventListener('click',function(){page.style.background=b.getAttribute('data-pagebg')})});
+ $$('[data-wall]',p).forEach(function(b){b.addEventListener('click',function(){
+  page.style.background=WALLPAPERS[parseInt(b.getAttribute('data-wall'),10)].css;
+  toast('Papel de parede aplicado')})});
  var up=$('#upBtn',p);if(up)up.addEventListener('click',function(){$('#fileInput').click()});
  var ap=$('#addPara2',p);if(ap)ap.addEventListener('click',addPara);
  var aq=$('#addQuote2',p);if(aq)aq.addEventListener('click',addQuote);
