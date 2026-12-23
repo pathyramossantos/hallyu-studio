@@ -3953,9 +3953,9 @@ document.addEventListener('pointerdown', function (e) {
           .map(function (i) { return { dataUrl: i.dataUrl, x: i.x, y: i.y, w: i.w }; });
         if (window.HallyuElementos && window.HallyuElementos.getItems) {
           var sw = stage.clientWidth || 460;
-          window.HallyuElementos.getItems().filter(function (i) { return !i.hidden && (i.src || i.svg); })
+          window.HallyuElementos.getItems().filter(function (i) { return !i.hidden && (i.src || i.svg || i.img); })
             .forEach(function (i) {
-              insts.push({ dataUrl: i.src || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(i.svg)),
+              insts.push({ dataUrl: i.src || i.img || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(i.svg)),
                 x: i.x / 100 * sw, y: i.y / 100 * sw, w: i.w / 100 * sw });
             });
         }
