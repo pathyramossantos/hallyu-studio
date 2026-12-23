@@ -737,7 +737,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     <button class="btn btn-gold" type="button" id="btnSaveProject" title="Salvar projeto">
       <span class="lbl">Salvar projeto</span>
     </button>
-    <button class="btn" type="button" disabled title="Exportar (disponível com os editores)">
+    <button class="btn" type="button" id="btnExportar" title="Baixar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span class="lbl">Exportar</span>
     </button>
@@ -5695,6 +5695,120 @@ window.HallyuRaridade={
     if (o) o.remove();
   }
   window.Hallyu3D = { abrir: abrir, fechar: fechar };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  function abrir() {
+    fechar();
+    var stage = document.getElementById('stage');
+    var w = stage ? stage.clientWidth : 460, h = stage ? stage.clientHeight : 690;
+    var o = document.createElement('div');
+    o.id = 'exportOverlay';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(5,5,10,.7);z-index:998;' +
+      'display:flex;align-items:center;justify-content:center';
+    o.innerHTML =
+      '<div style="background:#17171f;color:#f5f0e8;border:1px solid #c9a84c;border-radius:16px;' +
+      'padding:22px;width:min(380px,92vw);display:flex;flex-direction:column;gap:14px">' +
+      '<h3 style="margin:0;font-family:\'Playfair Display\',serif;color:#e8c96a">Baixar</h3>' +
+      '<label>Formato de arquivo<br><select id="expFormato" style="width:100%;padding:10px;border-radius:10px">' +
+      '<option value="image/png">PNG (sugerido)</option>' +
+      '<option value="image/webp">WebP</option>' +
+      '<option value="image/jpeg">JPG</option></select></label>' +
+      '<label>Tamanho · <span id="expTam">' + w + ' × ' + h + ' px</span><br>' +
+      '<input type="range" id="expEscala" min="1" max="3" step="1" value="1" style="width:80%;accent-color:#c9a84c">' +
+      ' <b id="expEscalaVal">1×</b></label>' +
+      '<label style="display:flex;justify-content:space-between;align-items:center">Fundo transparente' +
+      '<input type="checkbox" id="expTransp" style="width:20px;height:20px;accent-color:#c9a84c"></label>' +
+      '<button type="button" class="btn btn-gold" id="expBaixar" style="padding:12px">Baixar</button>' +
+      '<button type="button" class="btn" id="expFechar">Cancelar</button></div>';
+    document.body.appendChild(o);
+    var escala = document.getElementById('expEscala');
+    escala.addEventListener('input', function () {
+      document.getElementById('expEscalaVal').textContent = escala.value + '×';
+      document.getElementById('expTam').textContent =
+        (w * escala.value) + ' × ' + (h * escala.value) + ' px';
+    });
+    document.getElementById('expFechar').addEventListener('click', fechar);
+    o.addEventListener('click', function (ev) { if (ev.target === o) fechar(); });
+    document.getElementById('expBaixar').addEventListener('click', function () {
+      baixar(document.getElementById('expFormato').value, parseInt(escala.value, 10),
+        document.getElementById('expTransp').checked);
+      fechar();
+    });
+  }
+  function fechar() { var o = document.getElementById('exportOverlay'); if (o) o.remove(); }
+  function loadImg(src) {
+    return new Promise(function (res) {
+      var i = new Image(); i.crossOrigin = 'anonymous';
+      i.onload = function () { res(i); }; i.onerror = function () { res(null); };
+      i.src = src;
+    });
+  }
+  async function baixar(mime, escala, transparente) {
+    var stage = document.getElementById('stage');
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var canvas = document.createElement('canvas');
+    canvas.width = w * escala; canvas.height = h * escala;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(escala, escala);
+    var tipo = stage.getAttribute('data-type');
+    if (!transparente && tipo !== 'Stickers') {
+      var bg = stage.querySelector('.bg-layer');
+      ctx.fillStyle = (bg && bg.style.background) ? '#241d33' : '#17171f';
+      if (bg && bg.style.background) {
+        try { ctx.fillStyle = bg.style.background; } catch (e) { /* mantém */ }
+      }
+      ctx.fillRect(0, 0, w, h);
+      var wp = stage.querySelector('.wallpaper-layer img');
+      if (wp) {
+        var wi = await loadImg(wp.src);
+        if (wi) ctx.drawImage(wi, 0, 0, w, h);
+      }
+    }
+    var boxes = Array.prototype.slice.call(
+      stage.querySelectorAll('.image-box, .grafico-item'));
+    for (var b = 0; b < boxes.length; b++) {
+      var box = boxes[b];
+      if (box.style.display === 'none') continue;
+      var img = box.querySelector('img');
+      var r = box.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      var x = r.left - sr.left, y = r.top - sr.top;
+      if (img) {
+        var ii = await loadImg(img.src);
+        if (ii) ctx.drawImage(ii, x, y, r.width, r.height);
+      } else {
+        var svg = box.querySelector('svg');
+        if (svg) {
+          var s = new XMLSerializer().serializeToString(svg);
+          var si = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
+          if (si) ctx.drawImage(si, x, y, r.width, r.height);
+        }
+      }
+    }
+    Array.prototype.slice.call(stage.querySelectorAll('.text-box')).forEach(function (tb) {
+      if (tb.style.display === 'none') return;
+      var r = tb.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      var cs = getComputedStyle(tb);
+      ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      ctx.fillStyle = cs.color;
+      ctx.textAlign = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'right' : 'left');
+      var tx = r.left - sr.left + (ctx.textAlign === 'center' ? r.width / 2 :
+        ctx.textAlign === 'right' ? r.width : 0);
+      var linhas = tb.innerText.split('\n');
+      linhas.forEach(function (linha, i) {
+        ctx.fillText(linha, tx, r.top - sr.top + parseFloat(cs.fontSize) * (i + 1));
+      });
+    });
+    var a = document.createElement('a');
+    a.download = 'hallyu-studio.' + (mime === 'image/png' ? 'png' :
+      mime === 'image/webp' ? 'webp' : 'jpg');
+    a.href = canvas.toDataURL(mime, 0.92);
+    a.click();
+  }
+  window.HallyuExportar = { abrir: abrir, baixar: baixar };
 })();
 
 </script>
