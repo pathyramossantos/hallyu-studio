@@ -5330,7 +5330,7 @@ window.HallyuRaridade={
   function aplicar() {
     var f = filtro();
     $$('#stage .image-box img, #stage .grafico-item .grafico-art, #stage .grafico-item img')
-      .forEach(function (el) { el.style.filter = f; });
+      .forEach(function (el) { if (el.style.filter !== f) el.style.filter = f; });
   }
   function renderPanel(host) {
     host.innerHTML = '<p class="fx-note">Borda contornando a imagem do sticker/elemento.</p>' +
@@ -5354,8 +5354,11 @@ window.HallyuRaridade={
     });
   }
   function mudou() { if (window.HallyuProjetos && window.HallyuProjetos.markDirty) window.HallyuProjetos.markDirty(); }
-  new MutationObserver(function () { aplicar(); })
-    .observe(document.body, { childList: true, subtree: true });
+  var timer = null;
+  new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(aplicar, 120);
+  }).observe(document.body, { childList: true, subtree: true });
   window.HallyuBordas = {
     renderPanel: renderPanel, aplicar: aplicar,
     getState: function () { return JSON.parse(JSON.stringify(cfg)); },
