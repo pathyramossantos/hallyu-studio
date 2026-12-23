@@ -4501,8 +4501,8 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
           else giphyResultados = j.data.map(function (g) {
             var img = g.images || {};
             return { nome: g.title || 'Sticker GIPHY',
-              thumb: (img.fixed_width && img.fixed_width.url) || '',
-              src: (img.original && (img.original.webp || img.original.url)) || '',
+              thumb: (img.fixed_width_still && img.fixed_width_still.url) || (img.fixed_width && img.fixed_width.url) || '',
+              src: (img.original_still && img.original_still.url) || (img.fixed_width_still && img.fixed_width_still.url) || '',
               url: g.url || '' };
           }).filter(function (g) { return g.src; });
           renderPanel(host);
