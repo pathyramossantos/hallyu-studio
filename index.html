@@ -633,6 +633,9 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 [id^="stageSlot"]{display:flex;flex-direction:column;align-items:center;gap:12px}
 .structure-bar{width:100%}
 
+.raridade-btn i{background:linear-gradient(135deg,var(--rar-cor),var(--rar-cor2,var(--rar-cor)))}
+.selo-raridade.duas-cores{border-color:transparent;color:#fff;background:linear-gradient(rgba(10,8,16,.85),rgba(10,8,16,.85)) padding-box,linear-gradient(90deg,var(--rar-cor),var(--rar-cor2)) border-box;box-shadow:0 0 14px color-mix(in srgb,var(--rar-cor) 45%,transparent)}
+
 </style>
 </head>
 <body>
@@ -4988,15 +4991,16 @@ var RARIDADES=[
  {id:'lendario',nome:'Lendário',cor:'#f59e0b'},
  {id:'ultra-raro',nome:'Ultra raro',cor:'#f43f5e'}
 ];
-var state={raridade:'comum',cores:{}};
+var state={raridade:'comum',cores:{},cores2:{}};
 function atual(){return RARIDADES.filter(function(r){return r.id===state.raridade;})[0]||RARIDADES[0];}
 function corAtual(){return state.cores[state.raridade]||atual().cor;}
+function cor2Atual(){return state.cores2[state.raridade]||null;}
 function dirty(){if(window.HallyuProjetos&&window.HallyuProjetos.markDirty)window.HallyuProjetos.markDirty();}
 function selectorHTML(){
  return '<div class="raridade-seletor" role="radiogroup" aria-label="Raridade">'+RARIDADES.map(function(r){
-  var cor=state.cores[r.id]||r.cor, on=r.id===state.raridade;
+  var cor=state.cores[r.id]||r.cor, cor2=state.cores2[r.id], on=r.id===state.raridade;
   return '<button type="button" class="raridade-btn'+(on?' on':'')+'" data-raridade="'+r.id+'" '+
-   'style="--rar-cor:'+cor+'" aria-checked="'+on+'"><i></i>'+r.nome+'</button>';
+   'style="--rar-cor:'+cor+(cor2?';--rar-cor2:'+cor2:'')+'" aria-checked="'+on+'"><i></i>'+r.nome+'</button>';
  }).join('')+'</div>';
 }
 function bindSelector(root){
@@ -5016,14 +5020,18 @@ function renderStage(){
  var r=atual(), cor=corAtual();
  var el=document.createElement('div');
  el.className='selo-raridade'; el.textContent=r.nome.toUpperCase();
- el.style.cssText='--rar-cor:'+cor;
+ var cor2=cor2Atual(); el.style.cssText='--rar-cor:'+cor+(cor2?';--rar-cor2:'+cor2:''); if(cor2) el.classList.add('duas-cores');
  stage.appendChild(el);
 }
 function renderPanel(host){
  var r=atual(), cor=corAtual();
+ var cor2=cor2Atual();
  host.innerHTML='<div class="fx-group"><div class="fx-head"><span>Cor do selo · '+r.nome+'</span></div>'+
   '<div class="md-cor"><input type="color" id="seloCor" value="'+cor+'">'+
   '<input type="text" id="seloHex" value="'+cor.toUpperCase()+'" maxlength="7" aria-label="HEX da cor do selo"></div>'+
+  '<label class="fx-check"><input type="checkbox" id="seloDuasCores"'+(cor2?' checked':'')+'> Duas cores (especiais e comemorativos)</label>'+
+  (cor2?'<div class="md-cor"><input type="color" id="seloCor2" value="'+cor2+'">'+
+  '<input type="text" id="seloHex2" value="'+cor2.toUpperCase()+'" maxlength="7" aria-label="HEX da segunda cor do selo"></div>':'')+
   '<button type="button" class="btn" id="seloRestaurar">Restaurar cor original</button></div>';
  var c=host.querySelector('#seloCor'), h=host.querySelector('#seloHex');
  c.addEventListener('input',function(){state.cores[state.raridade]=c.value;h.value=c.value.toUpperCase();renderStage();dirty();
@@ -5034,8 +5042,21 @@ function renderPanel(host){
    if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();}
   else h.value=corAtual().toUpperCase();
  });
+ var chk=host.querySelector('#seloDuasCores');
+ chk.addEventListener('change',function(){
+  if(chk.checked) state.cores2[state.raridade]='#e8c96a'; else delete state.cores2[state.raridade];
+  renderPanel(host);renderStage();dirty();
+  if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();
+ });
+ var c2=host.querySelector('#seloCor2'), h2=host.querySelector('#seloHex2');
+ if(c2){c2.addEventListener('input',function(){state.cores2[state.raridade]=c2.value;h2.value=c2.value.toUpperCase();renderStage();dirty();
+  if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();});
+  h2.addEventListener('change',function(){var v=h2.value.trim();if(v[0]!=='#')v='#'+v;
+   if(/^#[0-9a-fA-F]{6}$/.test(v)){state.cores2[state.raridade]=v.toLowerCase();renderPanel(host);renderStage();dirty();
+    if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();}
+   else h2.value=(cor2Atual()||'').toUpperCase();});}
  host.querySelector('#seloRestaurar').addEventListener('click',function(){
-  delete state.cores[state.raridade];renderPanel(host);renderStage();dirty();
+  delete state.cores[state.raridade];delete state.cores2[state.raridade];renderPanel(host);renderStage();dirty();
   if(window.HallyuEstruturas&&window.HallyuEstruturas.renderBar)window.HallyuEstruturas.renderBar();
  });
 }
@@ -5043,8 +5064,8 @@ window.HallyuRaridade={
  RARIDADES:RARIDADES, selectorHTML:selectorHTML, bindSelector:bindSelector,
  renderStage:renderStage, renderPanel:renderPanel,
  getState:function(){return JSON.parse(JSON.stringify(state));},
- setState:function(s){state={raridade:(s&&s.raridade)||'comum',cores:(s&&s.cores)||{}};renderStage();},
- reset:function(){state={raridade:'comum',cores:{}};renderStage();}
+ setState:function(s){state={raridade:(s&&s.raridade)||'comum',cores:(s&&s.cores)||{},cores2:(s&&s.cores2)||{}};renderStage();},
+ reset:function(){state={raridade:'comum',cores:{},cores2:{}};renderStage();}
 };
 })();
 
