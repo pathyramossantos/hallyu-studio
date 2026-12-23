@@ -569,6 +569,11 @@ input[type=range]{accent-color:var(--gold)}
 .grafico-item svg,.grafico-item img{width:100%;height:auto;display:block;pointer-events:none}
 .grafico-item.selected{outline:1.5px solid #c9a84c;outline-offset:2px}
 .grafico-handle{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:#c9a84c;cursor:nwse-resize}
+.el-externa{margin-top:14px;border-top:1px solid var(--border,#3a3348);padding-top:10px}
+.el-externa h4{margin:0 0 8px;font-size:13px}
+.el-busca-ext{display:flex;gap:6px}
+.el-busca-ext input{flex:1;padding:8px 10px;border:1px solid var(--border,#3a3348);border-radius:10px;background:transparent;color:inherit}
+.el-busca-ext button{padding:8px 14px;border-radius:10px;border:1px solid #c9a84c;background:transparent;color:#c9a84c;cursor:pointer}
 
 </style>
 </head>
@@ -586,7 +591,7 @@ input[type=range]{accent-color:var(--gold)}
   <span class="project-name" title="Nenhum projeto é criado automaticamente">
     Projeto: <strong>nenhum aberto</strong>
   </span>
-  <span class="version-badge" id="versionBadge" title="Versão do protótipo">ELEMENTOS-001</span>
+  <span class="version-badge" id="versionBadge" title="Versão do protótipo">ELEMENTOS-001-R1</span>
   <span class="save-state" title="Indicador de salvamento">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19.3 11 3.8 3.8 0 0 1 18 18Z"/></svg>
     <span>Nenhum projeto aberto</span>
@@ -3844,6 +3849,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
   function artHtml(el, cores) {
+    if (el.src) return '<img alt="" draggable="false" src="' + el.src + '">';
     if (el.svg) {
       var svg = el.svg;
       (cores || el.cores || []).forEach(function (c, i) {
@@ -3866,11 +3872,53 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     return item;
   }
 
+  function insertExternal(src, nome, licenca) {
+    var item = { id: 'el' + (++seq) + Date.now().toString(36), slug: 'externo',
+      src: src, nome: nome, licenca: licenca || '', x: 38, y: 38, w: 24, rot: 0,
+      opacidade: 100, flipH: false, flipV: false, cores: [], hidden: false, locked: false };
+    items().push(item); state.selectedId = item.id;
+    renderStage(); changed();
+    var host = document.getElementById('elementosHost');
+    if (host) renderPanel(host);
+    return item;
+  }
+  var externos = [], buscando = false, erroBusca = '';
+  function buscarExterno(termo) {
+    buscando = true; erroBusca = ''; externos = [];
+    var host = document.getElementById('elementosHost');
+    if (host) renderPanel(host);
+    var jobs = [];
+    jobs.push(fetch('https://api.iconify.design/search?query=' +
+      encodeURIComponent(termo) + '&limit=24').then(function (r) { return r.json(); })
+      .then(function (j) {
+        (j.icons || []).forEach(function (ic) {
+          var parts = ic.split(':');
+          externos.push({ src: 'https://api.iconify.design/' + parts[0] + '/' + parts[1] + '.svg',
+            nome: parts[1].replace(/-/g, ' '), fonte: 'Iconify', licenca: 'coleção aberta' });
+        });
+      }).catch(function () {}));
+    jobs.push(fetch('https://api.openverse.org/v1/images/?q=' +
+      encodeURIComponent(termo) + '&page_size=12&license_type=commercial')
+      .then(function (r) { return r.json(); }).then(function (j) {
+        (j.results || []).forEach(function (im) {
+          externos.push({ src: im.thumbnail || im.url, full: im.url,
+            nome: im.title || termo, fonte: 'Openverse',
+            licenca: (im.license || '').toUpperCase() });
+        });
+      }).catch(function () {}));
+    Promise.all(jobs).then(function () {
+      buscando = false;
+      if (!externos.length) erroBusca = 'Nenhum resultado agora — tenta outro termo.';
+      var h2 = document.getElementById('elementosHost');
+      if (h2) renderPanel(h2);
+    });
+  }
+
   function renderStage() {
     var stage = document.getElementById('stage'); if (!stage) return;
     $$('.grafico-item', stage).forEach(function (n) { n.remove(); });
     items().forEach(function (item) {
-      var el = bySlug(item.slug); if (!el) return;
+      var el = item.src ? item : bySlug(item.slug); if (!el) return;
       var d = document.createElement('div');
       d.className = 'grafico-item' + (item.id === state.selectedId ? ' selected' : '');
       d.setAttribute('data-grafico', item.id);
@@ -3946,10 +3994,24 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         '" data-el-fav="' + e.slug + '" aria-label="Favoritar ' + esc(e.nome) + '">★</button>' +
         '<small>' + esc(e.nome) + '</small></div>';
     });
+    html += '</div><div class="el-externa"><h4>Buscar na internet</h4>' +
+      '<div class="el-busca-ext"><input type="search" data-el-termo ' +
+      'placeholder="Ex.: heart, star, sakura" value="' + esc(state.termo || '') + '">' +
+      '<button type="button" data-el-buscar>Buscar</button></div>' +
+      '<p class="fx-note">Fontes livres: Iconify e Openverse. A licença aparece em cada resultado.</p>';
+    if (buscando) html += '<p class="fx-note">Buscando…</p>';
+    if (erroBusca) html += '<p class="fx-note">' + erroBusca + '</p>';
+    if (externos.length) {
+      html += '<div class="el-grid">' + externos.map(function (e, i) {
+        return '<div class="el-thumb" data-el-ext="' + i + '" title="' + esc(e.nome) + '">' +
+          '<span class="el-art"><img alt="" loading="lazy" src="' + e.src + '"></span>' +
+          '<small>' + esc(e.fonte) + (e.licenca ? ' · ' + esc(e.licenca) : '') + '</small></div>';
+      }).join('') + '</div>';
+    }
     html += '</div>';
     var item = selected();
     if (item) {
-      var el = bySlug(item.slug);
+      var el = item.src ? item : bySlug(item.slug);
       html += '<div class="el-edit"><h4>' + esc(el.nome) + '</h4>' +
         slider('opacidade', 'Opacidade', item.opacidade, 5, 100, '%') +
         slider('rot', 'Rotação', item.rot, -180, 180, '°') +
@@ -4017,6 +4079,18 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         renderStage(); changed();
       });
     });
+    var btnBuscar = $('[data-el-buscar]', host);
+    if (btnBuscar) btnBuscar.addEventListener('click', function () {
+      var termo = $('[data-el-termo]', host).value.trim();
+      state.termo = termo;
+      if (termo) buscarExterno(termo);
+    });
+    $$('[data-el-ext]', host).forEach(function (t) {
+      t.addEventListener('click', function () {
+        var e = externos[+t.getAttribute('data-el-ext')];
+        if (e) insertExternal(e.full || e.src, e.nome, e.fonte + ' ' + e.licenca);
+      });
+    });
     $$('[data-el-act]', host).forEach(function (b) {
       b.addEventListener('click', function () {
         var item = selected(); if (!item) return;
@@ -4055,7 +4129,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     listItems: function () {
       return items().map(function (i) {
         var el = bySlug(i.slug);
-        return { kind: 'grafico', id: i.id, nome: el ? el.nome : i.slug,
+        return { kind: 'grafico', id: i.id, nome: i.nome || (el ? el.nome : i.slug),
           hidden: i.hidden, locked: i.locked };
       });
     },
