@@ -5809,7 +5809,7 @@ window.HallyuRaridade={
       ctx.textAlign = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'right' : 'left');
       var tx = r.left - sr.left + (ctx.textAlign === 'center' ? r.width / 2 :
         ctx.textAlign === 'right' ? r.width : 0);
-      var linhas = tb.innerText.split('\n');
+      var linhas = (tb.querySelector('.box-text')||tb).innerText.split('\n');
       linhas.forEach(function (linha, i) {
         ctx.fillText(linha, tx, r.top - sr.top + parseFloat(cs.fontSize) * (i + 1));
       });
@@ -5889,7 +5889,7 @@ window.HallyuRaridade={
         var cs = getComputedStyle(r.box);
         ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
         ctx.fillStyle = cs.color; ctx.textAlign = 'center';
-        r.box.innerText.split('\n').forEach(function (linha, i) {
+        (r.box.querySelector('.box-text')||r.box).innerText.split('\n').forEach(function (linha, i) {
           ctx.fillText(linha, r.x - minX + r.w / 2,
             r.y - minY + parseFloat(cs.fontSize) * (i + 1));
         });
