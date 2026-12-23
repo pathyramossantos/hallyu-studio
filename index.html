@@ -2649,6 +2649,7 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     };
   }
   function applySnapshot(snap, type) {
+    var metaAtual = window.HallyuTexto.getState().meta;
     if (!snap) {
       window.HallyuTexto.setState(cleanMeta(type));
       window.HallyuUploads.setInstances([]);
@@ -2657,6 +2658,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
       window.HallyuTexto.setState(snap.texto);
       window.HallyuUploads.setInstances(snap.imagens);
       window.HallyuCamadas.setOrder(snap.camadas, snap.camadasMeta);
+    }
+    if (snap && type === 'Cards') {
+      var st = window.HallyuTexto.getState(); st.meta = metaAtual;
+      window.HallyuTexto.setState(st);
     }
     window.HallyuTexto.renderStage();
     window.HallyuUploads.renderInstances();
