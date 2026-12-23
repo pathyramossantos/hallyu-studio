@@ -671,6 +671,8 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
 
 .stage[data-type="Álbuns"]{display:none}
 .album-grid{margin-top:16px}
+.album-cover{align-items:start;justify-items:start}
+.album-cover img{object-fit:unset}
 
 </style>
 </head>
@@ -2941,9 +2943,10 @@ body.panel-dragging{cursor:ew-resize;user-select:none}
     var pct = albumProgress();
     var html = '<div class="album-preview">' +
       '<div class="album-cover">' +
-      (a.cover ? '<img src="' + a.cover + '" alt="Capa do álbum" style="object-position:' +
-        (a.coverX != null ? a.coverX : 50) + '% ' + (a.coverY != null ? a.coverY : 22) +
-        '%;transform:scale(' + (a.coverZoom || 1) + ')">'
+      (a.cover ? '<img src="' + a.cover + '" alt="Capa do álbum" style="width:' +
+        (100 * (a.coverZoom || 1)) + '%;height:auto;max-width:none;position:relative;left:' +
+        ((a.coverX != null ? a.coverX : 50) / 100 * (100 - 100 * (a.coverZoom || 1))) + '%;top:' +
+        ((a.coverY != null ? a.coverY : 22) / 100 * -60) + '%">'
         : '<span class="kr" style="font-size:2.4rem">韓</span>') + '</div>' +
       '<div class="album-body"><h3>' + esc(a.name || 'Nome do álbum') + '</h3>' +
       '<p class="colecao">' + esc(a.collection || 'Coleção') + '</p>' +
