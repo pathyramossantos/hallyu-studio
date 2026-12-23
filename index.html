@@ -4119,6 +4119,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     return item;
   }
   var externos = [], buscando = false, erroBusca = '';
+  var giphyResultados = [], giphyErro = '', giphyBuscando = false;
   var TRAD = { 'coração':'heart','coracao':'heart','estrela':'star','lua':'moon',
     'flor':'flower','cerejeira':'sakura','laço':'bow','laco':'bow','gato':'cat',
     'coelho':'rabbit','borboleta':'butterfly','nuvem':'cloud','sol':'sun',
@@ -4362,6 +4363,25 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       '<button type="button" class="el-mais" data-el-mais>Carregar mais resultados</button>';
     }
     html += '</div>';
+    var giphyKey = localStorage.getItem('hallyu-studio-novo:giphy-key') || '';
+    html += '<div class="el-externa"><h4>Stickers do GIPHY</h4>' +
+      '<div class="el-busca-ext"><input type="search" data-giphy-termo placeholder="Ex.: cat, heart, kawaii" value="' + esc(state.giphyTermo || '') + '">' +
+      '<button type="button" data-giphy-buscar>Buscar</button></div>' +
+      '<div class="el-busca-ext"><input type="password" data-giphy-key placeholder="Sua chave gratuita do GIPHY" value="' + esc(giphyKey) + '">' +
+      '<button type="button" data-giphy-salvar>Salvar chave</button></div>' +
+      '<p class="fx-note">Chave gratuita em developers.giphy.com (Create an App → API). ' +
+      'Ela fica salva só neste navegador. Stickers com fundo transparente; ' +
+      'atribuição GIPHY conforme os termos deles.</p>';
+    if (giphyBuscando) html += '<p class="fx-note">Buscando no GIPHY…</p>';
+    if (giphyErro) html += '<p class="fx-note">' + giphyErro + '</p>';
+    if (giphyResultados.length) {
+      html += '<div class="el-grid">' + giphyResultados.map(function (g, i) {
+        return '<div class="el-thumb" data-giphy-ext="' + i + '" title="' + esc(g.nome) + '">' +
+          '<span class="el-art"><img alt="" loading="lazy" src="' + g.thumb + '"></span>' +
+          '<small>GIPHY sticker</small></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
     var item = selected();
     if (item) {
       var el = (item.src || item.svg) ? item : bySlug(item.slug);
@@ -4457,6 +4477,43 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
     if (btnMais) btnMais.addEventListener('click', function () {
       state.limite += 24;
       if (state.termo) buscarExterno(state.termo);
+    });
+    var btnGiphySalvar = $('[data-giphy-salvar]', host);
+    if (btnGiphySalvar) btnGiphySalvar.addEventListener('click', function () {
+      localStorage.setItem('hallyu-studio-novo:giphy-key', $('[data-giphy-key]', host).value.trim());
+      giphyErro = 'Chave salva neste navegador.'; renderPanel(host);
+    });
+    var btnGiphy = $('[data-giphy-buscar]', host);
+    if (btnGiphy) btnGiphy.addEventListener('click', function () {
+      var termo = $('[data-giphy-termo]', host).value.trim();
+      state.giphyTermo = termo;
+      var key = $('[data-giphy-key]', host).value.trim() ||
+        localStorage.getItem('hallyu-studio-novo:giphy-key') || '';
+      if (!key) { giphyErro = 'Cole sua chave gratuita do GIPHY e salve para buscar.'; renderPanel(host); return; }
+      localStorage.setItem('hallyu-studio-novo:giphy-key', key);
+      giphyBuscando = true; giphyErro = ''; renderPanel(host);
+      fetch('https://api.giphy.com/v1/stickers/search?api_key=' + encodeURIComponent(key) +
+        '&q=' + encodeURIComponent(traduzir(termo)) + '&limit=24&rating=g')
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          giphyBuscando = false;
+          if (!j.data) { giphyErro = 'O GIPHY recusou a busca — confira a chave.'; }
+          else giphyResultados = j.data.map(function (g) {
+            var img = g.images || {};
+            return { nome: g.title || 'Sticker GIPHY',
+              thumb: (img.fixed_width && img.fixed_width.url) || '',
+              src: (img.original && (img.original.webp || img.original.url)) || '',
+              url: g.url || '' };
+          }).filter(function (g) { return g.src; });
+          renderPanel(host);
+        })
+        .catch(function () { giphyBuscando = false; giphyErro = 'Não consegui falar com o GIPHY agora.'; renderPanel(host); });
+    });
+    $$('[data-giphy-ext]', host).forEach(function (t) {
+      t.addEventListener('click', function () {
+        var g = giphyResultados[+t.getAttribute('data-giphy-ext')];
+        if (g) insertExternal(g.src, g.nome, 'GIPHY · ' + g.url);
+      });
     });
     var btnBuscar = $('[data-el-buscar]', host);
     if (btnBuscar) btnBuscar.addEventListener('click', function () {
