@@ -588,6 +588,8 @@ input[type=range]{accent-color:var(--gold)}
 .el-edit .fx-slider{display:block;margin:10px 0}
 .el-edit .fx-slider span{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
 .el-edit .fx-slider input[type=range]{width:100%;accent-color:#c9a84c}
+.grafico-rotate{position:absolute;left:50%;top:-34px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:1.5px solid #c9a84c;background:#17131f;cursor:grab;z-index:5}
+.grafico-rotate::after{content:"";position:absolute;left:50%;top:16px;width:1.5px;height:18px;background:#c9a84c}
 
 </style>
 </head>
@@ -3986,6 +3988,7 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       d.innerHTML = artHtml(el, item.cores) +
         (item.id === state.selectedId && !item.locked
           ? '<span class="grafico-handle" data-handle="resize"></span>' +
+            '<span class="grafico-rotate" data-handle="rotate" title="Girar"></span>' +
             '<button type="button" class="grafico-x" data-grafico-x aria-label="Excluir elemento">×</button>'
           : '');
       stage.appendChild(d);
@@ -4013,12 +4016,26 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
       state.selectedId = item.id;
       var stage = document.getElementById('stage');
       var rect = stage.getBoundingClientRect();
-      var resizing = ev.target.getAttribute && ev.target.getAttribute('data-handle');
+      var handle = ev.target.getAttribute && ev.target.getAttribute('data-handle');
+      var resizing = handle === 'resize';
+      var rotating = handle === 'rotate';
+      var center = null, startAngle = 0, startRot = item.rot;
+      if (rotating) {
+        var r0 = d.getBoundingClientRect();
+        center = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 };
+        startAngle = Math.atan2(ev.clientY - center.y, ev.clientX - center.x) * 180 / Math.PI;
+      }
       var sx = ev.clientX, sy = ev.clientY, ox = item.x, oy = item.y, ow = item.w;
       function move(e2) {
         var dx = (e2.clientX - sx) / rect.width * 100;
         var dy = (e2.clientY - sy) / rect.height * 100;
-        if (resizing) item.w = Math.max(4, Math.min(100, ow + dx));
+        if (rotating) {
+          var ang = Math.atan2(e2.clientY - center.y, e2.clientX - center.x) * 180 / Math.PI;
+          item.rot = Math.round(startRot + ang - startAngle);
+          if (item.rot > 180) item.rot -= 360;
+          if (item.rot < -180) item.rot += 360;
+        }
+        else if (resizing) item.w = Math.max(4, Math.min(100, ow + dx));
         else { item.x = ox + dx; item.y = oy + dy; }
         renderStage();
       }
