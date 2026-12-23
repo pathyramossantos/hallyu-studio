@@ -4500,13 +4500,13 @@ window.HALLYU_ELEMENTOS=[{"id": "HU-EL-AMO-001", "slug": "coracao-classico", "no
         const step = 34 * t, pts = [];
         for (let x = inset + step; x < W - inset; x += step) pts.push([x, inset], [x, H - inset]);
         for (let y = inset + step; y < H - inset; y += step) pts.push([inset, y], [W - inset, y]);
-        body += pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${3.4 * t}" style="fill:${c2}"/>`).join('');
+        body += pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${3.4 * t}" style="fill:${paint}"/>`).join('');
         break;
       }
       case 'romantica':
         body = rect(inset, 4 * t, paint)
-          + cornerAt((x, y, i) => heart(x + sx(i) * 44 * t, y + sy(i) * 46 * t, .62 * t, c1)
-              + heart(x + sx(i) * 84 * t, y + sy(i) * 30 * t, .36 * t, c2));
+          + cornerAt((x, y, i) => heart(x + sx(i) * 44 * t, y + sy(i) * 46 * t, .62 * t, paint)
+              + heart(x + sx(i) * 84 * t, y + sy(i) * 30 * t, .36 * t, paint));
         break;
       case 'floral':
         body = rect(inset, 3.5 * t, paint)
