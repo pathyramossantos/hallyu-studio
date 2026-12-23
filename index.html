@@ -3274,7 +3274,7 @@ input[type=range]{accent-color:var(--gold)}
   var GRUPOS = [
     { id: 'arcoiris', nome: 'Arco-íris', tipos: [
         ['suave', 'Suave'], ['iridescente', 'Iridescente'], ['prismatico', 'Prismático']],
-      padrao: { tipo: 'suave', intensidade: 75, saturacao: 160, escala: 100, velocidade: 50 },
+      padrao: { tipo: 'suave', intensidade: 55, saturacao: 140, escala: 100, velocidade: 50 },
       sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 200, '%'],
         ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, '']] },
     { id: 'brilho', nome: 'Brilho e iluminação', tipos: [
@@ -3291,7 +3291,7 @@ input[type=range]{accent-color:var(--gold)}
     { id: 'holografico', nome: 'Holográfico', tipos: [
         ['iridescente', 'Iridescente'], ['prismatico', 'Prismático'], ['perolado', 'Perolado'],
         ['estrelado', 'Estrelado'], ['glitter', 'Glitter holográfico']],
-      padrao: { tipo: 'iridescente', intensidade: 80, saturacao: 170, escala: 100, velocidade: 50, inclinacao: 70 },
+      padrao: { tipo: 'iridescente', intensidade: 45, saturacao: 130, escala: 100, velocidade: 50, inclinacao: 70 },
       sliders: [['intensidade', 'Intensidade', 0, 100, '%'], ['saturacao', 'Saturação', 0, 220, '%'],
         ['escala', 'Escala', 40, 220, '%'], ['velocidade', 'Velocidade', 0, 100, ''],
         ['inclinacao', 'Resposta à inclinação', 0, 100, '%']] },
@@ -3438,11 +3438,12 @@ input[type=range]{accent-color:var(--gold)}
       if (c.tipo === 'glitter' || c.tipo === 'estrelado') {
         st.backgroundImage = glitterTile({ tipo: c.tipo === 'estrelado' ? 'estrelado' : 'holografico',
           cor: '#ffffff', densidade: 55, tamanho: 40 }) + ',' + st.background;
-        st.backgroundSize = '140px 140px,auto';
+        st.backgroundSize = '140px 140px,' + (240 * c.escala / 100) + '% 240%';
+        st.backgroundRepeat = 'repeat,no-repeat';
       } else st.backgroundSize = (240 * c.escala / 100) + '% 240%';
       st.backgroundPosition = px + '% ' + py + '%';
       st.opacity = c.intensidade / 100;
-      st.mixBlendMode = c.tipo === 'perolado' ? 'soft-light' : 'hard-light';
+      st.mixBlendMode = c.tipo === 'perolado' ? 'screen' : 'overlay';
       st.filter = 'saturate(' + c.saturacao + '%) hue-rotate(' + hue + 'deg)';
       st.animation = 'hallyuFxShift ' + dur(c.velocidade) + ' ease-in-out infinite alternate';
     } else if (id === 'sombra') {
