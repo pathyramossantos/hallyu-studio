@@ -2217,7 +2217,8 @@ document.addEventListener('pointerdown', function (e) {
       efeitos: window.HallyuEfeitos ? window.HallyuEfeitos.getState() : null,
       graficos: window.HallyuElementos ? window.HallyuElementos.getState() : null,
       moldura: window.HallyuMolduras ? window.HallyuMolduras.getState() : null,
-      raridade: window.HallyuRaridade ? window.HallyuRaridade.getState() : null
+      raridade: window.HallyuRaridade ? window.HallyuRaridade.getState() : null,
+      bordas: window.HallyuBordas ? window.HallyuBordas.getState() : null
       /* efeitos, molduras e demais recursos entram aqui nas próximas etapas */
     };
   }
@@ -2234,6 +2235,7 @@ document.addEventListener('pointerdown', function (e) {
     if (window.HallyuElementos) window.HallyuElementos.setState(data.graficos);
     if (window.HallyuMolduras) window.HallyuMolduras.setState(data.moldura);
     if (window.HallyuRaridade) window.HallyuRaridade.setState(data.raridade);
+    if (window.HallyuBordas) window.HallyuBordas.setState(data.bordas);
   }
   function hasContent() {
     return window.HallyuTexto.getBoxes().length > 0 ||
@@ -5291,6 +5293,78 @@ window.HallyuRaridade={
 
 </script>
 <script>
+(function () {
+  'use strict';
+  var TIPOS = [
+    ['nenhuma', 'Sem borda'], ['normal', 'Normal'], ['metalica', 'Metálica'],
+    ['neon', 'Neon'], ['holografica', 'Holográfica'], ['dupla', 'Dupla'],
+    ['suave', 'Suave / sombra']
+  ];
+  var cfg = { tipo: 'nenhuma', cor: '#ffffff', cor2: '#c9a84c', espessura: 3 };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$ (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function shadows(cor, e) {
+    var dirs = [[e,0],[-e,0],[0,e],[0,-e],[e,e],[-e,-e],[e,-e],[-e,e],
+      [e*0.7,e*0.7],[-e*0.7,e*0.7],[e*0.7,-e*0.7],[-e*0.7,-e*0.7]];
+    return dirs.map(function (d) {
+      return 'drop-shadow(' + d[0] + 'px ' + d[1] + 'px 0 ' + cor + ')';
+    }).join(' ');
+  }
+  function filtro() {
+    var e = cfg.espessura;
+    switch (cfg.tipo) {
+      case 'normal': return shadows(cfg.cor, e);
+      case 'metalica': return shadows('#8a6d2f', e + 1) + ' ' + shadows('#e8c96a', e) +
+        ' drop-shadow(0 0 ' + (e * 2) + 'px rgba(232,201,106,.55))';
+      case 'neon': return shadows(cfg.cor, Math.max(1, e - 1)) +
+        ' drop-shadow(0 0 ' + (e * 3) + 'px ' + cfg.cor + ')' +
+        ' drop-shadow(0 0 ' + (e * 6) + 'px ' + cfg.cor + ')';
+      case 'holografica': return shadows('#f9a8d4', e) + ' ' + shadows('#67e8f9', e + 2) +
+        ' drop-shadow(0 0 ' + (e * 3) + 'px rgba(168,85,247,.6))';
+      case 'dupla': return shadows(cfg.cor, e) + ' ' + shadows(cfg.cor2, e + 3);
+      case 'suave': return 'drop-shadow(0 ' + (e * 2) + 'px ' + (e * 3) + 'px rgba(0,0,0,.45))';
+      default: return '';
+    }
+  }
+  function aplicar() {
+    var f = filtro();
+    $$('#stage .image-box img, #stage .grafico-box .grafico-art, #stage .grafico-box img')
+      .forEach(function (el) { el.style.filter = f; });
+  }
+  function renderPanel(host) {
+    host.innerHTML = '<p class="fx-note">Borda contornando a imagem do sticker/elemento.</p>' +
+      '<div class="el-cats">' + TIPOS.map(function (t) {
+        return '<button type="button" class="el-cat' + (cfg.tipo === t[0] ? ' active' : '') +
+          '" data-borda-tipo="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="el-cores"><label>Cor<input type="color" data-borda-cor value="' + cfg.cor + '"></label>' +
+      '<label>Cor 2 (dupla)<input type="color" data-borda-cor2 value="' + cfg.cor2 + '"></label></div>' +
+      '<label class="fx-slider"><span>Espessura <b>' + cfg.espessura + 'px</b></span>' +
+      '<input type="range" min="1" max="10" value="' + cfg.espessura + '" data-borda-esp></label>';
+    $$('[data-borda-tipo]', host).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cfg.tipo = b.getAttribute('data-borda-tipo'); aplicar(); renderPanel(host); mudou();
+      });
+    });
+    $('[data-borda-cor]', host).addEventListener('input', function () { cfg.cor = this.value; aplicar(); mudou(); });
+    $('[data-borda-cor2]', host).addEventListener('input', function () { cfg.cor2 = this.value; aplicar(); mudou(); });
+    $('[data-borda-esp]', host).addEventListener('input', function () {
+      cfg.espessura = parseInt(this.value, 10); aplicar(); mudou();
+    });
+  }
+  function mudou() { if (window.HallyuProjetos && window.HallyuProjetos.markDirty) window.HallyuProjetos.markDirty(); }
+  new MutationObserver(function () { aplicar(); })
+    .observe(document.body, { childList: true, subtree: true });
+  window.HallyuBordas = {
+    renderPanel: renderPanel, aplicar: aplicar,
+    getState: function () { return JSON.parse(JSON.stringify(cfg)); },
+    setState: function (d) { if (d) cfg = Object.assign(cfg, d); aplicar(); },
+    reset: function () { cfg = { tipo: 'nenhuma', cor: '#ffffff', cor2: '#c9a84c', espessura: 3 }; aplicar(); }
+  };
+})();
+
+</script>
+<script>
 /* HU-STUDIO-NOVO-001-A — navegação básica do novo Hallyu Studio.
    Somente estrutura visual: nenhum editor, persistência ou integração.
    Comandos dependentes dos futuros editores ficam desabilitados. */
@@ -5453,6 +5527,7 @@ window.HallyuRaridade={
     ['Efeitos visuais', 'Glitter, reflexos, arco-íris e brilhos.'],
     ['Elementos gráficos', 'Biblioteca oficial de elementos do Hallyu Universe.'],
     ['Molduras', 'Molduras personalizáveis do colecionável.'],
+    ['Bordas', 'Borda contornando a imagem: normal, metálica, neon e mais.'],
     ['Selo de raridade', 'Selo e raridade personalizada do colecionável.']
   ];
 
@@ -5474,6 +5549,8 @@ window.HallyuRaridade={
           ? '<div id="elementosHost"></div>'
           : g[0] === 'Molduras'
           ? '<div id="moldurasHost"></div>'
+          : g[0] === 'Bordas'
+          ? '<div id="bordasHost"></div>'
           : g[0] === 'Selo de raridade'
           ? '<div id="seloHost"></div>'
           : '<div class="empty"><span class="kr">韓</span>' + g[1] +
@@ -5489,6 +5566,8 @@ window.HallyuRaridade={
     if (elementosHost && window.HallyuElementos) window.HallyuElementos.renderPanel(elementosHost);
     var moldurasHost = document.getElementById('moldurasHost');
     if (moldurasHost && window.HallyuMolduras) window.HallyuMolduras.renderPanel(moldurasHost);
+    var bordasHost = document.getElementById('bordasHost');
+    if (bordasHost && window.HallyuBordas) window.HallyuBordas.renderPanel(bordasHost);
     var seloHost = document.getElementById('seloHost');
     if (seloHost && window.HallyuRaridade) window.HallyuRaridade.renderPanel(seloHost);
     $$('.acc-item[data-group] > .acc-head').forEach(function (head) {
