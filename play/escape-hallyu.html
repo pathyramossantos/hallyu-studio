@@ -64,11 +64,25 @@ footer{border-top:1px solid var(--border);padding:24px;text-align:center;color:v
 .hotspot{position:absolute;background:transparent;border:2px solid transparent;border-radius:12px;cursor:pointer;z-index:5}
 .hotspot:hover,.hotspot:focus-visible{border-color:rgba(232,201,106,.75);background:rgba(232,201,106,.10);outline:none}
 .hotspot.open{border-color:rgba(232,201,106,.35)}
-.inspect{position:absolute;inset:12% 18%;z-index:20;background:linear-gradient(160deg,#3a2a20,#211812);border:3px solid var(--gold);border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#f5ead8;animation:pop .35s cubic-bezier(.4,0,.2,1)}
-@keyframes pop{from{transform:scale(.82) translateY(24px);opacity:0}}
-.inspect .drawerbox{width:72%;height:42%;background:linear-gradient(#241a14,#171008);border:8px solid #8a6248;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:4rem;box-shadow:inset 0 18px 30px #000}
-.inspect button{border-radius:999px;padding:9px 18px;border:1px solid var(--gold);background:var(--gold);font-weight:700;cursor:pointer}
 .roomlabel{position:absolute;left:14px;bottom:12px;z-index:6;background:rgba(0,0,0,.45);color:#fff;padding:6px 12px;border-radius:999px;font-size:.78rem}
+
+/* V3 Doors interativo na cena */
+.comp{cursor:pointer}.comp .hit{fill:transparent;stroke:transparent;stroke-width:3;transition:.25s}.comp:hover .hit,.comp:focus .hit{stroke:rgba(232,201,106,.8);fill:rgba(232,201,106,.08)}
+.comp .loot{opacity:0;pointer-events:none;transform:translateY(8px) scale(.7);transform-box:fill-box;transform-origin:center;transition:.45s cubic-bezier(.4,0,.2,1)}
+.comp.open .loot{opacity:1;pointer-events:auto;transform:none}.comp.open .loot:hover{filter:drop-shadow(0 0 8px #e8c96a)}
+.drawerFront{transition:transform .55s cubic-bezier(.4,0,.2,1)}.comp.open .drawerFront{transform:translateY(20px)}
+.drawerTray{opacity:0;transition:.45s}.comp.open .drawerTray{opacity:1}
+.wardDoor{transition:transform .7s cubic-bezier(.4,0,.2,1);transform-box:fill-box}.wardL{transform-origin:left center}.wardR{transform-origin:right center}
+.comp.open .wardL{transform:perspective(500px) rotateY(-72deg)}.comp.open .wardR{transform:perspective(500px) rotateY(72deg)}
+.chestLid{transition:transform .6s cubic-bezier(.4,0,.2,1);transform-box:fill-box;transform-origin:left bottom}.comp.open .chestLid{transform:rotate(-58deg)}
+.paintingMove{transition:transform .6s cubic-bezier(.4,0,.2,1)}.comp.open .paintingMove{transform:translate(-58px,10px) rotate(-7deg)}
+.plantMove{transition:transform .6s}.comp.open .plantMove{transform:translateX(-42px)}
+.rugMove{transition:transform .6s;transform-box:fill-box;transform-origin:left center}.comp.open .rugMove{transform:translateX(70px) scaleX(.55) rotate(-4deg)}
+#mainDoorLeaf{transition:transform .9s cubic-bezier(.4,0,.2,1);transform-box:fill-box;transform-origin:left center;cursor:pointer}
+#mainDoorLeaf.open{transform:perspective(600px) rotateY(-78deg)}
+.doorLight{opacity:0;transition:.8s}.doorLight.on{opacity:1}
+.hintglow .hit{stroke:#e8c96a!important;fill:rgba(232,201,106,.18)!important}
+@media(prefers-reduced-motion:reduce){.comp *,#mainDoorLeaf{transition:none!important}}
 </style></head>
 <body>
 <header><div class="nav"><a class="brand" href="index.html">✿ Hallyu Universe <span class="hanja">韓</span></a>
@@ -187,6 +201,8 @@ function rewardForRoom(rules,firstTime,gotCollectible){if(!firstTime)return{coin
 function unlockNext(progress,roomIndex,total){const done=new Set(progress.completed);done.add(roomIndex);return{completed:[...done].sort((a,b)=>a-b),unlocked:Math.min(total,Math.max(progress.unlocked,roomIndex+2))}}
 function parseObjects(text){return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split('|').map(s=>s.trim());return{emoji:p[0]||'',label:p[1]||'',x:+p[2]||50,y:+p[3]||50,msg:p[4]||'',mark:p[5]==='chave'?'chave':(p[5]==='colecionavel'?'colecionavel':'')}})}
 function objectsToText(objects){return objects.map(o=>[o.emoji,o.label,o.x,o.y,o.msg,o.mark].join(' | ')).join('\n')}
+function canCollectLoot(opened,slot){return opened&&typeof opened.has==='function'?opened.has(slot):Array.isArray(opened)&&opened.includes(slot)}
+function compartmentTypes(){return['gaveta','gaveta','gaveta','armario','armario','bau','quadro','planta']}
 function loadStore(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(s&&Array.isArray(s.rooms)&&s.rooms.length&&s.rules)return s}catch(e){}return{rooms:JSON.parse(JSON.stringify(DEFAULT_ROOMS)),rules:{...DEFAULT_RULES}}}
 function loadProgress(){try{const p=JSON.parse(localStorage.getItem(PROGRESS_KEY));if(p&&Array.isArray(p.completed))return p}catch(e){}return{completed:[],unlocked:1,collected:[],finished:false}}
 let store=loadStore(),progress=loadProgress();
@@ -205,65 +221,76 @@ function renderCollection(){const box=$('collection');if(!progress.collected.len
 function updateHud(){$('hudRoom').textContent=(current+1)+'/'+store.rooms.length;$('hudKey').textContent=state.hasKey?'🗝️':'—';$('hudCollect').textContent=progress.collected.length;$('hudDone').textContent=progress.completed.length}
 
 
-const FURN_BY_ROOM=[['Balcão do café','Armário de xícaras','Mesa com gavetas','Estante'],['Armário do palácio','Baú de tesouros','Mesa de caligrafia','Biombo'],['Armário de remédios','Mesa do plantão','Carrinho','Estante'],['Estante alta','Mesa de leitura','Armário raro','Sofá'],['Armário da estação','Banco com gaveta','Mesa do chefe','Estante'],['Estufa','Banco de pedra','Armário de sementes','Fonte'],['Mesa do CEO','Arquivo','Cofre','Estante'],['Casa de praia','Baú','Mesa','Armário'],['Camarim','Armário de figurino','Mesa de maquiagem','Baú'],['Armário da vovó','Mesa da cozinha','Estante de fotos','Baú']];
+
 const DISTRACTORS=[['🧦','Meias'],['📄','Papéis'],['🕯️','Vela'],['🧸','Pelúcia'],['🍬','Balas'],['🔩','Parafusos']];
-const HOTSPOTS=[[4,52,24,34],[7,30,20,20],[30,58,18,26],[72,28,24,34],[76,62,20,24],[52,66,16,20],[34,24,14,24],[58,38,12,22]];
 const PALETTES=[['#6a4a3a','#3a2a20','#8a6248'],['#6a3040','#3a1e28','#9a5a48'],['#3a5a6a','#223a44','#7aa0aa'],['#4a446a','#2c2844','#8a7aaa'],['#3a4460','#22283d','#6a7a9a'],['#5a4460','#3d2a3d','#a87a9a'],['#3a4a5a','#26303d','#7a8a9a'],['#2a5a6a','#1d3d4a','#d9a05a'],['#6a3048','#402030','#c94c6a'],['#6a5a34','#3d3320','#b08a4a']];
-function roomSVG(r,i){
- const c=PALETTES[i%PALETTES.length];
- return `<svg viewBox="0 0 1000 560" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
- <rect width="1000" height="560" fill="${c[1]}"/>
- <polygon points="0,0 250,90 250,430 0,560" fill="${c[0]}"/>
- <polygon points="1000,0 750,90 750,430 1000,560" fill="${c[0]}" opacity=".82"/>
- <rect x="250" y="90" width="500" height="340" fill="${c[0]}" opacity=".65"/>
- <polygon points="0,560 250,430 750,430 1000,560" fill="#4a3428"/>
+const COMP_NAMES=['Gaveta de cima da mesa','Gaveta do meio da mesa','Gaveta de baixo da mesa','Porta esquerda do armário','Porta direita do armário','Baú','Atrás do quadro','Atrás da planta'];
+let soundOn=true,audioCtx=null;
+function creak(f){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f||140,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(70,audioCtx.currentTime+.22);g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.25);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.26)}catch(e){}}
+function slotsForRoom(r,i){
+ const key=r.objects.findIndex(o=>o.mark==='chave'),col=collectIndex(r);
+ let items=r.objects.map((o,oi)=>({o,oi}));
+ items=items.concat(DISTRACTORS.map((d,di)=>({o:{emoji:d[0],label:d[1],msg:'Nada aqui… só distração.',mark:''},oi:100+di})));
+ // rotação determinística por sala: chave muda de móvel
+ const rot=(i*3)%8;items=items.slice(rot).concat(items.slice(0,rot));
+ let slots=items.slice(0,8);
+ // garante chave/coletável presentes mesmo se editor tiver muitos objetos
+ [key,col].forEach(oi=>{if(oi>=0&&!slots.some(x=>x.oi===oi))slots[7]={o:r.objects[oi],oi}});
+ return slots;
+}
+function lootSVG(slot,si,x,y,r){
+ const o=slot.o,isKey=o.mark==='chave',isCol=r.collectible&&slot.oi===collectIndex(r);
+ const emoji=isKey?'🗝️':isCol?r.collectible.emoji:o.emoji;
+ const label=isKey?'Pegar a chave':isCol?'Pegar '+r.collectible.type+' '+r.collectible.name:o.label;
+ return `<g class="loot" data-loot="${si}" data-oi="${slot.oi}" role="button" tabindex="-1" aria-label="${label}"><circle cx="${x}" cy="${y}" r="27" fill="rgba(0,0,0,.35)" stroke="rgba(232,201,106,.55)"/><text x="${x}" y="${y+13}" text-anchor="middle" font-size="36">${emoji}</text>${isKey?`<text x="${x+24}" y="${y-18}" font-size="20">✦</text>`:''}</g>`;
+}
+function compAttrs(si,slot){return `class="comp" data-slot="${si}" data-oi="${slot.oi}" role="button" tabindex="0" aria-label="Abrir ${COMP_NAMES[si]}" aria-expanded="false"`}
+function buildScene(r,i){
+ const c=PALETTES[i%PALETTES.length],slots=slotsForRoom(r,i);
+ const drawer=(si,y)=>`<g ${compAttrs(si,slots[si])}><rect class="hit" x="82" y="${y-4}" width="178" height="50" rx="8"/><polygon class="drawerTray" points="92,${y} 250,${y} 268,${y+24} 74,${y+24}" fill="#241a14" stroke="#a87a58" stroke-width="4"/>${lootSVG(slots[si],si,171,y+8,r)}<g class="drawerFront"><rect x="92" y="${y}" width="158" height="40" rx="6" fill="#a87a58" stroke="#4a3428" stroke-width="5"/><rect x="145" y="${y+14}" width="52" height="9" rx="5" fill="#e8c96a"/></g></g>`;
+ const ward=(si,x,side)=>`<g ${compAttrs(si,slots[si])}><rect class="hit" x="${x}" y="205" width="112" height="260" rx="8"/><rect x="${x+8}" y="218" width="96" height="105" fill="#241a2a"/><rect x="${x+8}" y="338" width="96" height="105" fill="#241a2a"/><path d="M${x+8} 332h96" stroke="#8a6248" stroke-width="8"/>${lootSVG(slots[si],si,x+56,si===3?275:392,r)}<g class="wardDoor ${side}"><rect x="${x}" y="205" width="112" height="260" fill="#7a5478" stroke="#35243a" stroke-width="7"/><rect x="${x+18}" y="228" width="76" height="88" fill="rgba(255,255,255,.14)" stroke="#543a56" stroke-width="5"/><rect x="${x+18}" y="350" width="76" height="88" fill="rgba(255,255,255,.14)" stroke="#543a56" stroke-width="5"/><circle cx="${side==='wardL'?x+92:x+20}" cy="335" r="8" fill="#e8c96a"/></g></g>`;
+ return `<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="Cena interativa: ${r.name}">
+ <rect width="1000" height="560" fill="${c[1]}"/><polygon points="0,0 250,90 250,430 0,560" fill="${c[0]}"/><polygon points="1000,0 750,90 750,430 1000,560" fill="${c[0]}" opacity=".82"/><rect x="250" y="90" width="500" height="340" fill="${c[0]}" opacity=".65"/><polygon points="0,560 250,430 750,430 1000,560" fill="#4a3428"/>
  <g stroke="rgba(0,0,0,.25)"><path d="M120 560 L330 430M360 560 L460 430M640 560 L560 430M900 560 L700 430"/></g>
  <rect x="300" y="120" width="110" height="130" fill="#bcd2dd" stroke="#5b4030" stroke-width="10"/><path d="M355 120v130M300 185h110" stroke="#5b4030" stroke-width="6"/>
- <rect x="590" y="125" width="105" height="120" fill="#e8a7bf" stroke="#c9a84c" stroke-width="8"/><circle cx="642" cy="168" r="26" fill="#fff3d6"/><path d="M600 235 Q642 185 685 235" fill="#7a4a63"/>
- <g><rect x="445" y="145" width="115" height="285" rx="6" fill="#7a563e" stroke="#3a2a20" stroke-width="8"/><rect x="462" y="165" width="82" height="105" fill="none" stroke="#5f4030" stroke-width="6"/><rect x="462" y="292" width="82" height="105" fill="none" stroke="#5f4030" stroke-width="6"/><circle cx="535" cy="292" r="9" fill="#e8c96a"/></g>
- <g><rect x="55" y="330" width="230" height="28" fill="#8a6248"/><rect x="75" y="358" width="42" height="105" fill="#6a4a34"/><rect x="225" y="358" width="42" height="105" fill="#6a4a34"/><rect x="92" y="368" width="158" height="42" fill="#a87a58" stroke="#4a3428" stroke-width="5"/><rect x="92" y="418" width="158" height="38" fill="#96704f" stroke="#4a3428" stroke-width="5"/><circle cx="171" cy="389" r="6" fill="#e8c96a"/><circle cx="171" cy="437" r="6" fill="#e8c96a"/>
- <rect x="300" y="350" width="70" height="16" fill="#5f4030"/><rect x="312" y="366" width="12" height="82" fill="#5f4030"/><rect x="348" y="366" width="12" height="82" fill="#5f4030"/><rect x="306" y="300" width="58" height="55" fill="#7a563e"/></g>
- <g><rect x="720" y="205" width="225" height="260" fill="#6a4a68" stroke="#35243a" stroke-width="8"/><path d="M832 205v260" stroke="#35243a" stroke-width="7"/><circle cx="812" cy="335" r="8" fill="#e8c96a"/><circle cx="852" cy="335" r="8" fill="#e8c96a"/><rect x="745" y="230" width="65" height="80" fill="rgba(255,255,255,.14)"/><rect x="855" y="230" width="65" height="80" fill="rgba(255,255,255,.14)"/></g>
- <g><rect x="700" y="120" width="250" height="18" fill="#8a6248"/><rect x="725" y="82" width="28" height="38" fill="#c94c6a"/><rect x="760" y="76" width="24" height="44" fill="#4cc9a8"/><rect x="792" y="86" width="34" height="34" fill="#e8c96a"/><rect x="850" y="80" width="55" height="40" fill="#7a9ac9"/></g>
- <g><ellipse cx="500" cy="505" rx="230" ry="38" fill="#8a4a5a" opacity=".9"/><ellipse cx="500" cy="505" rx="165" ry="25" fill="#a85a6a"/></g>
- <g><path d="M120 300 q-35-70 5-105 M145 300 q5-80 45-100 M170 300 q35-55 70-60" stroke="#4a7a4a" stroke-width="9" fill="none"/><rect x="105" y="300" width="85" height="55" fill="#b06a4a"/></g>
- <text x="500" y="70" text-anchor="middle" font-size="44">${r.scene}</text>
- </svg>`;
+ <ellipse class="rugMove" cx="500" cy="505" rx="230" ry="38" fill="#8a4a5a" opacity=".9"/>
+ <g><rect x="445" y="145" width="115" height="285" fill="#171008"/><rect class="doorLight" id="doorLight" x="452" y="152" width="101" height="271" fill="#ffe9a8"/>
+ <g id="mainDoorLeaf" role="button" tabindex="0" aria-label="Porta principal"><rect x="445" y="145" width="115" height="285" rx="6" fill="#7a563e" stroke="#3a2a20" stroke-width="8"/><rect x="462" y="165" width="82" height="105" fill="none" stroke="#5f4030" stroke-width="6"/><rect x="462" y="292" width="82" height="105" fill="none" stroke="#5f4030" stroke-width="6"/><circle cx="535" cy="292" r="9" fill="#e8c96a"/><text id="doorState" x="502" y="282" text-anchor="middle" font-size="17" fill="#ffe9a8">${progress.completed.includes(i)?'Aberta':'🔒'}</text></g></g>
+ <g ${compAttrs(6,slots[6])}><rect class="hit" x="585" y="120" width="115" height="130" rx="8"/><rect x="600" y="135" width="85" height="100" fill="#241a14"/>${lootSVG(slots[6],6,642,182,r)}<g class="paintingMove"><rect x="590" y="125" width="105" height="120" fill="#e8a7bf" stroke="#c9a84c" stroke-width="8"/><circle cx="642" cy="168" r="26" fill="#fff3d6"/><path d="M600 235 Q642 185 685 235" fill="#7a4a63"/></g></g>
+ <g><rect x="55" y="330" width="230" height="24" fill="#8a6248"/><rect x="70" y="354" width="202" height="150" fill="#5f4030"/><rect x="300" y="350" width="70" height="16" fill="#5f4030"/><rect x="312" y="366" width="12" height="82" fill="#5f4030"/><rect x="348" y="366" width="12" height="82" fill="#5f4030"/><rect x="306" y="300" width="58" height="55" fill="#7a563e"/></g>
+ ${drawer(0,360)}${drawer(1,406)}${drawer(2,452)}
+ <g ${compAttrs(7,slots[7])}><rect class="hit" x="95" y="190" width="110" height="175" rx="10"/>${lootSVG(slots[7],7,150,318,r)}<g class="plantMove"><path d="M120 300 q-35-70 5-105 M145 300 q5-80 45-100 M170 300 q35-55 70-60" stroke="#4a7a4a" stroke-width="9" fill="none"/><rect x="105" y="300" width="85" height="55" fill="#b06a4a"/></g></g>
+ ${ward(3,720,'wardL')}${ward(4,833,'wardR')}
+ <g ${compAttrs(5,slots[5])}><rect class="hit" x="580" y="405" width="140" height="95" rx="10"/><rect x="590" y="448" width="120" height="52" fill="#3a2a20" stroke="#241a14" stroke-width="6"/>${lootSVG(slots[5],5,650,462,r)}<g class="chestLid"><path d="M590 450 Q650 405 710 450 L710 462 L590 462Z" fill="#8a6248" stroke="#4a3428" stroke-width="6"/><rect x="638" y="438" width="24" height="28" fill="#e8c96a"/></g></g>
+ <text x="500" y="70" text-anchor="middle" font-size="44">${r.scene}</text></svg>
+ <div class="roomlabel">🗝️ Clique nas gavetas, armário, baú, quadro e planta — tudo abre na cena</div>
+ <button type="button" class="btn-ghost small" id="soundBtn" style="position:absolute;right:14px;bottom:12px;z-index:7">${soundOn?'🔊 Som':'🔇 Som'}</button>`;
 }
-function buildScene(r,i){
- const names=FURN_BY_ROOM[i%FURN_BY_ROOM.length];
- const slots=r.objects.map((o,oi)=>({o,oi})).concat(DISTRACTORS.slice(0,4).map((d,di)=>({o:{emoji:d[0],label:d[1],msg:'Nada aqui… só distração.',mark:''},oi:100+di})));
- const hot=slots.map(({o,oi},si)=>{const h=HOTSPOTS[si%HOTSPOTS.length];return '<button type="button" class="hotspot obj" data-oi="'+oi+'" style="left:'+h[0]+'%;top:'+h[1]+'%;width:'+h[2]+'%;height:'+h[3]+'%" aria-label="Inspecionar '+names[si%names.length]+'"></button>'}).join('');
- return roomSVG(r,i)+hot+'<div class="roomlabel">🔍 Clique nos móveis, gavetas e armário para procurar</div><button type="button" class="door" id="door" aria-label="Porta" style="opacity:0;left:44%;top:25%;width:12%;height:53%">🚪<small>'+(progress.completed.includes(i)?'Aberta':'Trancada')+'</small></button>';
-}
-function showInspect(o,oi){
- const scene=document.getElementById('scene');let old=scene.querySelector('.inspect');if(old)old.remove();
- const d=document.createElement('div');d.className='inspect';
- d.innerHTML='<b>Você abriu e olhou dentro…</b><div class="drawerbox">'+o.emoji+'</div><div>'+o.label+'</div><button type="button">'+(o.mark==='chave'?'Pegar a chave 🗝️':'Fechar e continuar procurando')+'</button>';
- d.querySelector('button').onclick=()=>{d.remove();if(o.mark==='chave'){const el=scene.querySelector('[data-oi="'+oi+'"]');if(el)clickObject(oi,el)}};
- scene.appendChild(d);
-}
-function enterRoom(i){current=i;state={hasKey:false,puzzleSolved:false,foundCollectible:progress.collected.some(c=>c.roomId===room().id),hinted:false,opened:new Set()};const r=room();$('roomTitle').textContent='Sala '+(i+1)+' · '+r.name;$('roomDesc').textContent=r.desc;say(i===0?'Haru: a porta trancou! Nari, procura a chave comigo.':'Nari: nova sala, nova cena. Onde está a chave?');
- const scene=$('scene');scene.style.background=r.bg||'linear-gradient(160deg,#2a2a38,#111116)';
- scene.innerHTML=buildScene(r,i);
- scene.querySelectorAll('.obj').forEach(el=>el.onclick=()=>clickObject(+el.dataset.oi,el));
- $('door').onclick=clickDoor;
+function enterRoom(i){current=i;state={hasKey:false,puzzleSolved:false,foundCollectible:progress.collected.some(c=>c.roomId===room().id),hinted:false,opened:new Set(),taken:new Set()};const r=room();$('roomTitle').textContent='Sala '+(i+1)+' · '+r.name;$('roomDesc').textContent=r.desc;say(i===0?'Haru: a porta trancou! Abre as gavetas e o armário, Nari.':'Nari: nova sala. Procura dentro dos móveis.');
+ const scene=$('scene');scene.style.background=r.bg||'linear-gradient(160deg,#2a2a38,#111116)';scene.innerHTML=buildScene(r,i);
+ scene.querySelectorAll('.comp').forEach(el=>{el.addEventListener('click',e=>{if(e.target.closest('.loot'))return;toggleComp(+el.dataset.slot,el)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleComp(+el.dataset.slot,el)}})});
+ scene.querySelectorAll('.loot').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();collectLoot(+el.dataset.loot,+el.dataset.oi,el)}));
+ const door=$('mainDoorLeaf');door.addEventListener('click',clickDoor);door.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clickDoor()}});
+ $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Som':'🔇 Som'};
  const pz=$('puzzleBox');if(r.puzzle&&!state.puzzleSolved){pz.classList.remove('hidden');$('puzzleQ').textContent=r.puzzle.question;$('puzzleInput').value='';$('puzzleMsg').textContent=''}else pz.classList.add('hidden');
  $('result').classList.add('hidden');renderMap();renderCollection();updateHud()}
-function clickObject(oi,el){const r=room();let o=r.objects[oi];
- if(oi>=100){o={emoji:DISTRACTORS[oi-100][0],label:DISTRACTORS[oi-100][1],mark:''};if(!state.opened.has(oi)){state.opened.add(oi);el.classList.add('open');say('Você abriu… nada de chave aqui. Continua procurando.');showInspect(o,oi);return}say('Já olhou aí. Outra gaveta, coração.');return}
- if(!state.opened.has(oi)){state.opened.add(oi);el.classList.add('open');document.getElementById('scene').classList.add('zoomed');say('Você abriu e inspecionou: '+o.label+'.');showInspect(o,oi);if(o.mark!=='chave'&&collectIndex(r)!==oi)return}
-
- if(o.mark==='chave'){if(state.hasKey){say('A chave já está com a gente.');return}state.hasKey=true;el.classList.add('found');say('🗝️ '+o.msg+' Achamos a chave!');toast('Chave encontrada!');updateHud();return}
- if(r.collectible&&o.mark==='colecionavel'||r.collectible&&oi===r.objects.length-1&&false){}
- say(o.msg||'Nada por aqui…');
- // colecionável escondido: objeto marcado ou, nas salas com colecionável, o objeto não-chave de maior índice par
- if(r.collectible&&!state.foundCollectible&&(o.mark==='colecionavel'||oi===collectIndex(r))){state.foundCollectible=true;progress.collected.push({...r.collectible,roomId:r.id});saveProgress();el.classList.add('found');say('✦ Escondido aqui: '+r.collectible.type+' “'+r.collectible.name+'” ('+r.collectible.rarity+')!');toast('Colecionável encontrado!');renderCollection();updateHud()}}
+function toggleComp(si,el){
+ const open=el.classList.toggle('open');el.setAttribute('aria-expanded',open);
+ if(open){state.opened.add(si);creak(si<3?180:si<5?120:150);say(COMP_NAMES[si]+' abriu… olha dentro.')}else{state.opened.delete(si);creak(90);say(COMP_NAMES[si]+' fechou.')}
+}
+function collectLoot(si,oi,el){
+ if(!canCollectLoot(state.opened,si)){say('Abre o móvel primeiro, coração.');return}
+ if(state.taken.has(si)){say('Já pegamos daí.');return}
+ const r=room();let o=oi>=100?{emoji:DISTRACTORS[oi-100][0],label:DISTRACTORS[oi-100][1],msg:'Nada aqui… só distração.',mark:''}:r.objects[oi];
+ if(o.mark==='chave'){if(state.hasKey){say('A chave já está com a gente.');return}state.hasKey=true;state.taken.add(si);el.style.opacity='.25';creak(520);say('🗝️ '+o.msg+' Achamos a chave! Agora a porta.');toast('Chave encontrada!');updateHud();return}
+ if(r.collectible&&oi===collectIndex(r)&&!state.foundCollectible){state.foundCollectible=true;state.taken.add(si);el.style.opacity='.25';progress.collected.push({...r.collectible,roomId:r.id});saveProgress();say('✦ Escondido aqui: '+r.collectible.type+' “'+r.collectible.name+'” ('+r.collectible.rarity+')!');toast('Colecionável encontrado!');renderCollection();updateHud();return}
+ say((o.emoji||'')+' '+(o.msg||o.label+' — sem chave aqui.'));
+}
 function collectIndex(r){const idx=r.objects.findIndex(o=>o.mark==='colecionavel');if(idx>=0)return idx;const nonKey=r.objects.map((o,i)=>o.mark!=='chave'?i:-1).filter(i=>i>=0);return nonKey.length?nonKey[nonKey.length-1]:-1}
 function clickDoor(){const r=room(),check=canOpen(r,state);
  if(!check.ok&&check.reason==='key'){say('Trancada. Haru: falta a chave, amor de cena. Procura nos objetos.');return}
  if(!check.ok&&check.reason==='puzzle'){say('A chave gira, mas um enigma guarda a porta. Resolve ali embaixo.');$('puzzleInput').focus();return}
- const door=$('door');door.classList.add('open');door.querySelector('small').textContent='Aberta';
+ const door=$('mainDoorLeaf');door.classList.add('open');$('doorLight').classList.add('on');$('doorState').textContent='Aberta';creak(100);
  const first=!progress.completed.includes(current);
  const reward=rewardForRoom(store.rules,first,state.foundCollectible&&first);
  progress=Object.assign(progress,unlockNext(progress,current,store.rooms.length));
@@ -276,7 +303,7 @@ function clickDoor(){const r=room(),check=canOpen(r,state);
  if(current<store.rooms.length-1){res.innerHTML='<p class="note">Sala vencida.'+extra+'</p><button class="btn" type="button" id="nextBtn">Próxima sala →</button>';$('nextBtn').onclick=()=>enterRoom(current+1)}
  else{res.innerHTML='<h2 style="font-family:\'Playfair Display\',serif">Vocês escaparam! 🌸</h2><p class="note">Haru e Nari atravessaram as '+store.rooms.length+' salas e colecionaram '+progress.collected.length+' itens escondidos.'+extra+'</p><a class="btn-ghost" href="index.html">Voltar ao Play</a>'}}
 $('puzzleBtn').onclick=()=>{const r=room();if(checkPuzzle(r,$('puzzleInput').value)){state.puzzleSolved=true;$('puzzleBox').classList.add('hidden');say('Enigma resolvido! Agora a porta…');toast('Enigma destrancado!')}else{$('puzzleMsg').textContent='Não foi dessa vez. Respira e tenta de novo.'}};
-$('hintBtn').onclick=()=>{const r=room();if(state.hasKey){say('A chave já é nossa. '+(r.puzzle&&!state.puzzleSolved?'Falta o enigma.':'Vai pra porta!'));return}if(wallet.coins<store.rules.hintCost){toast('Coins insuficientes para a dica.');return}wallet.coins-=store.rules.hintCost;saveWallet();say(r.hint||'Procura com calma, objeto por objeto.');const ki=r.objects.findIndex(o=>o.mark==='chave');document.querySelectorAll('.obj').forEach(el=>el.classList.toggle('hintglow',+el.dataset.oi===ki))};
+$('hintBtn').onclick=()=>{const r=room();if(state.hasKey){say('A chave já é nossa. '+(r.puzzle&&!state.puzzleSolved?'Falta o enigma.':'Vai pra porta!'));return}if(wallet.coins<store.rules.hintCost){toast('Coins insuficientes para a dica.');return}wallet.coins-=store.rules.hintCost;saveWallet();say(r.hint||'Procura com calma, objeto por objeto.');const ki=r.objects.findIndex(o=>o.mark==='chave');document.querySelectorAll('.comp').forEach(el=>el.classList.toggle('hintglow',+el.dataset.oi===ki))};
 $('resetProgressBtn').onclick=()=>{if(!confirm('Recomeçar o prédio do zero? A coleção também reinicia.'))return;progress={completed:[],unlocked:1,collected:[],finished:false};saveProgress();enterRoom(0);toast('Prédio reiniciado.')};
 // tema
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('hallyu-play-theme',t);$('themeBtn').textContent=t==='dark'?'☾':'☀'}
