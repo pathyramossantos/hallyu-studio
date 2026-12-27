@@ -37,6 +37,29 @@ footer{border-top:1px solid var(--border);padding:24px;text-align:center;color:v
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--gold);color:var(--text);padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:var(--tr);z-index:60;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translateX(-50%)}
 @media(max-width:760px){.nav-links{display:none}.hud{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.scene{height:360px}.obj{font-size:1.6rem}}
 @media(prefers-reduced-motion:reduce){.door,.obj{transition:none}}
+
+.scene{height:520px;background:linear-gradient(#0000 62%,rgba(0,0,0,.35) 62%)}
+.wallpaper{position:absolute;inset:0 0 28% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 34px,transparent 34px 68px)}
+.window{position:absolute;left:4%;top:7%;width:17%;height:38%;border:8px solid #5b4030;border-radius:8px;background:linear-gradient(160deg,#9db8cc,#e8dcc8);box-shadow:inset 0 0 0 3px #ffffff55}
+.window:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#5b4030 48% 52%,transparent 52%),linear-gradient(transparent 48%,#5b4030 48% 52%,transparent 52%)}
+.painting{position:absolute;right:22%;top:8%;width:13%;height:24%;border:7px solid var(--gold);background:radial-gradient(circle at 50% 35%,#e8a7bf,#7a4a63);border-radius:4px}
+.rug{position:absolute;left:22%;bottom:4%;width:52%;height:13%;border-radius:50%;background:radial-gradient(ellipse,#8a4a5a,#5a3040);opacity:.85}
+.furn{position:absolute;bottom:12%;width:19%;min-height:44%;border:3px solid rgba(0,0,0,.35);border-radius:10px 10px 4px 4px;background:linear-gradient(160deg,#8a6248,#5f4030);color:#fff;box-shadow:0 16px 24px rgba(0,0,0,.35);padding:8px;transition:transform .35s}
+.furn:hover{transform:translateY(-3px)}
+.furn .fname{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.92;text-align:center;margin-bottom:7px}
+.drawer{position:relative;display:block;width:100%;height:58px;margin:7px 0;border:2px solid rgba(0,0,0,.35);border-radius:7px;background:linear-gradient(#a87a58,#7a563e);color:#fff;overflow:hidden;transition:.35s}
+.drawer:before{content:'';position:absolute;left:42%;top:8px;width:16%;height:7px;border-radius:99px;background:#e8c96a}
+.drawer .inside{position:absolute;inset:18px 4px 2px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.45rem;opacity:0;transform:translateY(16px);transition:.4s}
+.drawer.open{background:linear-gradient(#3a2a20,#241a14);height:72px}
+.drawer.open .inside{opacity:1;transform:none}
+.drawer .dlbl{position:absolute;left:6px;bottom:3px;font-size:.62rem;opacity:.85}
+.furn.cabinet{background:linear-gradient(160deg,#6a4a68,#43304a)}
+.furn.shelf{background:linear-gradient(160deg,#4a5a6a,#2f3d4a)}
+.furn.sofa{width:24%;min-height:30%;background:linear-gradient(160deg,#a85a6a,#713d4c);border-radius:22px 22px 8px 8px}
+.furn.plant{background:transparent;border:0;box-shadow:none}
+.scene.zoomed .furn{transform:scale(1.06)}
+.hintglow{outline:3px solid var(--gold2)!important;box-shadow:0 0 28px var(--gold2)!important}
+@media(max-width:760px){.scene{height:460px}.furn{width:23%}.drawer{height:50px}.window{display:none}}
 </style></head>
 <body>
 <header><div class="nav"><a class="brand" href="index.html">✿ Hallyu Universe <span class="hanja">韓</span></a>
@@ -171,14 +194,29 @@ function room(){return store.rooms[current]}
 function renderMap(){$('map').innerHTML=store.rooms.map((r,i)=>'<button type="button" data-i="'+i+'" class="'+(progress.completed.includes(i)?'done':'')+(i===current?' current':'')+'" '+(i<progress.unlocked?'':'disabled')+' aria-label="Sala '+(i+1)+' '+r.name+'">'+(progress.completed.includes(i)?'✓':i+1)+'</button>').join('');$('map').querySelectorAll('button').forEach(b=>b.onclick=()=>enterRoom(+b.dataset.i))}
 function renderCollection(){const box=$('collection');if(!progress.collected.length){box.innerHTML='<p class="note">Nenhum card ou sticker achado ainda. Eles se escondem nas salas…</p>';return}box.innerHTML=progress.collected.map(c=>'<div class="collect"><div class="e">'+c.emoji+'</div><b>'+c.name+'</b><small>'+c.type+' · '+c.rarity+'</small></div>').join('')}
 function updateHud(){$('hudRoom').textContent=(current+1)+'/'+store.rooms.length;$('hudKey').textContent=state.hasKey?'🗝️':'—';$('hudCollect').textContent=progress.collected.length;$('hudDone').textContent=progress.completed.length}
-function enterRoom(i){current=i;state={hasKey:false,puzzleSolved:false,foundCollectible:progress.collected.some(c=>c.roomId===room().id),hinted:false};const r=room();$('roomTitle').textContent='Sala '+(i+1)+' · '+r.name;$('roomDesc').textContent=r.desc;say(i===0?'Haru: a porta trancou! Nari, procura a chave comigo.':'Nari: nova sala, nova cena. Onde está a chave?');
+
+const FURN_BY_ROOM=[['Balcão do café','Armário de xícaras','Mesa com gavetas','Estante'],['Armário do palácio','Baú de tesouros','Mesa de caligrafia','Biombo'],['Armário de remédios','Mesa do plantão','Carrinho','Estante'],['Estante alta','Mesa de leitura','Armário raro','Sofá'],['Armário da estação','Banco com gaveta','Mesa do chefe','Estante'],['Estufa','Banco de pedra','Armário de sementes','Fonte'],['Mesa do CEO','Arquivo','Cofre','Estante'],['Casa de praia','Baú','Mesa','Armário'],['Camarim','Armário de figurino','Mesa de maquiagem','Baú'],['Armário da vovó','Mesa da cozinha','Estante de fotos','Baú']];
+const DISTRACTORS=[['🧦','Meias'],['📄','Papéis'],['🕯️','Vela'],['🧸','Pelúcia'],['🍬','Balas'],['🔩','Parafusos']];
+function buildScene(r,i){
+ const names=FURN_BY_ROOM[i%FURN_BY_ROOM.length];
+ const slots=r.objects.map((o,oi)=>({o,oi})).concat(DISTRACTORS.slice(0,4).map((d,di)=>({o:{emoji:d[0],label:d[1],msg:'Nada aqui… só distração.',mark:''},oi:100+di})));
+ let furns=names.map((name,fi)=>{
+   const items=slots.filter((_,si)=>si%names.length===fi);
+   return '<div class="furn '+(fi===1?'cabinet':fi===2?'shelf':'')+'" style="left:'+(3+fi*20)+'%"><div class="fname">'+name+'</div>'+items.map(({o,oi})=>'<button type="button" class="drawer obj" data-oi="'+oi+'" aria-label="Abrir gaveta de '+name+'"><span class="inside">'+o.emoji+'</span><span class="dlbl">'+name.split(' ')[0]+'</span></button>').join('')+'</div>';
+ }).join('');
+ return '<div class="wallpaper"></div><div class="window"></div><div class="painting"></div><div class="rug"></div><div class="floor"></div>'+furns+'<button type="button" class="door" id="door" aria-label="Porta">🚪<small>'+(progress.completed.includes(i)?'Aberta':'Trancada')+'</small></button>';
+}
+function enterRoom(i){current=i;state={hasKey:false,puzzleSolved:false,foundCollectible:progress.collected.some(c=>c.roomId===room().id),hinted:false,opened:new Set()};const r=room();$('roomTitle').textContent='Sala '+(i+1)+' · '+r.name;$('roomDesc').textContent=r.desc;say(i===0?'Haru: a porta trancou! Nari, procura a chave comigo.':'Nari: nova sala, nova cena. Onde está a chave?');
  const scene=$('scene');scene.style.background=r.bg||'linear-gradient(160deg,#2a2a38,#111116)';
- scene.innerHTML='<div class="big">'+r.scene+'</div><div class="floor"></div>'+r.objects.map((o,oi)=>'<button type="button" class="obj" data-oi="'+oi+'" style="left:'+o.x+'%;top:'+o.y+'%" aria-label="'+o.label+'">'+o.emoji+'<span class="lbl">'+o.label+'</span></button>').join('')+'<button type="button" class="door" id="door" aria-label="Porta">🚪<small>'+(progress.completed.includes(i)?'Aberta':'Trancada')+'</small></button>';
+ scene.innerHTML=buildScene(r,i);
  scene.querySelectorAll('.obj').forEach(el=>el.onclick=()=>clickObject(+el.dataset.oi,el));
  $('door').onclick=clickDoor;
  const pz=$('puzzleBox');if(r.puzzle&&!state.puzzleSolved){pz.classList.remove('hidden');$('puzzleQ').textContent=r.puzzle.question;$('puzzleInput').value='';$('puzzleMsg').textContent=''}else pz.classList.add('hidden');
  $('result').classList.add('hidden');renderMap();renderCollection();updateHud()}
-function clickObject(oi,el){const r=room(),o=r.objects[oi];
+function clickObject(oi,el){const r=room();let o=r.objects[oi];
+ if(oi>=100){if(!state.opened.has(oi)){state.opened.add(oi);el.classList.add('open');say('Você abriu… nada de chave aqui. Continua procurando.');return}say('Já olhou aí. Outra gaveta, coração.');return}
+ if(!state.opened.has(oi)){state.opened.add(oi);el.classList.add('open');document.getElementById('scene').classList.add('zoomed');say('Você abriu e inspecionou: '+o.label+'. '+(o.mark==='chave'?'Algo brilha lá dentro… clica de novo pra pegar!':'Olha bem…'));if(o.mark!=='chave'&&collectIndex(r)!==oi)return}
+
  if(o.mark==='chave'){if(state.hasKey){say('A chave já está com a gente.');return}state.hasKey=true;el.classList.add('found');say('🗝️ '+o.msg+' Achamos a chave!');toast('Chave encontrada!');updateHud();return}
  if(r.collectible&&o.mark==='colecionavel'||r.collectible&&oi===r.objects.length-1&&false){}
  say(o.msg||'Nada por aqui…');
@@ -201,7 +239,7 @@ function clickDoor(){const r=room(),check=canOpen(r,state);
  if(current<store.rooms.length-1){res.innerHTML='<p class="note">Sala vencida.'+extra+'</p><button class="btn" type="button" id="nextBtn">Próxima sala →</button>';$('nextBtn').onclick=()=>enterRoom(current+1)}
  else{res.innerHTML='<h2 style="font-family:\'Playfair Display\',serif">Vocês escaparam! 🌸</h2><p class="note">Haru e Nari atravessaram as '+store.rooms.length+' salas e colecionaram '+progress.collected.length+' itens escondidos.'+extra+'</p><a class="btn-ghost" href="index.html">Voltar ao Play</a>'}}
 $('puzzleBtn').onclick=()=>{const r=room();if(checkPuzzle(r,$('puzzleInput').value)){state.puzzleSolved=true;$('puzzleBox').classList.add('hidden');say('Enigma resolvido! Agora a porta…');toast('Enigma destrancado!')}else{$('puzzleMsg').textContent='Não foi dessa vez. Respira e tenta de novo.'}};
-$('hintBtn').onclick=()=>{const r=room();if(state.hasKey){say('A chave já é nossa. '+(r.puzzle&&!state.puzzleSolved?'Falta o enigma.':'Vai pra porta!'));return}if(wallet.coins<store.rules.hintCost){toast('Coins insuficientes para a dica.');return}wallet.coins-=store.rules.hintCost;saveWallet();say(r.hint||'Procura com calma, objeto por objeto.');const ki=r.objects.findIndex(o=>o.mark==='chave');document.querySelectorAll('.obj').forEach((el,i)=>el.classList.toggle('hintglow',i===ki))};
+$('hintBtn').onclick=()=>{const r=room();if(state.hasKey){say('A chave já é nossa. '+(r.puzzle&&!state.puzzleSolved?'Falta o enigma.':'Vai pra porta!'));return}if(wallet.coins<store.rules.hintCost){toast('Coins insuficientes para a dica.');return}wallet.coins-=store.rules.hintCost;saveWallet();say(r.hint||'Procura com calma, objeto por objeto.');const ki=r.objects.findIndex(o=>o.mark==='chave');document.querySelectorAll('.obj').forEach(el=>el.classList.toggle('hintglow',+el.dataset.oi===ki))};
 $('resetProgressBtn').onclick=()=>{if(!confirm('Recomeçar o prédio do zero? A coleção também reinicia.'))return;progress={completed:[],unlocked:1,collected:[],finished:false};saveProgress();enterRoom(0);toast('Prédio reiniciado.')};
 // tema
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('hallyu-play-theme',t);$('themeBtn').textContent=t==='dark'?'☾':'☀'}
