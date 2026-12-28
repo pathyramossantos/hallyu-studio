@@ -331,13 +331,11 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
 <h2 class="sec">Stickers do seu fandom</h2>
       <div class="libraryBox" id="myStickersBox">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-          <b>Meus stickers</b><span class="powered">Criados no Hallyu Studio</span>
+          <b>Meus projetos no Studio</b><span class="powered">Stickers salvos nos seus projetos</span>
         </div>
-        <p class="note">Importe as criações que você fez e exportou do Hallyu Studio. Elas ficam guardadas neste navegador e entram na página móveis, giráveis e com profundidade 3D, igual aos outros stickers.</p>
+        <p class="note">Escolha um sticker salvo nos seus projetos do Hallyu Studio — sem importar arquivo do PC. Nesta prévia os projetos são simulados, aguardando a integração real com a conta do Studio. Ao selecionar, ele entra na página móvel, girável e com profundidade 3D.</p>
         <div class="myStickerActions">
           <a class="btn primary" href="https://pathyramossantos.github.io/hallyu-studio/" target="_blank" rel="noopener noreferrer">✦ Criar seu próprio sticker</a>
-          <label class="btn" for="myStickerFiles">Importar do Hallyu Studio</label>
-          <input type="file" id="myStickerFiles" accept="image/png,image/webp,image/gif,image/jpeg,image/svg+xml,.png,.webp,.gif,.jpg,.jpeg,.svg" multiple hidden aria-label="Importar meus stickers criados no Hallyu Studio">
         </div>
         <div id="myStickersStatus" class="note" role="status"></div>
         <div class="libraryGrid" id="myStickersGrid"></div>
@@ -1274,62 +1272,30 @@ document.querySelectorAll("[data-library-filter]").forEach(b=>b.onclick=()=>{
  renderLibrary();
 });
 renderLibrary();
+const STUDIO_PROJECTS=[
+ {projectId:"proj-cafe-chuva",project:"Café da Chuva",title:"Estrela do Café",libraryId:"estrela-dourada",updated:"Editado hoje"},
+ {projectId:"proj-palacio",project:"Cartas do Palácio",title:"Lanterna do Palácio",libraryId:"lanterna",updated:"Editado ontem"},
+ {projectId:"proj-cerejeira",project:"Primavera em Seul",title:"Flor de Cerejeira",libraryId:"cerejeira",updated:"Salvo no Studio"},
+ {projectId:"proj-palco",project:"Noite de Comeback",title:"Lightstick Lilás",libraryId:"lightstick",updated:"Salvo no Studio"},
+ {projectId:"proj-dorama",project:"Cena Favorita",title:"Claquete Dorama",libraryId:"claquete",updated:"Salvo no Studio"},
+ {projectId:"proj-photocard",project:"Meu Photocard",title:"Photocard Hallyu",libraryId:"photocard",updated:"Salvo no Studio"}
+];
 function renderMyStickers(){
  const box=$("#myStickersGrid");if(!box)return;box.innerHTML="";
- if(!state.myStickers.length){
-  const d=document.createElement("div");d.className="myStickersEmpty";d.style.gridColumn="1/-1";
-  d.textContent="Nenhum sticker seu por aqui ainda. Crie no Hallyu Studio, exporte e importe para esta coleção.";
-  box.appendChild(d);return;
- }
- state.myStickers.forEach(item=>{
+ const status=$("#myStickersStatus");
+ if(status)status.textContent="Projetos simulados nesta prévia — na integração real, esta grade virá da conta da pessoa no Hallyu Studio.";
+ STUDIO_PROJECTS.forEach(item=>{
+  const lib=HALLYU_LIBRARY.find(x=>x.id===item.libraryId);if(!lib)return;
+  const url=libraryStickerUrl(lib);
   const d=document.createElement("div");d.className="libraryItem";
-  const img=document.createElement("img");img.src=item.url;img.alt=item.title;img.loading="lazy";d.appendChild(img);
-  const sm=document.createElement("small");sm.textContent=item.title;sm.title=item.title;d.appendChild(sm);
-  const row=document.createElement("div");row.className="myStickerItemBtns";
-  const add=document.createElement("button");add.className="btn";add.type="button";add.textContent="Adicionar";
-  add.onclick=()=>addStickerToProfile({source:"mine",myId:item.id,libraryId:"",id:"",title:item.title,kind:item.kind,url:item.url,pageUrl:""});
-  const rem=document.createElement("button");rem.className="btn removeMine";rem.type="button";rem.textContent="×";rem.title="Remover da coleção Meus stickers";rem.setAttribute("aria-label","Remover "+item.title+" da coleção");
-  rem.onclick=()=>{state.myStickers=state.myStickers.filter(x=>x.id!==item.id);persist();renderMyStickers();toast("Sticker removido da coleção");};
-  row.append(add,rem);d.appendChild(row);box.appendChild(d);
+  const img=document.createElement("img");img.src=url;img.alt=item.title;img.loading="lazy";d.appendChild(img);
+  const sm=document.createElement("small");sm.textContent=item.title;d.appendChild(sm);
+  const meta=document.createElement("small");meta.textContent=item.project+" · "+item.updated;meta.style.opacity=".75";d.appendChild(meta);
+  const b=document.createElement("button");b.className="btn";b.type="button";b.textContent="Usar do projeto";
+  b.onclick=()=>addStickerToProfile({source:"mine",myId:item.projectId,libraryId:"",id:"",title:item.title,kind:"static",url,pageUrl:"https://pathyramossantos.github.io/hallyu-studio/"});
+  d.appendChild(b);box.appendChild(d);
  });
 }
-function readFileAsDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
-async function prepareMySticker(file){
- if(file.size>6*1024*1024)throw new Error("arquivo maior que 6 MB");
- const animated=file.type==="image/gif"||/\.gif$/i.test(file.name);
- const title=file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||"Meu sticker";
- if(animated||file.type==="image/svg+xml"||/\.svg$/i.test(file.name)){
-  const url=await readFileAsDataURL(file);
-  if(url.length>3400000)throw new Error("arquivo grande demais para guardar neste navegador");
-  return {title,kind:animated?"animated":"static",url};
- }
- const bmp=await createImageBitmap(file);
- const scale=Math.min(1,640/Math.max(bmp.width,bmp.height));
- const canvas=document.createElement("canvas");
- canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
- canvas.getContext("2d").drawImage(bmp,0,0,canvas.width,canvas.height);
- if(bmp.close)bmp.close();
- let url=canvas.toDataURL("image/webp",.92);
- if(!url.startsWith("data:image/webp"))url=canvas.toDataURL("image/png");
- if(url.length>3400000)throw new Error("imagem grande demais para guardar neste navegador");
- return {title,kind:"static",url};
-}
-$("#myStickerFiles").addEventListener("change",async e=>{
- const files=[...e.target.files];e.target.value="";if(!files.length)return;
- const status=$("#myStickersStatus");let added=0;const errors=[];
- for(const file of files){
-  if(state.myStickers.length>=48){errors.push("limite de 48 stickers na coleção");break;}
-  try{
-   const item=await prepareMySticker(file);
-   if(state.myStickers.some(x=>x.url===item.url)){errors.push(file.name+" já estava na coleção");continue;}
-   state.myStickers.push({id:"mine-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),...item,createdAt:new Date().toISOString()});
-   added++;
-  }catch(err){errors.push(file.name+": "+(err&&err.message?err.message:"não consegui importar"));}
- }
- if(added){persist();renderMyStickers();}
- status.textContent=(added?added+" sticker(s) importado(s) para Meus stickers. ":"")+(errors.length?"Não importou: "+errors.join("; "):"");
- if(added)toast("Meus stickers atualizados ✦");
-});
 renderMyStickers();
 function renderGiphyResults(){
  const box=$("#giphyResults");box.innerHTML="";
