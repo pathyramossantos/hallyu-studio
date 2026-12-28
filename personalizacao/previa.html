@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personalize seu universo — Hallyu Universe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0c; --surface:#16161e; --surface2:#1e1e28; --text:#e8e4dc; --muted:#a79f92;
+  --accent:#c9a84c; --accent2:#e8c96a; --border:rgba(201,168,76,.28);
+  --frame:#c9a84c; --detail:#c9a84c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding:28px 18px 60px;transition:background .5s}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.top .brand{font-family:'Playfair Display',serif;font-size:22px}
+.top .brand b{color:var(--accent)}
+.top small{color:var(--muted);display:block;font-family:'Noto Serif KR',serif;letter-spacing:.35em;font-size:10px}
+.pill{border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--muted)}
+.pill b{color:var(--accent2)}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.modal{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.modal h1{font-family:'Playfair Display',serif;font-size:30px;color:var(--accent2);font-weight:700}
+.modal .sub{color:var(--muted);font-size:13px;margin:6px 0 20px}
+h2.sec{font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin:24px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--border)}
+.avatars{display:flex;flex-wrap:wrap;gap:12px}
+.av{width:58px;height:58px;border-radius:50%;border:2px solid transparent;padding:2px;background:transparent;cursor:pointer;transition:.2s}
+.av svg{width:100%;height:100%;border-radius:50%;display:block}
+.av:hover{transform:translateY(-3px)}
+.av.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.dots{display:flex;flex-wrap:wrap;gap:12px}
+.dot{width:42px;height:42px;border-radius:50%;border:3px solid #2a2a36;cursor:pointer;transition:.2s;position:relative}
+.dot:hover{transform:scale(1.12)}
+.dot.sel{border-color:var(--text);box-shadow:0 0 0 3px var(--accent)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.theme{border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;background:rgba(255,255,255,.02);transition:.2s;text-align:left;color:var(--text);font-family:inherit}
+.theme:hover{transform:translateY(-2px)}
+.theme.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.theme .sw{display:flex;gap:6px;margin-bottom:10px}
+.theme .sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
+.theme b{font-family:'Playfair Display',serif;font-size:16px;display:block}
+.theme span{font-size:11px;color:var(--muted)}
+.banners{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.banner{height:72px;border-radius:14px;border:2px solid transparent;cursor:pointer;position:relative;overflow:hidden;transition:.2s;padding:0}
+.banner:hover{transform:translateY(-2px)}
+.banner.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.banner em{position:absolute;left:10px;bottom:7px;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);border-radius:999px;padding:8px 15px;cursor:pointer;font-family:inherit;font-size:13px;transition:.2s}
+.chip.sel{background:var(--accent);color:#171207;font-weight:700;border-color:var(--accent)}
+input[type=text],textarea,select{width:100%;background:#101018;border:1px solid #2c2c3a;border-radius:12px;color:var(--text);padding:12px 14px;font-family:inherit;font-size:14px}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+label.f{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sl{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin:8px 0}
+.btn{border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:11px 18px;cursor:pointer;font-family:inherit;font-size:14px;transition:.2s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#171207;font-weight:700;border:none}
+.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:26px;flex-wrap:wrap}
+.saved{font-size:12px;color:var(--muted);align-self:center;margin-right:auto}
+/* ===== Prévia ao vivo ===== */
+.preview{position:sticky;top:22px}
+.preview .cap{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;text-align:center}
+.profile{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.p-banner{height:170px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.p-banner .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-14px;width:13px;height:10px;background:radial-gradient(circle at 30% 30%,#ffd9e8,#f2a7c3);border-radius:80% 0 80% 0;opacity:.9;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-46px,210px) rotate(320deg)}}
+.rain{position:absolute;top:-30px;width:1.5px;height:26px;background:linear-gradient(transparent,rgba(190,215,255,.85));animation:rainfall linear infinite}
+@keyframes rainfall{to{transform:translateY(230px)}}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px rgba(255,220,140,.8);animation:twinkle ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
+.p-body{padding:0 24px 24px;text-align:center;position:relative}
+.p-av{width:104px;height:104px;border-radius:50%;margin:-52px auto 10px;border:4px solid var(--frame);background:#101018;position:relative;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:border-color .3s}
+.p-av svg{width:100%;height:100%;border-radius:50%;display:block}
+.p-av .lvl{position:absolute;right:-4px;bottom:2px;background:var(--detail);color:#171207;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;border:2px solid var(--surface)}
+.p-name{font-family:'Playfair Display',serif;font-size:27px}
+.p-user{color:var(--detail);font-size:14px;font-weight:700}
+.p-title{display:inline-block;margin-top:9px;border:1px solid var(--border);color:var(--accent2);border-radius:999px;padding:5px 14px;font-size:12px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.p-bio{color:var(--muted);font-size:14px;margin-top:12px;font-style:italic}
+.p-stats{display:flex;justify-content:center;gap:26px;margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+.p-stats div b{font-family:'Playfair Display',serif;font-size:19px;color:var(--accent2);display:block}
+.p-stats div span{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.p-feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;text-align:left}
+.feat{border:1px solid var(--border);border-radius:16px;padding:13px;background:rgba(255,255,255,.025)}
+.feat small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.feat .cardmini{height:74px;border-radius:11px;display:flex;align-items:flex-end;padding:9px;font-family:'Playfair Display',serif;font-size:14px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.feat .comp{display:flex;align-items:center;gap:10px}
+.feat .comp .face{font-size:34px}
+.feat .comp b{font-family:'Playfair Display',serif;display:block}
+.feat .comp span{font-family:'Caveat',cursive;font-size:17px;color:var(--detail)}
+.p-note{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+/* editor */
+.editor{margin-top:22px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px dashed var(--border);border-radius:22px;padding:24px}
+.editor h2{font-family:'Playfair Display',serif;color:var(--accent2);font-size:21px}
+.editor p{color:var(--muted);font-size:13px;margin:6px 0 16px}
+.editor .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c2c3a;border-radius:12px;cursor:pointer;padding:4px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--accent);color:#171207;font-weight:700;border-radius:999px;padding:12px 22px;transition:.35s;z-index:9;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.petal,.rain,.spark{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><small>할류 유니버스</small>Hallyu <b>Universe</b></div>
+    <div class="pill">Prévia de personalização · <b>sem integrar ao site</b></div>
+  </div>
+
+  <div class="layout">
+    <!-- ===== Editor do membro ===== -->
+    <section class="modal" aria-label="Personalize seu universo">
+      <h1>Personalize seu universo</h1>
+      <p class="sub">Escolha e veja seu perfil montando ao vivo, do lado. A combinação é livre.</p>
+
+      <h2 class="sec">Temas prontos</h2>
+      <div class="themes" id="themes"></div>
+
+      <h2 class="sec">Avatares oficiais</h2>
+      <div class="avatars" id="avatars"></div>
+
+      <h2 class="sec">Molduras</h2>
+      <div class="dots" id="frames"></div>
+
+      <h2 class="sec">Banner oficial</h2>
+      <div class="banners" id="banners"></div>
+      <p class="note">Sugestões para o tema escolhido aparecem primeiro; a combinação é livre.</p>
+
+      <h2 class="sec">Banner animado</h2>
+      <div class="chips" id="fxChips">
+        <button class="chip" data-fx="petals">🌸 Pétalas</button>
+        <button class="chip" data-fx="rain">🌧 Chuva</button>
+        <button class="chip" data-fx="lights">✦ Luzes</button>
+        <button class="chip" data-fx="none">Sem animação</button>
+      </div>
+
+      <h2 class="sec">Banner personalizado</h2>
+      <input type="file" id="customFile" accept="image/*" aria-label="Escolher arquivo de banner">
+      <div class="sl"><span>Zoom</span><input type="range" id="zoom" min="100" max="220" value="100"></div>
+      <div class="sl"><span>Horizontal</span><input type="range" id="posX" min="0" max="100" value="50"></div>
+      <div class="sl"><span>Vertical</span><input type="range" id="posY" min="0" max="100" value="50"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" id="removeCustom">Remover banner</button>
+        <button class="btn" id="useOfficial">Usar banner oficial</button>
+      </div>
+
+      <h2 class="sec">Cor dos detalhes</h2>
+      <div class="dots" id="details"></div>
+
+      <h2 class="sec">Título conquistado</h2>
+      <div class="chips" id="titles"></div>
+
+      <h2 class="sec">Card favorito em destaque</h2>
+      <div class="chips" id="favCards"></div>
+
+      <h2 class="sec">Companheiro</h2>
+      <div class="chips" id="companions">
+        <button class="chip" data-comp="haru">☀ Haru 하루</button>
+        <button class="chip" data-comp="nari">🌸 Nari 나리</button>
+        <button class="chip" data-comp="none">Nenhum</button>
+      </div>
+
+      <h2 class="sec">Perfil</h2>
+      <div class="grid2">
+        <div><label class="f" for="name">Nome de exibição</label><input type="text" id="name" value="Patrícia"></div>
+        <div><label class="f" for="user">Nome de usuário</label><input type="text" id="user" value="@pathy"></div>
+      </div>
+      <div style="margin-top:14px"><label class="f" for="bio">Apresentação pessoal</label>
+      <textarea id="bio" rows="2">Vivendo mil histórias, um dorama de cada vez. ♡</textarea></div>
+
+      <div class="actions">
+        <span class="saved" id="savedMsg"></span>
+        <button class="btn" id="resetBtn">Cancelar</button>
+        <button class="btn primary" id="saveBtn">Salvar</button>
+      </div>
+    </section>
+
+    <!-- ===== Prévia ao vivo ===== -->
+    <aside class="preview" aria-label="Prévia ao vivo do perfil">
+      <div class="cap">✦ Prévia ao vivo ✦</div>
+      <div class="profile">
+        <div class="p-banner" id="pBanner"><div class="fx" id="pFx"></div></div>
+        <div class="p-body">
+          <div class="p-av" id="pAvatar"><span class="lvl">Nv. 7</span></div>
+          <div class="p-name" id="pName">Patrícia</div>
+          <div class="p-user" id="pUser">@pathy</div>
+          <div><span class="p-title" id="pTitle">✦ Dorameira de carteirinha</span></div>
+          <p class="p-bio" id="pBio"></p>
+          <div class="p-stats">
+            <div><b>1.250</b><span>Coins</span></div>
+            <div><b>3.480</b><span>XP</span></div>
+            <div><b>42</b><span>Cards</span></div>
+          </div>
+          <div class="p-feat">
+            <div class="feat"><small>Card favorito</small><div class="cardmini" id="pCard"></div></div>
+            <div class="feat" id="pCompBox"><small>Companheiro</small><div class="comp" id="pComp"></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="p-note">Assim os outros membros veem seu perfil.</p>
+    </aside>
+  </div>
+
+  <!-- ===== Campo de edição (admin) ===== -->
+  <section class="editor" aria-label="Campo de edição">
+    <h2>Campo de edição — banners e temas</h2>
+    <p>Área da Patrícia/admin: crie novos banners e temas para os membros. Fica salvo neste navegador; exporte o JSON para levar ao site quando for implantar. (Membro × admin você define depois com Otávio e Noah.)</p>
+    <div class="row">
+      <div><label class="f" for="newBannerName">Novo banner — nome</label><input type="text" id="newBannerName" placeholder="Ex.: Café da Chuva"></div>
+      <div><label class="f" for="newBannerC1">Cor inicial</label><input type="color" id="newBannerC1" value="#3a2c50"></div>
+      <div><label class="f" for="newBannerC2">Cor final</label><input type="color" id="newBannerC2" value="#c9a84c"></div>
+      <div style="align-self:end"><button class="btn primary" id="addBanner" style="width:100%">Adicionar banner</button></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="newThemeName">Novo tema — nome</label><input type="text" id="newThemeName" placeholder="Ex.: Noite de Seul"></div>
+      <div><label class="f" for="newThemeAccent">Cor principal</label><input type="color" id="newThemeAccent" value="#7aa2ff"></div>
+      <div><label class="f" for="newThemeAccent2">Cor clara</label><input type="color" id="newThemeAccent2" value="#bcd2ff"></div>
+      <div style="align-self:end"><button class="btn primary" id="addTheme" style="width:100%">Adicionar tema</button></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="exportBtn">Exportar JSON</button>
+      <label class="btn" style="cursor:pointer">Importar JSON<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="btn" id="restoreBtn">Restaurar padrão</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const KEY="hallyu-personalizacao-previa-v1";
+
+/* ---------- dados padrão ---------- */
+const DEFAULT_THEMES=[
+ {id:"dourado",name:"Dourado Clássico",desc:"KDrama · elegante",accent:"#c9a84c",accent2:"#e8c96a",frame:"#c9a84c",detail:"#c9a84c",banner:"palacio"},
+ {id:"lilas",name:"Lilás KPop",desc:"KPop · palco e luz",accent:"#b79ced",accent2:"#d8c8ff",frame:"#b79ced",detail:"#c9aef2",banner:"palco"},
+ {id:"cerejeira",name:"Rosa Cerejeira",desc:"Primavera em Seul",accent:"#e58bb1",accent2:"#ffc7dd",frame:"#f2a7c3",detail:"#f0a8c4",banner:"cerejeira"},
+ {id:"meianoite",name:"Azul Meia-Noite",desc:"Chuva e neon",accent:"#6f9fd8",accent2:"#aecdf2",frame:"#7aa2c9",detail:"#93b8e4",banner:"chuva"},
+ {id:"jardim",name:"Verde Jardim",desc:"Casa da vovó",accent:"#7fb98a",accent2:"#b7dfc0",frame:"#8fc79a",detail:"#9fd0aa",banner:"jardim"}
+];
+const DEFAULT_BANNERS=[
+ {id:"palacio",name:"Palácio ao Entardecer",css:"linear-gradient(135deg,#2b1d3f,#7a4a2b 55%,#e8c96a)"},
+ {id:"palco",name:"Palco KPop",css:"linear-gradient(135deg,#241436,#6d3fa0 55%,#e58bd8)"},
+ {id:"cerejeira",name:"Cerejeiras",css:"linear-gradient(135deg,#3d2436,#a05a7d 55%,#ffd9e8)"},
+ {id:"chuva",name:"Chuva em Seul",css:"linear-gradient(135deg,#101c33,#2c4a73 55%,#9fc3e8)"},
+ {id:"jardim",name:"Jardim Secreto",css:"linear-gradient(135deg,#14261a,#3f6b4a 55%,#cfe8c9)"},
+ {id:"cafe",name:"Café da Chuva",css:"linear-gradient(135deg,#2e2118,#7a5a38 55%,#e8d3ae)"},
+ {id:"praia",name:"Praia de Jeju",css:"linear-gradient(135deg,#12303e,#2e7d8f 55%,#ffe3b3)"},
+ {id:"biblioteca",name:"Livraria de Busan",css:"linear-gradient(135deg,#241a2e,#5a4468 55%,#d8c8a8)"},
+ {id:"lanternas",name:"Noite das Lanternas",css:"linear-gradient(135deg,#1c1226,#8a3b2e 55%,#ffb35c)"},
+ {id:"neve",name:"Primeira Neve",css:"linear-gradient(135deg,#232a3d,#5a6f96 55%,#eef3ff)"}
+];
+const FRAME_COLORS=["#b79ced","#f2a7c3","#7ac3e8","#8fd0b2","#e8a87c","#c9a84c","#c95a7d","#c9a888","#e8dcc0","#e8b7c3"];
+const TITLES=["✦ Dorameira de carteirinha","🎤 Fã de carteirinha","🌙 Maratonista oficial","👑 Rainha do plot twist","💜 Colecionadora de photocards","⭐ Estrela em ascensão"];
+const FAV_CARDS=[
+ {name:"Café às Quatro",css:"linear-gradient(160deg,#4a3560,#c9a84c)"},
+ {name:"Cartas do Palácio",css:"linear-gradient(160deg,#5a2e3f,#e8a87c)"},
+ {name:"Grou do Palácio",css:"linear-gradient(160deg,#2c3e5a,#aecdf2)"},
+ {name:"Plantão do Coração",css:"linear-gradient(160deg,#3f2a4a,#f2a7c3)"}
+];
+/* avatares oficiais: rostinhos originais em SVG (cabelo/pele/roupa variam) */
+const AVATARS=[
+ ["#3a2a20","#f6d7bd","#c9a84c"],["#1c1c22","#f2cfae","#6d3fa0"],["#6b4226","#f8e0c8","#e58bb1"],
+ ["#22252e","#eec39e","#2c4a73"],["#8a5a34","#f6d7bd","#7fb98a"],["#101014","#f2cfae","#8a3b2e"],
+ ["#4a2e4a","#f8e0c8","#b79ced"],["#2e2118","#e8b98f","#c95a7d"],["#c9c9d4","#f6d7bd","#3a3a46"],
+ ["#5a3421","#f2cfae","#e8c96a"],["#1c1c22","#f8e0c8","#2e7d8f"],["#7a3b2e","#f6d7bd","#f2a7c3"]
+];
+function avatarSVG([hair,skin,cloth],i){
+ const long=i%2===0;
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="Avatar ${i+1}">
+ <rect width="100" height="100" fill="#221f2e"/>
+ <circle cx="50" cy="42" r="34" fill="${hair}"/>
+ ${long?`<rect x="16" y="40" width="14" height="46" rx="7" fill="${hair}"/><rect x="70" y="40" width="14" height="46" rx="7" fill="${hair}"/>`:""}
+ <ellipse cx="50" cy="46" rx="21" ry="24" fill="${skin}"/>
+ <path d="M29 44 Q50 14 71 44 Q60 30 50 31 Q40 30 29 44Z" fill="${hair}"/>
+ <circle cx="42" cy="48" r="2.6" fill="#2a211c"/><circle cx="58" cy="48" r="2.6" fill="#2a211c"/>
+ <circle cx="36" cy="56" r="4" fill="#f2a7c3" opacity=".65"/><circle cx="64" cy="56" r="4" fill="#f2a7c3" opacity=".65"/>
+ <path d="M44 59 Q50 64 56 59" stroke="#b05a6b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M22 100 Q26 76 50 74 Q74 76 78 100Z" fill="${cloth}"/>
+ <circle cx="50" cy="82" r="3" fill="#e8c96a"/></svg>`;
+}
+const COMPANIONS={
+ haru:{face:"☀️",name:"Haru 하루",note:"“Coleciono momentos com você.”"},
+ nari:{face:"🌸",name:"Nari 나리",note:"“Toda possibilidade começa aqui.”"}
+};
+
+/* ---------- estado ---------- */
+const DEFAULT_STATE={theme:"dourado",avatar:0,frame:"#c9a84c",banner:"palacio",customBanner:null,
+ zoom:100,posX:50,posY:50,detail:"#c9a84c",fx:"petals",title:TITLES[0],favCard:0,companion:"haru",
+ name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
+ themes:DEFAULT_THEMES,banners:DEFAULT_BANNERS};
+let state=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners)return Object.assign({},DEFAULT_STATE,s);}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
+
+/* ---------- render opções ---------- */
+function renderThemes(){
+ $("#themes").innerHTML=state.themes.map(t=>`<button class="theme ${state.theme===t.id?"sel":""}" data-theme="${t.id}">
+  <span class="sw"><i style="background:${t.accent}"></i><i style="background:${t.accent2}"></i><i style="background:${t.frame}"></i></span>
+  <b>${esc(t.name)}</b><span>${esc(t.desc||"Tema personalizado")}</span></button>`).join("");
+ document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme));
+}
+function renderAvatars(){
+ $("#avatars").innerHTML=AVATARS.map((a,i)=>`<button class="av ${state.avatar===i?"sel":""}" data-av="${i}" aria-label="Avatar ${i+1}">${avatarSVG(a,i)}</button>`).join("");
+ document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{state.avatar=+b.dataset.av;sync();});
+}
+function renderDots(el,colors,key){
+ $(el).innerHTML=colors.map(c=>`<button class="dot ${state[key]===c?"sel":""}" data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("");
+ $(el).querySelectorAll(".dot").forEach(b=>b.onclick=()=>{state[key]=b.dataset.c;sync();});
+}
+function renderBanners(){
+ const theme=state.themes.find(t=>t.id===state.theme);
+ const list=[...state.banners].sort((a,b)=>(b.id===(theme&&theme.banner))-(a.id===(theme&&theme.banner)));
+ $("#banners").innerHTML=list.map(b=>`<button class="banner ${!state.customBanner&&state.banner===b.id?"sel":""}" data-banner="${b.id}" style="background:${b.css}"><em>${esc(b.name)}</em></button>`).join("");
+ document.querySelectorAll("[data-banner]").forEach(b=>b.onclick=()=>{state.banner=b.dataset.banner;state.customBanner=null;sync();});
+}
+function renderChips(el,items,get,act){
+ $(el).innerHTML=items.map((it,i)=>`<button class="chip ${get(it,i)?"sel":""}" data-i="${i}">${esc(typeof it==="string"?it:it.name)}</button>`).join("");
+ $(el).querySelectorAll(".chip").forEach(b=>b.onclick=()=>act(+b.dataset.i));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ---------- prévia ---------- */
+function renderFx(){
+ const box=$("#pFx");box.innerHTML="";
+ if(state.fx==="none")return;
+ const n=state.fx==="rain"?36:18;
+ for(let i=0;i<n;i++){
+  const s=document.createElement("span");
+  s.className=state.fx==="petals"?"petal":state.fx==="rain"?"rain":"spark";
+  s.style.left=(Math.random()*100)+"%";
+  if(state.fx==="lights")s.style.top=(Math.random()*85)+"%";
+  s.style.animationDuration=(state.fx==="rain"?.7+Math.random()*.6:3.5+Math.random()*4)+"s";
+  s.style.animationDelay=(-Math.random()*5)+"s";
+  box.appendChild(s);
+ }
+}
+function renderPreview(){
+ const t=state.themes.find(x=>x.id===state.theme)||state.themes[0];
+ const r=document.documentElement.style;
+ r.setProperty("--accent",t.accent);r.setProperty("--accent2",t.accent2);
+ r.setProperty("--frame",state.frame);r.setProperty("--detail",state.detail);
+ r.setProperty("--border",t.accent+"47");
+ const pb=$("#pBanner");
+ if(state.customBanner){
+   pb.style.background=`url(${state.customBanner})`;
+   pb.style.backgroundSize=state.zoom+"% auto";
+   pb.style.backgroundPosition=`${state.posX}% ${state.posY}%`;
+ }else{
+   const b=state.banners.find(x=>x.id===state.banner)||state.banners[0];
+   pb.style.background=b.css;pb.style.backgroundSize="cover";pb.style.backgroundPosition="center";
+ }
+ $("#pAvatar").innerHTML=avatarSVG(AVATARS[state.avatar],state.avatar)+'<span class="lvl">Nv. 7</span>';
+ $("#pName").textContent=state.name||"Seu nome";
+ $("#pUser").textContent=state.user||"@usuario";
+ $("#pTitle").textContent=state.title;
+ $("#pBio").textContent=state.bio;
+ const card=FAV_CARDS[state.favCard];
+ const pc=$("#pCard");pc.style.background=card.css;pc.textContent="✦ "+card.name;
+ const comp=COMPANIONS[state.companion];
+ $("#pCompBox").style.display=comp?"":"none";
+ if(comp)$("#pComp").innerHTML=`<span class="face">${comp.face}</span><div><b>${comp.name}</b><span>${comp.note}</span></div>`;
+ document.querySelectorAll("#fxChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.fx===state.fx));
+ document.querySelectorAll("#companions .chip").forEach(c=>c.classList.toggle("sel",c.dataset.comp===state.companion));
+}
+function sync(){renderThemes();renderAvatars();renderDots("#frames",FRAME_COLORS,"frame");renderDots("#details",FRAME_COLORS,"detail");
+ renderBanners();
+ renderChips("#titles",TITLES,it=>state.title===it,i=>{state.title=TITLES[i];sync();});
+ renderChips("#favCards",FAV_CARDS,(it,i)=>state.favCard===i,i=>{state.favCard=i;sync();});
+ renderPreview();renderFx();}
+function applyTheme(id){
+ const t=state.themes.find(x=>x.id===id);if(!t)return;
+ state.theme=id;state.frame=t.frame;state.detail=t.detail;
+ if(t.banner&&state.banners.some(b=>b.id===t.banner)){state.banner=t.banner;state.customBanner=null;}
+ sync();toast("Tema "+t.name+" aplicado ✦");
+}
+
+/* ---------- eventos ---------- */
+document.querySelectorAll("#fxChips .chip").forEach(c=>c.onclick=()=>{state.fx=c.dataset.fx;renderPreview();renderFx();});
+document.querySelectorAll("#companions .chip").forEach(c=>c.onclick=()=>{state.companion=c.dataset.comp;renderPreview();});
+["name","user","bio"].forEach(id=>$("#"+id).addEventListener("input",e=>{state[id]=e.target.value;renderPreview();}));
+["zoom","posX","posY"].forEach(id=>$("#"+id).addEventListener("input",e=>{state[id]=+e.target.value;renderPreview();}));
+$("#customFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ const rd=new FileReader();rd.onload=()=>{state.customBanner=rd.result;sync();toast("Banner personalizado aplicado");};rd.readAsDataURL(f);
+});
+$("#removeCustom").onclick=()=>{state.customBanner=null;$("#customFile").value="";sync();};
+$("#useOfficial").onclick=()=>{state.customBanner=null;sync();toast("Banner oficial de volta");};
+$("#saveBtn").onclick=()=>{persist();$("#savedMsg").textContent="Salvo neste navegador ✓";toast("Perfil salvo, amor 💛");};
+$("#resetBtn").onclick=()=>{state=load();fillForm();sync();toast("Alterações descartadas");};
+function fillForm(){$("#name").value=state.name;$("#user").value=state.user;$("#bio").value=state.bio;
+ $("#zoom").value=state.zoom;$("#posX").value=state.posX;$("#posY").value=state.posY;}
+
+/* ---------- campo de edição ---------- */
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("item-"+Date.now());
+$("#addBanner").onclick=()=>{
+ const name=$("#newBannerName").value.trim();if(!name)return toast("Dê um nome ao banner");
+ const id=slug(name);if(state.banners.some(b=>b.id===id))return toast("Já existe um banner com esse nome");
+ state.banners.push({id,name,css:`linear-gradient(135deg,${$("#newBannerC1").value},${$("#newBannerC2").value})`});
+ state.banner=id;state.customBanner=null;$("#newBannerName").value="";sync();toast("Banner “"+name+"” criado");
+};
+$("#addTheme").onclick=()=>{
+ const name=$("#newThemeName").value.trim();if(!name)return toast("Dê um nome ao tema");
+ const id=slug(name);if(state.themes.some(t=>t.id===id))return toast("Já existe um tema com esse nome");
+ const a=$("#newThemeAccent").value,a2=$("#newThemeAccent2").value;
+ state.themes.push({id,name,desc:"Tema personalizado",accent:a,accent2:a2,frame:a,detail:a,banner:state.banner});
+ $("#newThemeName").value="";applyTheme(id);toast("Tema “"+name+"” criado");
+};
+$("#exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hallyu-personalizacao.json";a.click();URL.revokeObjectURL(a.href);
+};
+$("#importFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(txt=>{try{const d=JSON.parse(txt);
+   if(!Array.isArray(d.themes)||!Array.isArray(d.banners)||!d.themes.length||!d.banners.length)throw 0;
+   state.themes=d.themes;state.banners=d.banners;
+   if(!state.themes.some(t=>t.id===state.theme))state.theme=state.themes[0].id;
+   if(!state.banners.some(b=>b.id===state.banner))state.banner=state.banners[0].id;
+   sync();toast("Temas e banners importados ✓");
+ }catch(_){toast("JSON inválido — nada foi alterado");}});
+ e.target.value="";
+});
+$("#restoreBtn").onclick=()=>{state.themes=JSON.parse(JSON.stringify(DEFAULT_THEMES));state.banners=JSON.parse(JSON.stringify(DEFAULT_BANNERS));
+ state.theme="dourado";state.banner="palacio";state.customBanner=null;sync();toast("Padrão restaurado");};
+
+fillForm();sync();
+</script>
+</body>
+</html>
