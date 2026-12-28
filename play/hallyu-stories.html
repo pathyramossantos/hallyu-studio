@@ -19,8 +19,8 @@ h2{font-family:"Playfair Display",serif;margin:34px 0 14px}.grid{display:grid;gr
 .start:disabled{opacity:.45;cursor:not-allowed}
 .stage{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.4);aspect-ratio:16/9;background:#000}
 .stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sprite{position:absolute;right:5%;bottom:19%;height:min(76%,560px);width:auto;max-width:34%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55));animation:float 3.2s ease-in-out infinite;pointer-events:none}
-.sprite.pos-left{left:5%;right:auto}.sprite.pos-center{left:39%;right:auto}.sprite.pos-right{right:5%;left:auto}.sprite.pos-far{height:min(58%,420px);bottom:24%}.sprite.pos-close{height:min(86%,620px);bottom:16%}
+.sprite{position:absolute;right:2%;bottom:24%;height:min(62%,460px);width:auto;max-width:26%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55));animation:float 3.2s ease-in-out infinite;pointer-events:none}
+.sprite.pos-left{left:2%;right:auto}.sprite.pos-center{left:42%;right:auto}.sprite.pos-right{right:2%;left:auto}.sprite.pos-far{height:min(48%,350px);bottom:28%}.sprite.pos-close{height:min(70%,520px);bottom:22%}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .dialog{position:absolute;left:4%;right:4%;bottom:4%;background:rgba(8,8,14,.82);backdrop-filter:blur(12px);border:1px solid rgba(201,168,76,.45);border-radius:16px;padding:16px 20px;color:#f2ecdf}
 .speaker{color:var(--gold2);font-family:"Playfair Display",serif;font-size:1.05rem;margin-bottom:6px}
@@ -31,11 +31,11 @@ h2{font-family:"Playfair Display",serif;margin:34px 0 14px}.grid{display:grid;gr
 .editor{margin-top:44px;border:1px dashed var(--border);border-radius:18px;padding:20px;background:var(--bg2)}
 textarea{width:100%;min-height:220px;background:#0d0d12;color:#e8e4dc;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:monospace;font-size:.8rem}
 .ending{text-align:center;padding:26px}.ending h3{font-family:"Playfair Display",serif;font-size:1.8rem;color:var(--gold2)}
-@media(max-width:640px){.stage{aspect-ratio:4/5}.sprite{bottom:25%;height:62%;max-width:52%;right:2%}.companion-card img{height:190px}}
+@media(max-width:640px){.stage{aspect-ratio:4/5}.sprite{bottom:30%;height:50%;max-width:40%;right:1%}.sprite.pos-left{left:1%}.sprite.pos-right{right:1%}.sprite.pos-center{left:34%}.sprite.pos-far{height:42%;bottom:33%}.sprite.pos-close{height:56%;bottom:28%}.companion-card img{height:190px}}
 </style></head><body>
 <header><div class="nav"><a class="brand" href="index.html">Hallyu Play <span style="font-family:'Noto Serif KR'">韓</span></a><a class="back" href="index.html">← Voltar à home</a></div></header>
 <main class="wrap">
-<div class="eyebrow">Visual Novel · Roleplay de escolhas · v1.1</div><h1>Hallyu <em>Stories</em></h1>
+<div class="eyebrow">Visual Novel · Roleplay de escolhas · v1.2</div><h1>Hallyu <em>Stories</em></h1>
 <p class="sub">Escolha seu companheiro, escolha o tema e viva uma história onde cada decisão muda o final. Rejogue para descobrir todos os desfechos.</p>
 <div class="wallet"><span class="pill">🪙 <b id="coins">0</b> Coins</span><span class="pill">✦ <b id="xp">0</b> XP</span><span class="pill">Finais descobertos: <b id="endingsCount">0</b></span></div>
 
