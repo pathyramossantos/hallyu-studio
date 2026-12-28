@@ -35,7 +35,7 @@ textarea{width:100%;min-height:220px;background:#0d0d12;color:#e8e4dc;border:1px
 </style></head><body>
 <header><div class="nav"><a class="brand" href="index.html">Hallyu Play <span style="font-family:'Noto Serif KR'">韓</span></a><a class="back" href="index.html">← Voltar à home</a></div></header>
 <main class="wrap">
-<div class="eyebrow">Visual Novel · Roleplay de escolhas · v1.3</div><h1>Hallyu <em>Stories</em></h1>
+<div class="eyebrow">Visual Novel · Roleplay de escolhas · v1.4</div><h1>Hallyu <em>Stories</em></h1>
 <p class="sub">Escolha seu companheiro, escolha o tema e viva uma história onde cada decisão muda o final. Rejogue para descobrir todos os desfechos.</p>
 <div class="wallet"><span class="pill">🪙 <b id="coins">0</b> Coins</span><span class="pill">✦ <b id="xp">0</b> XP</span><span class="pill">Finais descobertos: <b id="endingsCount">0</b></span></div>
 
@@ -100,6 +100,10 @@ function validStories(v){
  if(!r.nodes.tela1||!r.nodes.tela8||!Array.isArray(r.nodes.tela8.endingByHearts))return false;
  const b=v.backstage;
  if(!b.nodes.tela1||!b.nodes.tela8||!Array.isArray(b.nodes.tela8.endingByHearts))return false;
+ // Romance e Backstage: telas 1-7 SEMPRE com exatamente 3 opções.
+ // Rejeita JSON salvo antigo/editado com 2 opções (era o que a Patrícia viu).
+ for(const st of [r,b])for(let i=1;i<=7;i++){const n=st.nodes['tela'+i];
+  if(!n||n.screen!==i||!Array.isArray(n.choices)||n.choices.length!==3)return false}
  return true;
 }
 let stories=clone(DEFAULT_STORIES);
