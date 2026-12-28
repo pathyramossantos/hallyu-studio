@@ -138,6 +138,25 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
 .p-av .frameOverlay{position:absolute;inset:-15%;color:var(--frame);pointer-events:none;z-index:3}
 .p-av .frameOverlay svg{width:100%;height:100%;display:block}
 .p-av .lvl{z-index:4}
+
+/* stickers GIPHY */
+.giphyBox{border:1px solid var(--border);border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
+.giphySearch{display:grid;grid-template-columns:1fr auto;gap:10px}
+@media(max-width:560px){.giphySearch{grid-template-columns:1fr}}
+.giphyFilters{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.giphyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:12px}
+.giphyItem{border:1px solid var(--border);border-radius:14px;padding:8px;background:rgba(255,255,255,.025);text-align:center}
+.giphyItem img{width:100%;height:92px;object-fit:contain;display:block}
+.giphyItem small{display:block;color:var(--text-muted);font-size:10px;margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.giphyItem button{width:100%;padding:7px 8px;font-size:12px}
+.powered{font-size:11px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase}
+.keyRow{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin-top:10px}
+@media(max-width:640px){.keyRow{grid-template-columns:1fr}}
+input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;border-radius:12px;color:var(--text-body);padding:12px 14px;font-family:inherit;font-size:14px}
+.p-stickers{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.p-sticker{position:relative;width:76px;height:76px}
+.p-sticker img{width:100%;height:100%;object-fit:contain}
+.p-sticker button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text-body);cursor:pointer}
 </style>
 </head>
 <body>
@@ -187,6 +206,40 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
         <div class="sl"><span>Intensidade</span><input type="range" id="fxIntensity" min="5" max="100" value="55" aria-label="Intensidade do efeito"><output id="fxIntensityOut">55%</output></div>
         <div class="sl"><span>Velocidade</span><input type="range" id="fxSpeed" min="20" max="200" value="100" aria-label="Velocidade do efeito"><output id="fxSpeedOut">100%</output></div>
         <p class="note" id="fxNote" style="margin:4px 0 0">Partículas naturais em canvas sobre o banner da prévia — nada de desenhos caindo.</p>
+      </div>
+
+
+      <h2 class="sec">Stickers do seu fandom</h2>
+      <div class="giphyBox">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <b>Buscar stickers</b><span class="powered">Powered by GIPHY</span>
+        </div>
+        <p class="note">Busque pelo grupo ou idol que você ama — por exemplo, BTS — e encha sua página. Guardamos só a referência do sticker, sem baixar cópia.</p>
+        <div class="giphySearch" style="margin-top:12px">
+          <input type="text" id="giphyQuery" placeholder="Ex.: BTS, BLACKPINK, dorama..." aria-label="Buscar stickers por grupo ou idol">
+          <button class="btn primary" id="giphySearchBtn" type="button">Buscar</button>
+        </div>
+        <div class="giphyFilters" role="group" aria-label="Filtro de stickers">
+          <button class="chip sel" data-giphy-filter="all" type="button">Todos</button>
+          <button class="chip" data-giphy-filter="static" type="button">Estáticos</button>
+          <button class="chip" data-giphy-filter="animated" type="button">Animados</button>
+          <select id="giphyRating" aria-label="Classificação" style="width:auto;padding:8px 12px">
+            <option value="g">Classificação: livre</option>
+            <option value="pg">Classificação: PG</option>
+            <option value="pg-13" selected>Classificação: PG-13</option>
+          </select>
+        </div>
+        <div id="giphyStatus" class="note" role="status"></div>
+        <div class="giphyGrid" id="giphyResults"></div>
+        <details style="margin-top:14px">
+          <summary style="cursor:pointer;color:var(--text-muted);font-size:13px">Chave GIPHY neste navegador</summary>
+          <p class="note">Cole sua chave gratuita do GIPHY Developers. Ela fica só neste navegador e nunca é exportada. Sem chave, a busca fica em modo de demonstração.</p>
+          <div class="keyRow">
+            <input type="password" id="giphyKey" placeholder="Cole a chave GIPHY" autocomplete="off" aria-label="Chave GIPHY">
+            <button class="btn" id="giphyKeySave" type="button">Guardar chave</button>
+            <button class="btn" id="giphyKeyRemove" type="button">Remover</button>
+          </div>
+        </details>
       </div>
 
       <h2 class="sec">Banner personalizado</h2>
@@ -247,6 +300,7 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
             <div class="feat"><small>Card favorito</small><div class="cardmini" id="pCard"></div></div>
             <div class="feat" id="pCompBox"><small>Companheiro</small><div class="comp" id="pComp"></div></div>
           </div>
+          <div class="p-stickers" id="pStickers" aria-label="Stickers do perfil"></div>
         </div>
       </div>
       <p class="p-note">Assim os outros membros veem seu perfil.</p>
@@ -360,10 +414,10 @@ const DEFAULT_FRAMES=[{"id": "01-classica-dupla", "name": "Clássica Dupla", "sv
 const DEFAULT_STATE={theme:"dourado",avatar:0,frame:"#c9a84c",banner:"palacio",customBanner:null,
  zoom:100,posX:50,posY:50,detail:"#c9a84c",fx:"petals",fxOn:true,fxIntensity:55,fxSpeed:100,effects:DEFAULT_EFFECTS,title:TITLES[0],favCard:0,companion:"haru",
  frameStyle:"01-classica-dupla",frames:DEFAULT_FRAMES,
- name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
+ stickers:[],name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
  themes:DEFAULT_THEMES,banners:DEFAULT_BANNERS};
 let state=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));if(!Array.isArray(m.effects)||!m.effects.length)m.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));else DEFAULT_EFFECTS.forEach(d=>{if(!m.effects.some(e=>e.id===d.id))m.effects.push({...d});});if(m.fx==="lights")m.fx="lightstick";if(!/^#[0-9a-f]{6}$/i.test(m.frame||""))m.frame=m.detail||"#c9a84c";m.detail=m.frame;return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));if(!Array.isArray(m.effects)||!m.effects.length)m.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));else DEFAULT_EFFECTS.forEach(d=>{if(!m.effects.some(e=>e.id===d.id))m.effects.push({...d});});if(m.fx==="lights")m.fx="lightstick";if(!/^#[0-9a-f]{6}$/i.test(m.frame||""))m.frame=m.detail||"#c9a84c";m.detail=m.frame;if(!Array.isArray(m.stickers))m.stickers=[];m.stickers=m.stickers.filter(x=>x&&typeof x.url==="string"&&/^https:\/\//.test(x.url)).slice(0,24);return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
 
@@ -615,6 +669,7 @@ function fxStep(now){
 }
 function renderFx(){
  fxResize();fxSeed();
+ renderProfileStickers();
  document.querySelectorAll("#fxChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.fx===state.fx));
  $("#fxOn").checked=!!state.fxOn;
  $("#fxIntensity").value=state.fxIntensity;$("#fxIntensityOut").textContent=state.fxIntensity+"%";
@@ -697,7 +752,81 @@ $("#customFile").addEventListener("change",e=>{
 $("#removeCustom").onclick=()=>{state.customBanner=null;$("#customFile").value="";sync();};
 $("#useOfficial").onclick=()=>{state.customBanner=null;sync();toast("Banner oficial de volta");};
 $("#saveBtn").onclick=()=>{persist();$("#savedMsg").textContent="Salvo neste navegador ✓";toast("Perfil salvo, amor 💛");};
-$("#resetBtn").onclick=()=>{state=load();initPicker();fillForm();sync();toast("Alterações descartadas");};
+$("#resetBtn").onclick=()=>{state=load();
+/* ---------- stickers GIPHY: só referências, sem cópias ---------- */
+const GIPHY_KEY_STORAGE="hallyu-giphy-key-v1";
+let giphyFilter="all",giphyLast=[];
+function giphyKey(){try{return localStorage.getItem(GIPHY_KEY_STORAGE)||"";}catch(e){return "";}}
+function buildGiphyUrl(query,key,rating){
+ const u=new URL("https://api.giphy.com/v1/stickers/search");
+ u.searchParams.set("q",query);u.searchParams.set("api_key",key);
+ u.searchParams.set("limit","24");u.searchParams.set("rating",rating||"pg-13");u.searchParams.set("lang","pt");
+ return u.toString();
+}
+function mapGiphyResults(data,filter){
+ const out=[];
+ (data&&Array.isArray(data.data)?data.data:[]).forEach(item=>{
+  const im=item.images||{};
+  const animated=(im.fixed_height&&im.fixed_height.url)||(im.original&&im.original.url)||"";
+  const still=(im.fixed_height_still&&im.fixed_height_still.url)||(im.original_still&&im.original_still.url)||"";
+  const base={id:String(item.id||""),title:String(item.title||"Sticker"),pageUrl:String(item.url||"")};
+  if((filter==="all"||filter==="animated")&&animated)out.push({...base,kind:"animated",url:animated});
+  if((filter==="all"||filter==="static")&&still)out.push({...base,kind:"static",url:still});
+ });
+ return out;
+}
+function renderProfileStickers(){
+ const box=$("#pStickers");if(!box)return;box.innerHTML="";
+ (state.stickers||[]).forEach((st,i)=>{
+  const d=document.createElement("div");d.className="p-sticker";
+  const img=document.createElement("img");img.src=st.url;img.alt=st.title||"Sticker";img.loading="lazy";d.appendChild(img);
+  const b=document.createElement("button");b.type="button";b.textContent="×";b.title="Remover sticker";b.setAttribute("aria-label","Remover sticker");
+  b.onclick=()=>{state.stickers.splice(i,1);renderProfileStickers();toast("Sticker removido");};
+  d.appendChild(b);box.appendChild(d);
+ });
+}
+function renderGiphyResults(){
+ const box=$("#giphyResults");box.innerHTML="";
+ giphyLast.forEach(st=>{
+  const d=document.createElement("div");d.className="giphyItem";
+  const img=document.createElement("img");img.src=st.url;img.alt=st.title;img.loading="lazy";d.appendChild(img);
+  const sm=document.createElement("small");sm.textContent=(st.kind==="animated"?"Animado · ":"Estático · ")+st.title;d.appendChild(sm);
+  const b=document.createElement("button");b.className="btn";b.type="button";b.textContent="Adicionar";
+  b.onclick=()=>{if(state.stickers.some(x=>x.url===st.url))return toast("Esse sticker já está na sua página");
+   if(state.stickers.length>=24)return toast("Limite de 24 stickers nesta prévia");
+   state.stickers.push({id:st.id,title:st.title,kind:st.kind,url:st.url,pageUrl:st.pageUrl});
+   renderProfileStickers();toast("Sticker adicionado à sua página ✦");};
+  d.appendChild(b);box.appendChild(d);
+ });
+}
+async function searchGiphy(){
+ const q=$("#giphyQuery").value.trim(),status=$("#giphyStatus");
+ if(!q){status.textContent="Digite um grupo, idol ou tema para buscar.";return;}
+ const key=giphyKey();
+ if(!key){status.textContent="Modo demonstração: cole sua chave GIPHY abaixo para buscar stickers de verdade. Nenhuma busca foi feita.";giphyLast=[];renderGiphyResults();return;}
+ status.textContent="Buscando stickers…";
+ try{
+  const r=await fetch(buildGiphyUrl(q,key,$("#giphyRating").value));
+  if(!r.ok)throw new Error("http");
+  const data=await r.json();giphyLast=mapGiphyResults(data,giphyFilter);renderGiphyResults();
+  status.textContent=giphyLast.length?giphyLast.length+" stickers encontrados — Powered by GIPHY.":"Nenhum sticker encontrado para essa busca.";
+ }catch(e){status.textContent="Não consegui buscar agora. Confira a chave e a conexão, sem pressa.";}
+}
+document.querySelectorAll("[data-giphy-filter]").forEach(b=>b.onclick=()=>{
+ giphyFilter=b.dataset.giphyFilter;
+ document.querySelectorAll("[data-giphy-filter]").forEach(x=>x.classList.toggle("sel",x===b));
+ if($("#giphyQuery").value.trim()&&giphyKey())searchGiphy();
+});
+$("#giphySearchBtn").onclick=searchGiphy;
+$("#giphyQuery").addEventListener("keydown",e=>{if(e.key==="Enter")searchGiphy();});
+$("#giphyKeySave").onclick=()=>{const v=$("#giphyKey").value.trim();if(!v)return toast("Cole a chave primeiro");
+ try{localStorage.setItem(GIPHY_KEY_STORAGE,v);}catch(e){}
+ $("#giphyKey").value="";$("#giphyStatus").textContent="Chave guardada só neste navegador. Pode buscar ✦";toast("Chave GIPHY guardada neste navegador");};
+$("#giphyKeyRemove").onclick=()=>{try{localStorage.removeItem(GIPHY_KEY_STORAGE);}catch(e){}
+ $("#giphyKey").value="";$("#giphyStatus").textContent="Chave removida deste navegador.";};
+if(!giphyKey())$("#giphyStatus").textContent="Modo demonstração: cole sua chave GIPHY abaixo para ativar a busca.";
+
+initPicker();fillForm();sync();toast("Alterações descartadas");};
 function fillForm(){$("#name").value=state.name;$("#user").value=state.user;$("#bio").value=state.bio;
  $("#zoom").value=state.zoom;$("#posX").value=state.posX;$("#posY").value=state.posY;}
 
@@ -723,7 +852,7 @@ $("#renameFxBtn").onclick=()=>{const n=$("#renameFx").value.trim();if(!n)return 
 $("#fxDefaultBtn").onclick=()=>{const d=curFx();d.intensity=state.fxIntensity;d.speed=state.fxSpeed;
  toast("Padrão de “"+d.name+"” salvo: "+d.intensity+"% · "+d.speed+"%");};
 $("#exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame,unifiedColor:state.frame,detailColor:state.frame,effects:state.effects,fx:state.fx,fxOn:state.fxOn,fxIntensity:state.fxIntensity,fxSpeed:state.fxSpeed},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame,unifiedColor:state.frame,detailColor:state.frame,effects:state.effects,fx:state.fx,fxOn:state.fxOn,fxIntensity:state.fxIntensity,fxSpeed:state.fxSpeed,stickers:state.stickers},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hallyu-personalizacao.json";a.click();URL.revokeObjectURL(a.href);
 };
 $("#importFile").addEventListener("change",e=>{
@@ -742,6 +871,7 @@ $("#importFile").addEventListener("change",e=>{
    if(typeof d.fxOn==="boolean")state.fxOn=d.fxOn;
    if(isFinite(d.fxIntensity))state.fxIntensity=Math.max(5,Math.min(100,+d.fxIntensity));
    if(isFinite(d.fxSpeed))state.fxSpeed=Math.max(20,Math.min(200,+d.fxSpeed));
+   if(Array.isArray(d.stickers))state.stickers=d.stickers.filter(x=>x&&typeof x.url==="string"&&/^https:\/\//.test(x.url)).slice(0,24);
    if(!state.themes.some(t=>t.id===state.theme))state.theme=state.themes[0].id;
    if(!state.banners.some(b=>b.id===state.banner))state.banner=state.banners[0].id;
    sync();toast("Temas, banners, molduras e efeitos importados ✓");
