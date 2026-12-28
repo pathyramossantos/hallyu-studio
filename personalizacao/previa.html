@@ -752,7 +752,7 @@ $("#customFile").addEventListener("change",e=>{
 $("#removeCustom").onclick=()=>{state.customBanner=null;$("#customFile").value="";sync();};
 $("#useOfficial").onclick=()=>{state.customBanner=null;sync();toast("Banner oficial de volta");};
 $("#saveBtn").onclick=()=>{persist();$("#savedMsg").textContent="Salvo neste navegador ✓";toast("Perfil salvo, amor 💛");};
-$("#resetBtn").onclick=()=>{state=load();
+$("#resetBtn").onclick=()=>{state=load();initPicker();fillForm();sync();toast("Alterações descartadas");};
 /* ---------- stickers GIPHY: só referências, sem cópias ---------- */
 const GIPHY_KEY_STORAGE="hallyu-giphy-key-v1";
 let giphyFilter="all",giphyLast=[];
@@ -767,8 +767,8 @@ function mapGiphyResults(data,filter){
  const out=[];
  (data&&Array.isArray(data.data)?data.data:[]).forEach(item=>{
   const im=item.images||{};
-  const animated=(im.fixed_height&&im.fixed_height.url)||(im.original&&im.original.url)||"";
-  const still=(im.fixed_height_still&&im.fixed_height_still.url)||(im.original_still&&im.original_still.url)||"";
+  const animated=(im.fixed_height&&im.fixed_height.url)||(im.fixed_width&&im.fixed_width.url)||(im.original&&im.original.url)||"";
+  const still=(im.fixed_height_still&&im.fixed_height_still.url)||(im.fixed_width_still&&im.fixed_width_still.url)||(im.original_still&&im.original_still.url)||animated;
   const base={id:String(item.id||""),title:String(item.title||"Sticker"),pageUrl:String(item.url||"")};
   if((filter==="all"||filter==="animated")&&animated)out.push({...base,kind:"animated",url:animated});
   if((filter==="all"||filter==="static")&&still)out.push({...base,kind:"static",url:still});
@@ -807,10 +807,17 @@ async function searchGiphy(){
  status.textContent="Buscando stickers…";
  try{
   const r=await fetch(buildGiphyUrl(q,key,$("#giphyRating").value));
-  if(!r.ok)throw new Error("http");
-  const data=await r.json();giphyLast=mapGiphyResults(data,giphyFilter);renderGiphyResults();
-  status.textContent=giphyLast.length?giphyLast.length+" stickers encontrados — Powered by GIPHY.":"Nenhum sticker encontrado para essa busca.";
- }catch(e){status.textContent="Não consegui buscar agora. Confira a chave e a conexão, sem pressa.";}
+  let data=null;try{data=await r.json();}catch(e){}
+  if(!r.ok||(data&&data.meta&&data.meta.status>=400)){
+   const code=r.status||(data&&data.meta&&data.meta.status)||0;
+   if(code===401||code===403)status.textContent="O GIPHY recusou a chave (erro "+code+"). Confira se copiou a chave inteira, sem espaços, e se ela é do tipo API.";
+   else if(code===429)status.textContent="Limite de buscas do GIPHY atingido por agora (erro 429). Espere um pouco e tente de novo.";
+   else status.textContent="O GIPHY respondeu com erro "+code+". Tente de novo em alguns minutos.";
+   giphyLast=[];renderGiphyResults();return;
+  }
+  giphyLast=mapGiphyResults(data,giphyFilter);renderGiphyResults();
+  status.textContent=giphyLast.length?giphyLast.length+" stickers encontrados — Powered by GIPHY.":"Nenhum sticker encontrado para essa busca. Tente outro nome ou classificação.";
+ }catch(e){status.textContent="Não consegui falar com o GIPHY. Confira a conexão e tente de novo.";}
 }
 document.querySelectorAll("[data-giphy-filter]").forEach(b=>b.onclick=()=>{
  giphyFilter=b.dataset.giphyFilter;
@@ -825,8 +832,6 @@ $("#giphyKeySave").onclick=()=>{const v=$("#giphyKey").value.trim();if(!v)return
 $("#giphyKeyRemove").onclick=()=>{try{localStorage.removeItem(GIPHY_KEY_STORAGE);}catch(e){}
  $("#giphyKey").value="";$("#giphyStatus").textContent="Chave removida deste navegador.";};
 if(!giphyKey())$("#giphyStatus").textContent="Modo demonstração: cole sua chave GIPHY abaixo para ativar a busca.";
-
-initPicker();fillForm();sync();toast("Alterações descartadas");};
 function fillForm(){$("#name").value=state.name;$("#user").value=state.user;$("#bio").value=state.bio;
  $("#zoom").value=state.zoom;$("#posX").value=state.posX;$("#posY").value=state.posY;}
 
