@@ -157,6 +157,56 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
 .p-sticker{position:relative;width:76px;height:76px}
 .p-sticker img{width:100%;height:100%;object-fit:contain}
 .p-sticker button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text-body);cursor:pointer}
+
+/* ===== menu lateral + painéis ===== */
+.wrap{max-width:1320px}
+.layout{grid-template-columns:minmax(0,1fr) 380px}
+.modal{padding:0;overflow:visible}
+.modal>h1,.modal>.sub{padding-left:26px;padding-right:26px}
+.modal>h1{padding-top:24px}
+.editorLayout{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:560px;border-top:1px solid var(--border)}
+.sideNav{display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--border);background:rgba(0,0,0,.22);position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;border-bottom-left-radius:22px}
+.sideTitle{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--text-muted);padding:2px 12px 12px}
+.navItem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text-body);border-radius:13px;padding:12px 13px;cursor:pointer;font-family:inherit;font-size:14px;transition:.18s}
+.navItem:hover{background:rgba(255,255,255,.045);transform:translateX(2px)}
+.navItem.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--border);color:var(--text-title);font-weight:700}
+.navIcon{width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;font-size:12px;color:var(--accent);flex:none}
+.navItem.sel .navIcon{background:var(--accent);color:var(--on-accent)}
+.sideSep{height:1px;background:var(--border);margin:12px 6px}
+.navAdmin{opacity:.75;font-size:13px}
+.panels{padding:8px 26px 26px;min-width:0}
+.panel{display:none;animation:panelIn .25s ease}
+.panel.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2.sec:first-child{margin-top:18px}
+.modal>.actions{position:sticky;bottom:0;border-radius:0 0 22px 22px;margin:0;padding:16px 26px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--border);z-index:3}
+.editorInner h2{font-family:'Playfair Display',serif;color:var(--text-title);font-size:21px;margin-top:18px}
+.editorInner p{color:var(--text-muted);font-size:13px;margin:6px 0 16px}
+.editorInner .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.preview{top:18px;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin;padding-right:2px}
+@media(max-width:1020px){.layout{grid-template-columns:minmax(0,1fr) 330px}.editorLayout{grid-template-columns:168px minmax(0,1fr)}}
+@media(max-width:860px){
+  body{padding:16px 10px 96px}
+  .layout{display:flex;flex-direction:column;gap:14px}
+  .preview{order:-1;position:sticky;top:8px;z-index:6;max-height:none;overflow:visible}
+  .preview .cap{display:none}
+  .p-banner{height:86px}
+  .p-body{padding:0 16px 14px}
+  .p-av{width:66px;height:66px;margin:-33px auto 4px}
+  .p-name{font-size:20px}
+  .p-bio,.p-stats,.p-feat,.p-note{display:none}
+  .p-stickers{margin-top:8px}.p-sticker{width:44px;height:44px}
+  .editorLayout{display:block;min-height:0}
+  .sideNav{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;flex-direction:row;overflow-x:auto;padding:8px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(0,0,0,.55);scrollbar-width:none}
+  .sideNav::-webkit-scrollbar{display:none}
+  .sideTitle,.sideSep{display:none}
+  .navItem{flex-direction:column;gap:4px;width:auto;min-width:64px;padding:8px 6px;font-size:11px;text-align:center}
+  .navItem:hover{transform:none}
+  .panels{padding:4px 18px 22px}
+  .modal>h1,.modal>.sub{padding-left:18px;padding-right:18px}
+  .modal>.actions{padding:14px 18px;bottom:84px}
+}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.navItem{transition:none}}
 </style>
 </head>
 <body>
@@ -170,18 +220,52 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
     <!-- ===== Editor do membro ===== -->
     <section class="modal" aria-label="Personalize seu universo">
       <h1>Personalize seu universo</h1>
-      <p class="sub">Escolha e veja seu perfil montando ao vivo, do lado. A combinação é livre.</p>
+      <p class="sub">Escolha uma seção no menu e veja seu perfil montando ao vivo, do lado. A combinação é livre.</p>
 
-      <h2 class="sec">Temas prontos</h2>
+      <div class="editorLayout">
+<nav class="sideNav" aria-label="Seções de personalização" role="tablist">
+<div class="sideTitle">Personalizar</div>
+<button class="navItem sel" id="nav-temas" data-panel="temas" role="tab" aria-selected="true" aria-controls="panel-temas" type="button"><span class="navIcon" aria-hidden="true">✦</span><span class="navLabel">Temas</span></button>
+<button class="navItem" id="nav-avatar" data-panel="avatar" role="tab" aria-selected="false" aria-controls="panel-avatar" type="button"><span class="navIcon" aria-hidden="true">◉</span><span class="navLabel">Avatar</span></button>
+<button class="navItem" id="nav-banner" data-panel="banner" role="tab" aria-selected="false" aria-controls="panel-banner" type="button"><span class="navIcon" aria-hidden="true">▭</span><span class="navLabel">Banner</span></button>
+<button class="navItem" id="nav-molduras" data-panel="molduras" role="tab" aria-selected="false" aria-controls="panel-molduras" type="button"><span class="navIcon" aria-hidden="true">◎</span><span class="navLabel">Molduras</span></button>
+<button class="navItem" id="nav-cores" data-panel="cores" role="tab" aria-selected="false" aria-controls="panel-cores" type="button"><span class="navIcon" aria-hidden="true">◐</span><span class="navLabel">Cores</span></button>
+<button class="navItem" id="nav-efeitos" data-panel="efeitos" role="tab" aria-selected="false" aria-controls="panel-efeitos" type="button"><span class="navIcon" aria-hidden="true">✧</span><span class="navLabel">Efeitos</span></button>
+<button class="navItem" id="nav-stickers" data-panel="stickers" role="tab" aria-selected="false" aria-controls="panel-stickers" type="button"><span class="navIcon" aria-hidden="true">♡</span><span class="navLabel">Stickers</span></button>
+<button class="navItem" id="nav-perfil" data-panel="perfil" role="tab" aria-selected="false" aria-controls="panel-perfil" type="button"><span class="navIcon" aria-hidden="true">☰</span><span class="navLabel">Perfil</span></button>
+<div class="sideSep"></div>
+<button class="navItem navAdmin" id="nav-edicao" data-panel="edicao" role="tab" aria-selected="false" aria-controls="panel-edicao" type="button"><span class="navIcon" aria-hidden="true">⚙</span><span class="navLabel">Edição</span></button>
+</nav>
+<div class="panels">
+<div class="panel active" id="panel-temas" role="tabpanel" aria-labelledby="nav-temas">
+<h2 class="sec">Temas prontos</h2>
       <div class="themes" id="themes"></div>
-
-      <h2 class="sec">Avatares oficiais</h2>
+</div>
+<div class="panel" id="panel-avatar" role="tabpanel" aria-labelledby="nav-avatar" hidden>
+<h2 class="sec">Avatares oficiais</h2>
       <div class="avatars" id="avatars"></div>
-
-      <h2 class="sec">Molduras</h2>
+</div>
+<div class="panel" id="panel-banner" role="tabpanel" aria-labelledby="nav-banner" hidden>
+<h2 class="sec">Banner oficial</h2>
+      <div class="banners" id="banners"></div>
+      <p class="note">Sugestões para o tema escolhido aparecem primeiro; a combinação é livre.</p>
+<h2 class="sec">Banner personalizado</h2>
+      <input type="file" id="customFile" accept="image/*" aria-label="Escolher arquivo de banner">
+      <div class="sl"><span>Zoom</span><input type="range" id="zoom" min="100" max="220" value="100"></div>
+      <div class="sl"><span>Horizontal</span><input type="range" id="posX" min="0" max="100" value="50"></div>
+      <div class="sl"><span>Vertical</span><input type="range" id="posY" min="0" max="100" value="50"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" id="removeCustom">Remover banner</button>
+        <button class="btn" id="useOfficial">Usar banner oficial</button>
+      </div>
+</div>
+<div class="panel" id="panel-molduras" role="tabpanel" aria-labelledby="nav-molduras" hidden>
+<h2 class="sec">Molduras</h2>
       <div class="frameGrid" id="frameGrid"></div>
       <p class="note">Moldura, detalhes, destaques e textos acompanham a mesma cor abaixo.</p>
-      <h2 class="sec">Cor da moldura e detalhes</h2>
+</div>
+<div class="panel" id="panel-cores" role="tabpanel" aria-labelledby="nav-cores" hidden>
+<h2 class="sec">Cor da moldura e detalhes</h2>
       <div class="dots" id="frameColors"></div>
       <div class="picker" id="picker" aria-label="Seletor completo de cores">
         <h3>Seletor de cor completo</h3>
@@ -194,12 +278,9 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
         <div class="lab">Recentes</div><div class="miniDots" id="recents"></div>
         <div class="lab">Favoritas</div><div class="miniDots" id="favorites"></div>
       </div>
-
-      <h2 class="sec">Banner oficial</h2>
-      <div class="banners" id="banners"></div>
-      <p class="note">Sugestões para o tema escolhido aparecem primeiro; a combinação é livre.</p>
-
-      <h2 class="sec">Efeitos animados naturais</h2>
+</div>
+<div class="panel" id="panel-efeitos" role="tabpanel" aria-labelledby="nav-efeitos" hidden>
+<h2 class="sec">Efeitos animados naturais</h2>
       <div class="chips" id="fxChips" role="group" aria-label="Efeito animado do banner"></div>
       <div class="fxControls">
         <label class="switch"><input type="checkbox" id="fxOn" checked> Efeito ligado</label>
@@ -207,9 +288,9 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
         <div class="sl"><span>Velocidade</span><input type="range" id="fxSpeed" min="20" max="200" value="100" aria-label="Velocidade do efeito"><output id="fxSpeedOut">100%</output></div>
         <p class="note" id="fxNote" style="margin:4px 0 0">Partículas naturais em canvas sobre o banner da prévia — nada de desenhos caindo.</p>
       </div>
-
-
-      <h2 class="sec">Stickers do seu fandom</h2>
+</div>
+<div class="panel" id="panel-stickers" role="tabpanel" aria-labelledby="nav-stickers" hidden>
+<h2 class="sec">Stickers do seu fandom</h2>
       <div class="giphyBox">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
           <b>Buscar stickers</b><span class="powered">Powered by GIPHY</span>
@@ -241,39 +322,60 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
           </div>
         </details>
       </div>
-
-      <h2 class="sec">Banner personalizado</h2>
-      <input type="file" id="customFile" accept="image/*" aria-label="Escolher arquivo de banner">
-      <div class="sl"><span>Zoom</span><input type="range" id="zoom" min="100" max="220" value="100"></div>
-      <div class="sl"><span>Horizontal</span><input type="range" id="posX" min="0" max="100" value="50"></div>
-      <div class="sl"><span>Vertical</span><input type="range" id="posY" min="0" max="100" value="50"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn" id="removeCustom">Remover banner</button>
-        <button class="btn" id="useOfficial">Usar banner oficial</button>
-      </div>
-
-      <h2 class="sec">Título conquistado</h2>
+</div>
+<div class="panel" id="panel-perfil" role="tabpanel" aria-labelledby="nav-perfil" hidden>
+<h2 class="sec">Título conquistado</h2>
       <div class="chips" id="titles"></div>
-
-      <h2 class="sec">Card favorito em destaque</h2>
+<h2 class="sec">Card favorito em destaque</h2>
       <div class="chips" id="favCards"></div>
-
-      <h2 class="sec">Companheiro</h2>
+<h2 class="sec">Companheiro</h2>
       <div class="chips" id="companions">
         <button class="chip" data-comp="haru">☀ Haru 하루</button>
         <button class="chip" data-comp="nari">🌸 Nari 나리</button>
         <button class="chip" data-comp="none">Nenhum</button>
       </div>
-
-      <h2 class="sec">Perfil</h2>
+<h2 class="sec">Perfil</h2>
       <div class="grid2">
         <div><label class="f" for="name">Nome de exibição</label><input type="text" id="name" value="Patrícia"></div>
         <div><label class="f" for="user">Nome de usuário</label><input type="text" id="user" value="@pathy"></div>
       </div>
       <div style="margin-top:14px"><label class="f" for="bio">Apresentação pessoal</label>
       <textarea id="bio" rows="2">Vivendo mil histórias, um dorama de cada vez. ♡</textarea></div>
-
-      <div class="actions">
+</div>
+<div class="panel" id="panel-edicao" role="tabpanel" aria-labelledby="nav-edicao" hidden>
+<div class="editorInner">
+    <h2>Campo de edição — banners, temas, molduras e efeitos</h2>
+    <p>Área da Patrícia/admin: crie novos banners e temas para os membros. Fica salvo neste navegador; exporte o JSON para levar ao site quando for implantar. (Membro × admin você define depois com Otávio e Noah.)</p>
+    <div class="row">
+      <div><label class="f" for="newBannerName">Novo banner — nome</label><input type="text" id="newBannerName" placeholder="Ex.: Café da Chuva"></div>
+      <div><label class="f" for="newBannerC1">Cor inicial</label><input type="color" id="newBannerC1" value="#3a2c50"></div>
+      <div><label class="f" for="newBannerC2">Cor final</label><input type="color" id="newBannerC2" value="#c9a84c"></div>
+      <div style="align-self:end"><button class="btn primary" id="addBanner" style="width:100%">Adicionar banner</button></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="newThemeName">Novo tema — nome</label><input type="text" id="newThemeName" placeholder="Ex.: Noite de Seul"></div>
+      <div><label class="f" for="newThemeAccent">Cor da moldura e detalhes</label><input type="color" id="newThemeAccent" value="#7aa2ff"></div>
+      <div><label class="f" for="newThemeAccent2">Cor clara</label><input type="color" id="newThemeAccent2" value="#bcd2ff"></div>
+      <div style="align-self:end"><button class="btn primary" id="addTheme" style="width:100%">Adicionar tema</button></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="renameFx">Renomear efeito selecionado</label><input type="text" id="renameFx" placeholder="Novo nome do efeito"></div>
+      <div style="align-self:end"><button class="btn primary" id="renameFxBtn" style="width:100%">Renomear efeito</button></div>
+      <div style="align-self:end"><button class="btn" id="fxDefaultBtn" style="width:100%">Usar intensidade/velocidade atuais como padrão do efeito</button></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="renameFrame">Renomear moldura selecionada</label><input type="text" id="renameFrame" placeholder="Novo nome da moldura"></div>
+      <div style="align-self:end"><button class="btn primary" id="renameFrameBtn" style="width:100%">Renomear moldura</button></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="exportBtn">Exportar JSON</button>
+      <label class="btn" style="cursor:pointer">Importar JSON<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="btn" id="restoreBtn">Restaurar padrão</button>
+    </div>
+  </div></div>
+</div>
+</div>
+<div class="actions">
         <span class="saved" id="savedMsg"></span>
         <button class="btn" id="resetBtn">Cancelar</button>
         <button class="btn primary" id="saveBtn">Salvar</button>
@@ -307,37 +409,7 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
     </aside>
   </div>
 
-  <!-- ===== Campo de edição (admin) ===== -->
-  <section class="editor" aria-label="Campo de edição">
-    <h2>Campo de edição — banners, temas, molduras e efeitos</h2>
-    <p>Área da Patrícia/admin: crie novos banners e temas para os membros. Fica salvo neste navegador; exporte o JSON para levar ao site quando for implantar. (Membro × admin você define depois com Otávio e Noah.)</p>
-    <div class="row">
-      <div><label class="f" for="newBannerName">Novo banner — nome</label><input type="text" id="newBannerName" placeholder="Ex.: Café da Chuva"></div>
-      <div><label class="f" for="newBannerC1">Cor inicial</label><input type="color" id="newBannerC1" value="#3a2c50"></div>
-      <div><label class="f" for="newBannerC2">Cor final</label><input type="color" id="newBannerC2" value="#c9a84c"></div>
-      <div style="align-self:end"><button class="btn primary" id="addBanner" style="width:100%">Adicionar banner</button></div>
-    </div>
-    <div class="row">
-      <div><label class="f" for="newThemeName">Novo tema — nome</label><input type="text" id="newThemeName" placeholder="Ex.: Noite de Seul"></div>
-      <div><label class="f" for="newThemeAccent">Cor da moldura e detalhes</label><input type="color" id="newThemeAccent" value="#7aa2ff"></div>
-      <div><label class="f" for="newThemeAccent2">Cor clara</label><input type="color" id="newThemeAccent2" value="#bcd2ff"></div>
-      <div style="align-self:end"><button class="btn primary" id="addTheme" style="width:100%">Adicionar tema</button></div>
-    </div>
-    <div class="row">
-      <div><label class="f" for="renameFx">Renomear efeito selecionado</label><input type="text" id="renameFx" placeholder="Novo nome do efeito"></div>
-      <div style="align-self:end"><button class="btn primary" id="renameFxBtn" style="width:100%">Renomear efeito</button></div>
-      <div style="align-self:end"><button class="btn" id="fxDefaultBtn" style="width:100%">Usar intensidade/velocidade atuais como padrão do efeito</button></div>
-    </div>
-    <div class="row">
-      <div><label class="f" for="renameFrame">Renomear moldura selecionada</label><input type="text" id="renameFrame" placeholder="Novo nome da moldura"></div>
-      <div style="align-self:end"><button class="btn primary" id="renameFrameBtn" style="width:100%">Renomear moldura</button></div>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn" id="exportBtn">Exportar JSON</button>
-      <label class="btn" style="cursor:pointer">Importar JSON<input type="file" id="importFile" accept="application/json" hidden></label>
-      <button class="btn" id="restoreBtn">Restaurar padrão</button>
-    </div>
-  </section>
+
 </div>
 <div class="toast" id="toast"></div>
 
@@ -889,6 +961,30 @@ $("#restoreBtn").onclick=()=>{state.themes=JSON.parse(JSON.stringify(DEFAULT_THE
  state.theme="dourado";state.banner="palacio";state.customBanner=null;sync();toast("Padrão restaurado");};
 
 initPicker();fillForm();sync();
+
+/* ===== menu lateral: alternar painéis ===== */
+(function(){
+  const items=[...document.querySelectorAll(".navItem")];
+  function showPanel(id,focus){
+    items.forEach(b=>{const on=b.dataset.panel===id;b.classList.toggle("sel",on);b.setAttribute("aria-selected",on?"true":"false");if(on&&focus)b.focus();});
+    document.querySelectorAll(".panel").forEach(pn=>{const on=pn.id==="panel-"+id;pn.classList.toggle("active",on);pn.hidden=!on;});
+    try{localStorage.setItem("hallyu-personalizacao-painel",id);}catch(e){}
+    if(id==="efeitos"&&typeof renderFx==="function")renderFx();
+  }
+  items.forEach((b,i)=>{
+    b.addEventListener("click",()=>showPanel(b.dataset.panel,false));
+    b.addEventListener("keydown",e=>{
+      let j=null;
+      if(e.key==="ArrowDown"||e.key==="ArrowRight")j=(i+1)%items.length;
+      if(e.key==="ArrowUp"||e.key==="ArrowLeft")j=(i-1+items.length)%items.length;
+      if(j!==null){e.preventDefault();showPanel(items[j].dataset.panel,true);}
+    });
+  });
+  let saved="temas";try{saved=localStorage.getItem("hallyu-personalizacao-painel")||"temas";}catch(e){}
+  if(!items.some(b=>b.dataset.panel===saved))saved="temas";
+  showPanel(saved,false);
+  window.__showPanel=showPanel;
+})();
 </script>
 </body>
 </html>
