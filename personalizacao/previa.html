@@ -181,6 +181,11 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
 .libraryItem:hover img{transform:translateY(-3px) rotate(-2deg) scale(1.05)}
 .libraryItem small{display:block;color:var(--text-muted);font-size:11px;margin:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .libraryItem button{width:100%;padding:7px 8px;font-size:12px}
+.myStickerActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.myStickerActions .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.myStickerItemBtns{display:grid;grid-template-columns:1fr auto;gap:6px}
+.myStickerItemBtns .removeMine{width:auto;padding-inline:10px}
+.myStickersEmpty{border:1px dashed var(--border);border-radius:14px;padding:18px;text-align:center;color:var(--text-muted);margin-top:12px}
 .stickerTools{margin-top:16px;border:1px solid var(--border);border-radius:16px;padding:15px 16px;background:rgba(255,255,255,.025)}
 .stickerToolsHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .stickerToolsHead b{font-family:'Playfair Display',serif;color:var(--text-title);font-size:17px}
@@ -324,6 +329,19 @@ input[type=password]{width:100%;background:#101018;border:1px solid #2c2c3a;bord
 </div>
 <div class="panel" id="panel-stickers" role="tabpanel" aria-labelledby="nav-stickers" hidden>
 <h2 class="sec">Stickers do seu fandom</h2>
+      <div class="libraryBox" id="myStickersBox">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <b>Meus stickers</b><span class="powered">Criados no Hallyu Studio</span>
+        </div>
+        <p class="note">Importe as criações que você fez e exportou do Hallyu Studio. Elas ficam guardadas neste navegador e entram na página móveis, giráveis e com profundidade 3D, igual aos outros stickers.</p>
+        <div class="myStickerActions">
+          <a class="btn primary" href="https://pathyramossantos.github.io/hallyu-studio/" target="_blank" rel="noopener noreferrer">✦ Criar seu próprio sticker</a>
+          <label class="btn" for="myStickerFiles">Importar do Hallyu Studio</label>
+          <input type="file" id="myStickerFiles" accept="image/png,image/webp,image/gif,image/jpeg,image/svg+xml,.png,.webp,.gif,.jpg,.jpeg,.svg" multiple hidden aria-label="Importar meus stickers criados no Hallyu Studio">
+        </div>
+        <div id="myStickersStatus" class="note" role="status"></div>
+        <div class="libraryGrid" id="myStickersGrid"></div>
+      </div>
       <div class="libraryBox">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
           <b>Biblioteca Hallyu Studio</b><span class="powered">Elementos originais da casa</span>
@@ -550,7 +568,7 @@ const DEFAULT_FRAMES=[{"id": "01-classica-dupla", "name": "Clássica Dupla", "sv
 const DEFAULT_STATE={theme:"dourado",avatar:0,frame:"#c9a84c",banner:"palacio",customBanner:null,
  zoom:100,posX:50,posY:50,detail:"#c9a84c",fx:"petals",fxOn:true,fxIntensity:55,fxSpeed:100,effects:DEFAULT_EFFECTS,title:TITLES[0],favCard:0,companion:"haru",
  frameStyle:"01-classica-dupla",frames:DEFAULT_FRAMES,
- stickers:[],name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
+ stickers:[],myStickers:[],name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
  themes:DEFAULT_THEMES,banners:DEFAULT_BANNERS};
 const HALLYU_LIBRARY=[
  {id:"estrela-dourada",name:"Estrela Dourada",cat:"kpop",svg:'<path d="M100 12 L121 72 L184 74 L134 112 L151 174 L100 138 L49 174 L66 112 L16 74 L79 72Z" fill="#f2c94c" stroke="#fff3c4" stroke-width="7" stroke-linejoin="round"/><circle cx="82" cy="88" r="7" fill="#5a3b12"/><circle cx="118" cy="88" r="7" fill="#5a3b12"/><path d="M84 112 Q100 126 116 112" fill="none" stroke="#5a3b12" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="104" r="9" fill="#f6a6b2" opacity=".75"/><circle cx="132" cy="104" r="9" fill="#f6a6b2" opacity=".75"/>'},
@@ -576,7 +594,7 @@ function normalizeSticker(st,i){
  const fallbackX=18+(i%4)*21,fallbackY=70+Math.floor(i/4)*8;
  let rotation=clampNum(st.rotation,-540,540,0);rotation=((rotation+180)%360+360)%360-180;
  return {uid:String(st.uid||("st-"+i+"-"+(st.id||st.libraryId||"sticker")+"-"+(st.kind||"giphy"))),
-  id:String(st.id||""),libraryId:String(st.libraryId||""),source:st.source==="library"?"library":"giphy",
+  id:String(st.id||""),libraryId:String(st.libraryId||""),myId:String(st.myId||""),source:["library","mine"].includes(st.source)?st.source:"giphy",
   title:String(st.title||"Sticker"),kind:st.kind==="static"?"static":"animated",
   url:String(st.url||""),pageUrl:String(st.pageUrl||""),
   x:clampNum(st.x,3,97,fallbackX),y:clampNum(st.y,3,97,fallbackY),
@@ -585,13 +603,19 @@ function normalizeSticker(st,i){
 }
 function normalizeStickers(list){
  const seen=new Set();
- return (Array.isArray(list)?list:[]).filter(x=>x&&typeof x.url==="string"&&(/^(https:\/\/|data:image\/svg\+xml;charset=utf-8,)/.test(x.url))).slice(0,24)
+ return (Array.isArray(list)?list:[]).filter(x=>x&&typeof x.url==="string"&&x.url.length<3500000&&(/^(https:\/\/|data:image\/(svg\+xml;charset=utf-8,|png;base64,|webp;base64,|gif;base64,|jpeg;base64,|svg\+xml;base64,))/.test(x.url))).slice(0,24)
   .map((st,i)=>{const n=normalizeSticker(st,i);let uid=n.uid,k=2;while(seen.has(uid))uid=n.uid+"-"+(k++);n.uid=uid;seen.add(uid);return n;})
   .sort((a,b)=>a.z-b.z).map((st,i)=>({...st,z:i+1}));
 }
+function normalizeMyStickers(list){
+ const seen=new Set();
+ return (Array.isArray(list)?list:[]).filter(x=>x&&typeof x.url==="string"&&x.url.length<3500000&&(/^data:image\/(png|webp|gif|jpeg|svg\+xml);base64,/.test(x.url)||/^data:image\/svg\+xml;charset=utf-8,/.test(x.url))).slice(0,48)
+  .map((x,i)=>{let id=String(x.id||("mine-"+i));let base=id,k=2;while(seen.has(id))id=base+"-"+(k++);seen.add(id);
+   return {id,title:String(x.title||"Meu sticker"),kind:x.kind==="animated"?"animated":"static",url:x.url,createdAt:String(x.createdAt||"")};});
+}
 let state=load();
 let selectedStickerUid=null;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));if(!Array.isArray(m.effects)||!m.effects.length)m.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));else DEFAULT_EFFECTS.forEach(d=>{if(!m.effects.some(e=>e.id===d.id))m.effects.push({...d});});if(m.fx==="lights")m.fx="lightstick";if(!/^#[0-9a-f]{6}$/i.test(m.frame||""))m.frame=m.detail||"#c9a84c";m.detail=m.frame;m.stickers=normalizeStickers(m.stickers);return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));if(!Array.isArray(m.effects)||!m.effects.length)m.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));else DEFAULT_EFFECTS.forEach(d=>{if(!m.effects.some(e=>e.id===d.id))m.effects.push({...d});});if(m.fx==="lights")m.fx="lightstick";if(!/^#[0-9a-f]{6}$/i.test(m.frame||""))m.frame=m.detail||"#c9a84c";m.detail=m.frame;m.stickers=normalizeStickers(m.stickers);m.myStickers=normalizeMyStickers(m.myStickers);return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
 
@@ -991,7 +1015,7 @@ function renderPreview(){
 function sync(){renderThemes();renderAvatars();renderFrames();renderBanners();
  renderChips("#titles",TITLES,it=>state.title===it,i=>{state.title=TITLES[i];sync();});
  renderChips("#favCards",FAV_CARDS,(it,i)=>state.favCard===i,i=>{state.favCard=i;sync();});
- renderFxChips();renderPreview();renderFx();if($("#sl-h"))syncPicker();}
+ renderFxChips();renderMyStickers();renderPreview();renderFx();if($("#sl-h"))syncPicker();}
 function applyTheme(id){
  const t=state.themes.find(x=>x.id===id);if(!t)return;
  state.theme=id;state.frame=(t.frame||t.accent||state.frame).toLowerCase();state.detail=state.frame;
@@ -1051,7 +1075,7 @@ function applyStickerElement(el,st){
 function syncStickerTools(){
  const st=selectedSticker();
  const name=$("#selectedStickerName");if(!name)return;
- name.textContent=st?((st.source==="library"?"Biblioteca Hallyu · ":(st.kind==="static"?"Estático · ":"Animado · "))+st.title+(st.locked?" · fixado":"")):"Toque em um sticker da prévia";
+ name.textContent=st?((st.source==="mine"?"Meu sticker · ":(st.source==="library"?"Biblioteca Hallyu · ":(st.kind==="static"?"Estático · ":"Animado · ")))+st.title+(st.locked?" · fixado":"")):"Toque em um sticker da prévia";
  const set=(id,out,val,suffix,allowLocked)=>{const el=$(id);if(el){el.value=val;el.disabled=!st||(!!st.locked&&!allowLocked);}$(out).textContent=st?Math.round(val)+suffix:"—";};
  set("#stickerSize","#stickerSizeOut",st?st.size:88,"px");
  set("#stickerRotation","#stickerRotationOut",st?st.rotation:0,"°");
@@ -1222,7 +1246,7 @@ $("#stickerFrontBtn").onclick=()=>moveStickerLayer(1);
 $("#stickerBackBtn").onclick=()=>moveStickerLayer(-1);
 $("#stickerDeleteBtn").onclick=deleteSelectedSticker;
 function addStickerToProfile(st){
- const same=state.stickers.some(x=>st.libraryId?x.libraryId===st.libraryId:x.url===st.url);
+ const same=state.stickers.some(x=>st.myId?x.myId===st.myId:(st.libraryId?x.libraryId===st.libraryId:x.url===st.url));
  if(same)return toast("Esse sticker já está na sua página");
  if(state.stickers.length>=24)return toast("Limite de 24 stickers nesta prévia");
  const n=state.stickers.length;
@@ -1250,6 +1274,63 @@ document.querySelectorAll("[data-library-filter]").forEach(b=>b.onclick=()=>{
  renderLibrary();
 });
 renderLibrary();
+function renderMyStickers(){
+ const box=$("#myStickersGrid");if(!box)return;box.innerHTML="";
+ if(!state.myStickers.length){
+  const d=document.createElement("div");d.className="myStickersEmpty";d.style.gridColumn="1/-1";
+  d.textContent="Nenhum sticker seu por aqui ainda. Crie no Hallyu Studio, exporte e importe para esta coleção.";
+  box.appendChild(d);return;
+ }
+ state.myStickers.forEach(item=>{
+  const d=document.createElement("div");d.className="libraryItem";
+  const img=document.createElement("img");img.src=item.url;img.alt=item.title;img.loading="lazy";d.appendChild(img);
+  const sm=document.createElement("small");sm.textContent=item.title;sm.title=item.title;d.appendChild(sm);
+  const row=document.createElement("div");row.className="myStickerItemBtns";
+  const add=document.createElement("button");add.className="btn";add.type="button";add.textContent="Adicionar";
+  add.onclick=()=>addStickerToProfile({source:"mine",myId:item.id,libraryId:"",id:"",title:item.title,kind:item.kind,url:item.url,pageUrl:""});
+  const rem=document.createElement("button");rem.className="btn removeMine";rem.type="button";rem.textContent="×";rem.title="Remover da coleção Meus stickers";rem.setAttribute("aria-label","Remover "+item.title+" da coleção");
+  rem.onclick=()=>{state.myStickers=state.myStickers.filter(x=>x.id!==item.id);persist();renderMyStickers();toast("Sticker removido da coleção");};
+  row.append(add,rem);d.appendChild(row);box.appendChild(d);
+ });
+}
+function readFileAsDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
+async function prepareMySticker(file){
+ if(file.size>6*1024*1024)throw new Error("arquivo maior que 6 MB");
+ const animated=file.type==="image/gif"||/\.gif$/i.test(file.name);
+ const title=file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||"Meu sticker";
+ if(animated||file.type==="image/svg+xml"||/\.svg$/i.test(file.name)){
+  const url=await readFileAsDataURL(file);
+  if(url.length>3400000)throw new Error("arquivo grande demais para guardar neste navegador");
+  return {title,kind:animated?"animated":"static",url};
+ }
+ const bmp=await createImageBitmap(file);
+ const scale=Math.min(1,640/Math.max(bmp.width,bmp.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
+ canvas.getContext("2d").drawImage(bmp,0,0,canvas.width,canvas.height);
+ if(bmp.close)bmp.close();
+ let url=canvas.toDataURL("image/webp",.92);
+ if(!url.startsWith("data:image/webp"))url=canvas.toDataURL("image/png");
+ if(url.length>3400000)throw new Error("imagem grande demais para guardar neste navegador");
+ return {title,kind:"static",url};
+}
+$("#myStickerFiles").addEventListener("change",async e=>{
+ const files=[...e.target.files];e.target.value="";if(!files.length)return;
+ const status=$("#myStickersStatus");let added=0;const errors=[];
+ for(const file of files){
+  if(state.myStickers.length>=48){errors.push("limite de 48 stickers na coleção");break;}
+  try{
+   const item=await prepareMySticker(file);
+   if(state.myStickers.some(x=>x.url===item.url)){errors.push(file.name+" já estava na coleção");continue;}
+   state.myStickers.push({id:"mine-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),...item,createdAt:new Date().toISOString()});
+   added++;
+  }catch(err){errors.push(file.name+": "+(err&&err.message?err.message:"não consegui importar"));}
+ }
+ if(added){persist();renderMyStickers();}
+ status.textContent=(added?added+" sticker(s) importado(s) para Meus stickers. ":"")+(errors.length?"Não importou: "+errors.join("; "):"");
+ if(added)toast("Meus stickers atualizados ✦");
+});
+renderMyStickers();
 function renderGiphyResults(){
  const box=$("#giphyResults");box.innerHTML="";
  giphyLast.forEach(st=>{
@@ -1319,7 +1400,7 @@ $("#renameFxBtn").onclick=()=>{const n=$("#renameFx").value.trim();if(!n)return 
 $("#fxDefaultBtn").onclick=()=>{const d=curFx();d.intensity=state.fxIntensity;d.speed=state.fxSpeed;
  toast("Padrão de “"+d.name+"” salvo: "+d.intensity+"% · "+d.speed+"%");};
 $("#exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame,unifiedColor:state.frame,detailColor:state.frame,effects:state.effects,fx:state.fx,fxOn:state.fxOn,fxIntensity:state.fxIntensity,fxSpeed:state.fxSpeed,stickers:state.stickers},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame,unifiedColor:state.frame,detailColor:state.frame,effects:state.effects,fx:state.fx,fxOn:state.fxOn,fxIntensity:state.fxIntensity,fxSpeed:state.fxSpeed,stickers:state.stickers,myStickers:state.myStickers},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hallyu-personalizacao.json";a.click();URL.revokeObjectURL(a.href);
 };
 $("#importFile").addEventListener("change",e=>{
@@ -1339,6 +1420,7 @@ $("#importFile").addEventListener("change",e=>{
    if(isFinite(d.fxIntensity))state.fxIntensity=Math.max(5,Math.min(100,+d.fxIntensity));
    if(isFinite(d.fxSpeed))state.fxSpeed=Math.max(20,Math.min(200,+d.fxSpeed));
    if(Array.isArray(d.stickers)){state.stickers=normalizeStickers(d.stickers);selectedStickerUid=null;}
+    if(Array.isArray(d.myStickers))state.myStickers=normalizeMyStickers(d.myStickers);
    if(!state.themes.some(t=>t.id===state.theme))state.theme=state.themes[0].id;
    if(!state.banners.some(b=>b.id===state.banner))state.banner=state.banners[0].id;
    sync();toast("Temas, banners, molduras e efeitos importados ✓");
