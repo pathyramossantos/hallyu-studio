@@ -71,13 +71,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .preview .cap{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;text-align:center}
 .profile{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .p-banner{height:170px;position:relative;overflow:hidden;background-size:cover;background-position:center}
-.p-banner .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.petal{position:absolute;top:-14px;width:13px;height:10px;background:radial-gradient(circle at 30% 30%,#ffd9e8,#f2a7c3);border-radius:80% 0 80% 0;opacity:.9;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(-46px,210px) rotate(320deg)}}
-.rain{position:absolute;top:-30px;width:1.5px;height:26px;background:linear-gradient(transparent,rgba(190,215,255,.85));animation:rainfall linear infinite}
-@keyframes rainfall{to{transform:translateY(230px)}}
-.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px rgba(255,220,140,.8);animation:twinkle ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
+.p-banner canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fxControls{margin-top:14px;border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.fxControls .sl{grid-template-columns:110px 1fr 44px}
+.fxControls output{font-size:12px;color:var(--muted);text-align:right}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text);margin-bottom:6px}
+.switch input{width:44px;height:24px;accent-color:var(--accent);cursor:pointer}
 .p-body{padding:0 24px 24px;text-align:center;position:relative}
 .p-av{width:104px;height:104px;border-radius:50%;margin:-52px auto 10px;border:2px solid rgba(255,255,255,.12);background:#101018;position:relative;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:border-color .3s}
 .p-av svg{width:100%;height:100%;border-radius:50%;display:block}
@@ -106,7 +105,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c2c3a;border-radius:12px;cursor:pointer;padding:4px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--accent);color:#171207;font-weight:700;border-radius:999px;padding:12px 22px;transition:.35s;z-index:9;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .toast.show{transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){.petal,.rain,.spark{animation:none}}
+@media(prefers-reduced-motion:reduce){.profile{scroll-behavior:auto}}
 
 /* molduras + seletor completo */
 .frameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
@@ -181,12 +180,13 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
       <div class="banners" id="banners"></div>
       <p class="note">Sugestões para o tema escolhido aparecem primeiro; a combinação é livre.</p>
 
-      <h2 class="sec">Banner animado</h2>
-      <div class="chips" id="fxChips">
-        <button class="chip" data-fx="petals">🌸 Pétalas</button>
-        <button class="chip" data-fx="rain">🌧 Chuva</button>
-        <button class="chip" data-fx="lights">✦ Luzes</button>
-        <button class="chip" data-fx="none">Sem animação</button>
+      <h2 class="sec">Efeitos animados naturais</h2>
+      <div class="chips" id="fxChips" role="group" aria-label="Efeito animado do banner"></div>
+      <div class="fxControls">
+        <label class="switch"><input type="checkbox" id="fxOn" checked> Efeito ligado</label>
+        <div class="sl"><span>Intensidade</span><input type="range" id="fxIntensity" min="5" max="100" value="55" aria-label="Intensidade do efeito"><output id="fxIntensityOut">55%</output></div>
+        <div class="sl"><span>Velocidade</span><input type="range" id="fxSpeed" min="20" max="200" value="100" aria-label="Velocidade do efeito"><output id="fxSpeedOut">100%</output></div>
+        <p class="note" id="fxNote" style="margin:4px 0 0">Partículas naturais em canvas sobre o banner da prévia — nada de desenhos caindo.</p>
       </div>
 
       <h2 class="sec">Banner personalizado</h2>
@@ -234,7 +234,7 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
     <aside class="preview" aria-label="Prévia ao vivo do perfil">
       <div class="cap">✦ Prévia ao vivo ✦</div>
       <div class="profile">
-        <div class="p-banner" id="pBanner"><div class="fx" id="pFx"></div></div>
+        <div class="p-banner" id="pBanner"><canvas class="fx" id="pFx" aria-hidden="true"></canvas></div>
         <div class="p-body">
           <div class="p-av" id="pAvatar"><span class="lvl">Nv. 7</span></div>
           <div class="p-name" id="pName">Patrícia</div>
@@ -258,7 +258,7 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
 
   <!-- ===== Campo de edição (admin) ===== -->
   <section class="editor" aria-label="Campo de edição">
-    <h2>Campo de edição — banners, temas e molduras</h2>
+    <h2>Campo de edição — banners, temas, molduras e efeitos</h2>
     <p>Área da Patrícia/admin: crie novos banners e temas para os membros. Fica salvo neste navegador; exporte o JSON para levar ao site quando for implantar. (Membro × admin você define depois com Otávio e Noah.)</p>
     <div class="row">
       <div><label class="f" for="newBannerName">Novo banner — nome</label><input type="text" id="newBannerName" placeholder="Ex.: Café da Chuva"></div>
@@ -271,6 +271,11 @@ input[type=color]{width:100%;height:44px;background:#101018;border:1px solid #2c
       <div><label class="f" for="newThemeAccent">Cor principal</label><input type="color" id="newThemeAccent" value="#7aa2ff"></div>
       <div><label class="f" for="newThemeAccent2">Cor clara</label><input type="color" id="newThemeAccent2" value="#bcd2ff"></div>
       <div style="align-self:end"><button class="btn primary" id="addTheme" style="width:100%">Adicionar tema</button></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="renameFx">Renomear efeito selecionado</label><input type="text" id="renameFx" placeholder="Novo nome do efeito"></div>
+      <div style="align-self:end"><button class="btn primary" id="renameFxBtn" style="width:100%">Renomear efeito</button></div>
+      <div style="align-self:end"><button class="btn" id="fxDefaultBtn" style="width:100%">Usar intensidade/velocidade atuais como padrão do efeito</button></div>
     </div>
     <div class="row">
       <div><label class="f" for="renameFrame">Renomear moldura selecionada</label><input type="text" id="renameFrame" placeholder="Novo nome da moldura"></div>
@@ -339,6 +344,15 @@ function avatarSVG([hair,skin,cloth],i){
  <path d="M22 100 Q26 76 50 74 Q74 76 78 100Z" fill="${cloth}"/>
  <circle cx="50" cy="82" r="3" fill="#e8c96a"/></svg>`;
 }
+const DEFAULT_EFFECTS=[
+ {id:"rain",name:"Chuva",intensity:55,speed:100},
+ {id:"snow",name:"Neve",intensity:50,speed:80},
+ {id:"petals",name:"Pétalas",intensity:55,speed:85},
+ {id:"wind",name:"Vento e folhas",intensity:50,speed:100},
+ {id:"sparkle",name:"Brilho",intensity:45,speed:90},
+ {id:"lightstick",name:"Luzes de lightstick",intensity:55,speed:90},
+ {id:"none",name:"Sem efeito",intensity:55,speed:100}
+];
 const COMPANIONS={
  haru:{face:"☀️",name:"Haru 하루",note:"“Coleciono momentos com você.”"},
  nari:{face:"🌸",name:"Nari 나리",note:"“Toda possibilidade começa aqui.”"}
@@ -347,12 +361,12 @@ const COMPANIONS={
 const DEFAULT_FRAMES=[{"id": "01-classica-dupla", "name": "Clássica Dupla", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Clássica Dupla\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"168\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7\" opacity=\"1\" /><circle cx=\"200\" cy=\"200\" r=\"152\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" opacity=\"0.8\" /><circle cx=\"360.0\" cy=\"200.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"338.6\" cy=\"280.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"280.0\" cy=\"338.6\" r=\"4\" fill=\"currentColor\"/><circle cx=\"200.0\" cy=\"360.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"120.0\" cy=\"338.6\" r=\"4\" fill=\"currentColor\"/><circle cx=\"61.4\" cy=\"280.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"40.0\" cy=\"200.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"61.4\" cy=\"120.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"120.0\" cy=\"61.4\" r=\"4\" fill=\"currentColor\"/><circle cx=\"200.0\" cy=\"40.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"280.0\" cy=\"61.4\" r=\"4\" fill=\"currentColor\"/><circle cx=\"338.6\" cy=\"120.0\" r=\"4\" fill=\"currentColor\"/><path d=\"M200 16 Q203 29 216 32 Q203 35 200 48 Q197 35 184 32 Q197 29 200 16Z\" fill=\"currentColor\"/>\n</svg>"}, {"id": "02-flores-cerejeira", "name": "Flores de Cerejeira", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Flores de Cerejeira\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"158\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" opacity=\"1\" /><g transform=\"translate(200.0 34.0) rotate(-90)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(336.0 104.8) rotate(-35)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(350.4 270.2) rotate(25)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(214.5 365.4) rotate(85)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(64.0 295.2) rotate(145)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(49.6 129.8) rotate(205)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(185.5 34.6) rotate(265)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><g transform=\"translate(336.0 104.8) rotate(325)\"><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-10.35\" rx=\"6.8999999999999995\" ry=\"11.5\" fill=\"currentColor\" opacity=\".85\" transform=\"rotate(288)\"/><circle r=\"4.0249999999999995\" fill=\"#fff\" opacity=\".9\"/></g><circle cx=\"358.0\" cy=\"200.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"348.5\" cy=\"254.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"321.0\" cy=\"301.6\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"279.0\" cy=\"336.8\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"227.4\" cy=\"355.6\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"172.6\" cy=\"355.6\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"121.0\" cy=\"336.8\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"79.0\" cy=\"301.6\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"51.5\" cy=\"254.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"42.0\" cy=\"200.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"51.5\" cy=\"146.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"79.0\" cy=\"98.4\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"121.0\" cy=\"63.2\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"172.6\" cy=\"44.4\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"227.4\" cy=\"44.4\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"279.0\" cy=\"63.2\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"321.0\" cy=\"98.4\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/><circle cx=\"348.5\" cy=\"146.0\" r=\"3\" fill=\"currentColor\" opacity=\".7\"/>\n</svg>"}, {"id": "03-lanternas", "name": "Lanternas", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Lanternas\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"154\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" opacity=\"1\" /><g transform=\"translate(200 42) scale(1)\"><line x1=\"0\" y1=\"-34\" x2=\"0\" y2=\"-18\" stroke=\"currentColor\" stroke-width=\"3\"/><rect x=\"-14\" y=\"-20\" width=\"28\" height=\"7\" rx=\"3\" fill=\"currentColor\"/><ellipse cx=\"0\" cy=\"4\" rx=\"20\" ry=\"24\" fill=\"currentColor\" opacity=\".9\"/><path d=\"M-12 -16 Q0 4 -12 24 M12 -16 Q0 4 12 24 M0 -20 V28\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" opacity=\".65\"/><rect x=\"-12\" y=\"26\" width=\"24\" height=\"6\" rx=\"3\" fill=\"currentColor\"/><path d=\"M0 32 v16 M-6 32 l-3 14 M6 32 l3 14\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><g transform=\"translate(52 205) scale(0.8)\"><line x1=\"0\" y1=\"-34\" x2=\"0\" y2=\"-18\" stroke=\"currentColor\" stroke-width=\"3\"/><rect x=\"-14\" y=\"-20\" width=\"28\" height=\"7\" rx=\"3\" fill=\"currentColor\"/><ellipse cx=\"0\" cy=\"4\" rx=\"20\" ry=\"24\" fill=\"currentColor\" opacity=\".9\"/><path d=\"M-12 -16 Q0 4 -12 24 M12 -16 Q0 4 12 24 M0 -20 V28\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" opacity=\".65\"/><rect x=\"-12\" y=\"26\" width=\"24\" height=\"6\" rx=\"3\" fill=\"currentColor\"/><path d=\"M0 32 v16 M-6 32 l-3 14 M6 32 l3 14\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><g transform=\"translate(348 205) scale(0.8)\"><line x1=\"0\" y1=\"-34\" x2=\"0\" y2=\"-18\" stroke=\"currentColor\" stroke-width=\"3\"/><rect x=\"-14\" y=\"-20\" width=\"28\" height=\"7\" rx=\"3\" fill=\"currentColor\"/><ellipse cx=\"0\" cy=\"4\" rx=\"20\" ry=\"24\" fill=\"currentColor\" opacity=\".9\"/><path d=\"M-12 -16 Q0 4 -12 24 M12 -16 Q0 4 12 24 M0 -20 V28\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" opacity=\".65\"/><rect x=\"-12\" y=\"26\" width=\"24\" height=\"6\" rx=\"3\" fill=\"currentColor\"/><path d=\"M0 32 v16 M-6 32 l-3 14 M6 32 l3 14\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><path d=\"M314.5512985522207 305.7512985522207 Q316.2012985522207 312.90129855222074 323.3512985522207 314.5512985522207 Q316.2012985522207 316.2012985522207 314.5512985522207 323.3512985522207 Q312.90129855222074 316.2012985522207 305.7512985522207 314.5512985522207 Q312.90129855222074 312.90129855222074 314.5512985522207 305.7512985522207Z\" fill=\"currentColor\"/><path d=\"M85.44870144777931 305.7512985522207 Q87.09870144777932 312.90129855222074 94.24870144777931 314.5512985522207 Q87.09870144777932 316.2012985522207 85.44870144777931 323.3512985522207 Q83.79870144777931 316.2012985522207 76.64870144777932 314.5512985522207 Q83.79870144777931 312.90129855222074 85.44870144777931 305.7512985522207Z\" fill=\"currentColor\"/><path d=\"M85.44870144777927 76.64870144777932 Q87.09870144777928 83.79870144777931 94.24870144777927 85.44870144777931 Q87.09870144777928 87.09870144777932 85.44870144777927 94.24870144777931 Q83.79870144777927 87.09870144777932 76.64870144777927 85.44870144777931 Q83.79870144777927 83.79870144777931 85.44870144777927 76.64870144777932Z\" fill=\"currentColor\"/><path d=\"M314.55129855222066 76.64870144777927 Q316.20129855222063 83.79870144777927 323.35129855222067 85.44870144777927 Q316.20129855222063 87.09870144777928 314.55129855222066 94.24870144777927 Q312.9012985522207 87.09870144777928 305.75129855222065 85.44870144777927 Q312.9012985522207 83.79870144777927 314.55129855222066 76.64870144777927Z\" fill=\"currentColor\"/>\n</svg>"}, {"id": "04-estrela-kpop", "name": "Estrela KPop", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Estrela KPop\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"156\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" opacity=\"1\" /><circle cx=\"200\" cy=\"200\" r=\"146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" opacity=\"0.7\" /><path d=\"M366.0 181.6 Q369.45 196.55 384.4 200.0 Q369.45 203.45 366.0 218.4 Q362.55 203.45 347.6 200.0 Q362.55 196.55 366.0 181.6Z\" fill=\"currentColor\"/><path d=\"M317.3797256769669 305.37972567696687 Q319.6297256769669 315.12972567696687 329.3797256769669 317.37972567696687 Q319.6297256769669 319.62972567696687 317.3797256769669 329.37972567696687 Q315.1297256769669 319.62972567696687 305.3797256769669 317.37972567696687 Q315.1297256769669 315.12972567696687 317.3797256769669 305.37972567696687Z\" fill=\"currentColor\"/><path d=\"M200.0 347.6 Q203.45 362.55 218.4 366.0 Q203.45 369.45 200.0 384.4 Q196.55 369.45 181.6 366.0 Q196.55 362.55 200.0 347.6Z\" fill=\"currentColor\"/><path d=\"M82.62027432303312 305.3797256769669 Q84.87027432303312 315.1297256769669 94.62027432303312 317.3797256769669 Q84.87027432303312 319.6297256769669 82.62027432303312 329.3797256769669 Q80.37027432303312 319.6297256769669 70.62027432303312 317.3797256769669 Q80.37027432303312 315.1297256769669 82.62027432303312 305.3797256769669Z\" fill=\"currentColor\"/><path d=\"M34.0 181.60000000000002 Q37.45 196.55000000000004 52.4 200.00000000000003 Q37.45 203.45000000000002 34.0 218.40000000000003 Q30.55 203.45000000000002 15.600000000000001 200.00000000000003 Q30.55 196.55000000000004 34.0 181.60000000000002Z\" fill=\"currentColor\"/><path d=\"M82.62027432303309 70.62027432303312 Q84.87027432303309 80.37027432303312 94.62027432303309 82.62027432303312 Q84.87027432303309 84.87027432303312 82.62027432303309 94.62027432303312 Q80.37027432303309 84.87027432303312 70.62027432303309 82.62027432303312 Q80.37027432303309 80.37027432303312 82.62027432303309 70.62027432303312Z\" fill=\"currentColor\"/><path d=\"M199.99999999999997 15.600000000000001 Q203.44999999999996 30.55 218.39999999999998 34.0 Q203.44999999999996 37.45 199.99999999999997 52.4 Q196.54999999999998 37.45 181.59999999999997 34.0 Q196.54999999999998 30.55 199.99999999999997 15.600000000000001Z\" fill=\"currentColor\"/><path d=\"M317.37972567696687 70.62027432303309 Q319.62972567696687 80.37027432303309 329.37972567696687 82.62027432303309 Q319.62972567696687 84.87027432303309 317.37972567696687 94.62027432303309 Q315.12972567696687 84.87027432303309 305.37972567696687 82.62027432303309 Q315.12972567696687 80.37027432303309 317.37972567696687 70.62027432303309Z\" fill=\"currentColor\"/>\n</svg>"}, {"id": "05-renda-perolas", "name": "Renda e Pérolas", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Renda e Pérolas\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"364.0\" cy=\"200.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"358.4\" cy=\"242.4\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"342.0\" cy=\"282.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"316.0\" cy=\"316.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"282.0\" cy=\"342.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"242.4\" cy=\"358.4\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"200.0\" cy=\"364.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"157.6\" cy=\"358.4\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"118.0\" cy=\"342.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"84.0\" cy=\"316.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"58.0\" cy=\"282.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"41.6\" cy=\"242.4\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"36.0\" cy=\"200.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"41.6\" cy=\"157.6\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"58.0\" cy=\"118.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"84.0\" cy=\"84.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"118.0\" cy=\"58.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"157.6\" cy=\"41.6\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"200.0\" cy=\"36.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"242.4\" cy=\"41.6\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"282.0\" cy=\"58.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"316.0\" cy=\"84.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"342.0\" cy=\"118.0\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"358.4\" cy=\"157.6\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".85\"/><circle cx=\"200\" cy=\"200\" r=\"154\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\"1\" /><circle cx=\"348.0\" cy=\"200.0\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"339.1\" cy=\"250.6\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"313.4\" cy=\"295.1\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"274.0\" cy=\"328.2\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"225.7\" cy=\"345.8\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"174.3\" cy=\"345.8\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"126.0\" cy=\"328.2\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"86.6\" cy=\"295.1\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"60.9\" cy=\"250.6\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"52.0\" cy=\"200.0\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"60.9\" cy=\"149.4\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"86.6\" cy=\"104.9\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"126.0\" cy=\"71.8\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"174.3\" cy=\"54.2\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"225.7\" cy=\"54.2\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"274.0\" cy=\"71.8\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"313.4\" cy=\"104.9\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"339.1\" cy=\"149.4\" r=\"5\" fill=\"#fff\" stroke=\"currentColor\" stroke-width=\"2\"/>\n</svg>"}, {"id": "06-galhos-folhas", "name": "Galhos e Folhas", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Galhos e Folhas\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"154\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" opacity=\"1\" /><path transform=\"translate(44.0 143.2) rotate(-125) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(88.9 76.6) rotate(-97) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(159.8 38.9) rotate(-69) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(240.2 38.9) rotate(-41) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(311.1 76.6) rotate(-13) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(356.0 143.2) rotate(15) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(364.4 223.1) rotate(43) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(334.3 297.6) rotate(71) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(272.8 349.2) rotate(99) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(194.2 365.9) rotate(127) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(117.0 343.8) rotate(155) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(59.2 288.0) rotate(183) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><path transform=\"translate(34.4 211.6) rotate(211) scale(1)\" d=\"M0 0 Q16 -14 30 0 Q16 12 0 0Z\" fill=\"currentColor\" opacity=\".85\"/><circle cx=\"353.3\" cy=\"238.2\" r=\"4\" fill=\"currentColor\"/><circle cx=\"254.0\" cy=\"348.5\" r=\"4\" fill=\"currentColor\"/><circle cx=\"107.1\" cy=\"327.8\" r=\"4\" fill=\"currentColor\"/><circle cx=\"42.1\" cy=\"194.5\" r=\"4\" fill=\"currentColor\"/><circle cx=\"116.3\" cy=\"66.0\" r=\"4\" fill=\"currentColor\"/><circle cx=\"264.3\" cy=\"55.7\" r=\"4\" fill=\"currentColor\"/><circle cx=\"355.6\" cy=\"172.6\" r=\"4\" fill=\"currentColor\"/>\n</svg>"}, {"id": "07-coracoes", "name": "Corações", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" style=\"color:var(--frame-color,#c9a84c)\" role=\"img\" aria-label=\"Moldura Corações\" aria-hidden=\"true\">\n<!-- Cor parametrizavel pela variavel frame-color ou currentColor. -->\n<circle cx=\"200\" cy=\"200\" r=\"156\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" opacity=\"1\" /><path transform=\"translate(200.0 32.0) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(318.79393923934 81.20606076066002) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(368.0 200.0) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(318.79393923934 318.79393923934) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(200.0 368.0) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(81.20606076066002 318.79393923934) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(32.0 200.00000000000003) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(81.20606076066 81.20606076066002) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/><path transform=\"translate(199.99999999999997 32.0) scale(0.9)\" d=\"M0 10 C-18 -8 -34 4 0 26 C34 4 18 -8 0 10Z\" fill=\"currentColor\"/>\n</svg>"}];
 /* ---------- estado ---------- */
 const DEFAULT_STATE={theme:"dourado",avatar:0,frame:"#c9a84c",banner:"palacio",customBanner:null,
- zoom:100,posX:50,posY:50,detail:"#c9a84c",fx:"petals",title:TITLES[0],favCard:0,companion:"haru",
+ zoom:100,posX:50,posY:50,detail:"#c9a84c",fx:"petals",fxOn:true,fxIntensity:55,fxSpeed:100,effects:DEFAULT_EFFECTS,title:TITLES[0],favCard:0,companion:"haru",
  frameStyle:"01-classica-dupla",frames:DEFAULT_FRAMES,
  name:"Patrícia",user:"@pathy",bio:"Vivendo mil histórias, um dorama de cada vez. ♡",
  themes:DEFAULT_THEMES,banners:DEFAULT_BANNERS};
 let state=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.themes&&s.banners){const m=Object.assign({},DEFAULT_STATE,s);if(!Array.isArray(m.frames)||!m.frames.length)m.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));if(!Array.isArray(m.effects)||!m.effects.length)m.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));else DEFAULT_EFFECTS.forEach(d=>{if(!m.effects.some(e=>e.id===d.id))m.effects.push({...d});});if(m.fx==="lights")m.fx="lightstick";return m;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_STATE));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
 
@@ -455,20 +469,121 @@ function renderChips(el,items,get,act){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 /* ---------- prévia ---------- */
-function renderFx(){
- const box=$("#pFx");box.innerHTML="";
- if(state.fx==="none")return;
- const n=state.fx==="rain"?36:18;
- for(let i=0;i<n;i++){
-  const s=document.createElement("span");
-  s.className=state.fx==="petals"?"petal":state.fx==="rain"?"rain":"spark";
-  s.style.left=(Math.random()*100)+"%";
-  if(state.fx==="lights")s.style.top=(Math.random()*85)+"%";
-  s.style.animationDuration=(state.fx==="rain"?.7+Math.random()*.6:3.5+Math.random()*4)+"s";
-  s.style.animationDelay=(-Math.random()*5)+"s";
-  box.appendChild(s);
- }
+/* Efeitos naturais em canvas: partículas suaves, sem desenhos/emoji caindo. */
+const FX_REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fxCanvas=$("#pFx"),fxCtx=fxCanvas.getContext("2d");
+let fxParts=[],fxRAF=null,fxLast=0,fxW=0,fxH=0,fxVisible=true,fxTime=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function curFx(){return state.effects.find(e=>e.id===state.fx)||state.effects[0];}
+function fxCount(){const base={rain:150,snow:110,petals:42,wind:46,sparkle:70,lightstick:54}[state.fx]||0;
+ return Math.round(base*(state.fxIntensity/100)*Math.max(.35,fxW/520));}
+function fxSpawn(anywhere){
+ const p={x:rnd(-20,fxW+20),y:anywhere?rnd(-10,fxH):rnd(-40,-8),ph:rnd(0,Math.PI*2),rot:rnd(0,Math.PI*2),vr:rnd(-.9,.9)};
+ if(state.fx==="rain"){p.len=rnd(9,24);p.vy=rnd(340,620);p.vx=rnd(-46,-18);p.a=rnd(.14,.5);p.w=rnd(.6,1.5);}
+ else if(state.fx==="snow"){p.r=rnd(1,3.6);p.vy=rnd(16,52);p.vx=rnd(-8,8);p.a=rnd(.35,.95);p.sway=rnd(8,30);}
+ else if(state.fx==="petals"){p.r=rnd(4,9);p.vy=rnd(18,44);p.vx=rnd(-16,6);p.a=rnd(.55,.95);p.sway=rnd(14,38);p.hue=rnd(330,352);}
+ else if(state.fx==="wind"){p.x=anywhere?rnd(-20,fxW):rnd(-50,-15);p.y=rnd(4,fxH-4);p.r=rnd(3.5,7.5);p.vx=rnd(46,130);p.vy=rnd(-8,20);p.a=rnd(.5,.92);p.sway=rnd(10,34);p.hue=[86,104,42,28][Math.floor(rnd(0,4))];}
+ else if(state.fx==="sparkle"){p.x=rnd(0,fxW);p.y=rnd(0,fxH);p.r=rnd(.8,2.4);p.vy=rnd(-5,3);p.vx=rnd(-4,4);p.a=rnd(.25,.9);p.tw=rnd(1.2,3.4);}
+ else if(state.fx==="lightstick"){p.x=rnd(0,fxW);p.y=anywhere?rnd(0,fxH):fxH+rnd(4,30);p.r=rnd(2.2,5.2);p.vy=rnd(-26,-11);p.vx=rnd(-7,7);p.a=rnd(.45,.95);p.tw=rnd(1,2.6);p.hue=[268,322,44,205,350][Math.floor(rnd(0,5))];}
+ return p;
 }
+function fxResize(){
+ const r=fxCanvas.parentElement.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ fxW=Math.max(1,r.width);fxH=Math.max(1,r.height);
+ fxCanvas.width=Math.round(fxW*dpr);fxCanvas.height=Math.round(fxH*dpr);
+ fxCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+function fxSeed(){fxParts=[];const n=fxCount();for(let i=0;i<n;i++)fxParts.push(fxSpawn(true));}
+function fxGlow(x,y,r,hue,a){
+ const g=fxCtx.createRadialGradient(x,y,0,x,y,r*4.2);
+ g.addColorStop(0,`hsla(${hue},95%,82%,${a})`);g.addColorStop(.35,`hsla(${hue},90%,68%,${a*.45})`);g.addColorStop(1,`hsla(${hue},90%,60%,0)`);
+ fxCtx.fillStyle=g;fxCtx.beginPath();fxCtx.arc(x,y,r*4.2,0,7);fxCtx.fill();
+ fxCtx.fillStyle=`hsla(${hue},100%,92%,${Math.min(1,a+.15)})`;fxCtx.beginPath();fxCtx.arc(x,y,r*.55,0,7);fxCtx.fill();
+}
+function fxDrawPetal(p,flip){
+ fxCtx.save();fxCtx.translate(p.x,p.y);fxCtx.rotate(p.rot);fxCtx.scale(Math.max(.18,Math.abs(flip)),1);
+ const g=fxCtx.createRadialGradient(-p.r*.3,-p.r*.3,0,0,0,p.r*1.5);
+ g.addColorStop(0,`hsla(${p.hue},90%,93%,${p.a})`);g.addColorStop(.6,`hsla(${p.hue},78%,80%,${p.a*.9})`);g.addColorStop(1,`hsla(${p.hue},70%,68%,${p.a*.55})`);
+ fxCtx.fillStyle=g;fxCtx.beginPath();
+ fxCtx.moveTo(0,-p.r);fxCtx.bezierCurveTo(p.r*.95,-p.r*.55,p.r*.8,p.r*.75,0,p.r);
+ fxCtx.bezierCurveTo(-p.r*.8,p.r*.75,-p.r*.95,-p.r*.55,0,-p.r);fxCtx.fill();
+ fxCtx.strokeStyle=`hsla(${p.hue},65%,62%,${p.a*.5})`;fxCtx.lineWidth=.7;
+ fxCtx.beginPath();fxCtx.moveTo(0,-p.r*.8);fxCtx.quadraticCurveTo(p.r*.18,0,0,p.r*.85);fxCtx.stroke();fxCtx.restore();
+}
+function fxDrawLeaf(p,flip){
+ fxCtx.save();fxCtx.translate(p.x,p.y);fxCtx.rotate(p.rot);fxCtx.scale(1,Math.max(.25,Math.abs(flip)));
+ const g=fxCtx.createLinearGradient(-p.r,0,p.r,0);
+ g.addColorStop(0,`hsla(${p.hue},48%,34%,${p.a})`);g.addColorStop(.55,`hsla(${p.hue},55%,52%,${p.a})`);g.addColorStop(1,`hsla(${p.hue+14},62%,66%,${p.a*.8})`);
+ fxCtx.fillStyle=g;fxCtx.beginPath();
+ fxCtx.moveTo(-p.r*1.25,0);fxCtx.quadraticCurveTo(-p.r*.2,-p.r*.85,p.r*1.3,0);fxCtx.quadraticCurveTo(-p.r*.2,p.r*.85,-p.r*1.25,0);fxCtx.fill();
+ fxCtx.strokeStyle=`hsla(${p.hue},45%,26%,${p.a*.55})`;fxCtx.lineWidth=.7;
+ fxCtx.beginPath();fxCtx.moveTo(-p.r*1.15,0);fxCtx.lineTo(p.r*1.2,0);fxCtx.stroke();fxCtx.restore();
+}
+function fxStep(now){
+ fxRAF=null;
+ if(!state.fxOn||state.fx==="none"||FX_REDUCED||!fxVisible||document.hidden){fxCtx.clearRect(0,0,fxW,fxH);return;}
+ const dt=Math.min(.05,(now-fxLast)/1000||.016);fxLast=now;fxTime+=dt;
+ const sp=state.fxSpeed/100;fxCtx.clearRect(0,0,fxW,fxH);
+ for(let i=0;i<fxParts.length;i++){const p=fxParts[i];
+  p.ph+=dt*sp;
+  if(state.fx==="rain"){
+   p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;
+   const gr=fxCtx.createLinearGradient(p.x,p.y,p.x-p.vx*.045,p.y-p.len);
+   gr.addColorStop(0,`rgba(205,228,255,${p.a})`);gr.addColorStop(1,"rgba(205,228,255,0)");
+   fxCtx.strokeStyle=gr;fxCtx.lineWidth=p.w;fxCtx.lineCap="round";
+   fxCtx.beginPath();fxCtx.moveTo(p.x,p.y);fxCtx.lineTo(p.x-p.vx*.045,p.y-p.len);fxCtx.stroke();
+   if(p.y>fxH+8)fxParts[i]=fxSpawn(false);
+  }else if(state.fx==="snow"){
+   p.y+=p.vy*sp*dt;p.x+=(p.vx+Math.sin(p.ph*1.4)*p.sway*.35)*sp*dt;
+   const g=fxCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.1);
+   g.addColorStop(0,`rgba(255,255,255,${p.a})`);g.addColorStop(.65,`rgba(238,245,255,${p.a*.55})`);g.addColorStop(1,"rgba(238,245,255,0)");
+   fxCtx.fillStyle=g;fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r*2.1,0,7);fxCtx.fill();
+   if(p.y>fxH+8)fxParts[i]=fxSpawn(false);
+  }else if(state.fx==="petals"){
+   p.y+=p.vy*sp*dt;p.x+=(p.vx+Math.sin(p.ph*1.15)*p.sway*.5)*sp*dt;p.rot+=p.vr*sp*dt;
+   fxDrawPetal(p,Math.cos(p.ph*1.7));
+   if(p.y>fxH+14)fxParts[i]=fxSpawn(false);
+  }else if(state.fx==="wind"){
+   const gust=.65+.55*Math.max(0,Math.sin(fxTime*.55+p.ph*.25));
+   p.x+=p.vx*gust*sp*dt;p.y+=(p.vy+Math.sin(p.ph*1.8)*p.sway*.55)*sp*dt;p.rot+=p.vr*1.6*sp*dt;
+   fxDrawLeaf(p,Math.cos(p.ph*2.1));
+   if(p.x>fxW+18||p.y>fxH+14||p.y<-18)fxParts[i]=fxSpawn(false);
+  }else if(state.fx==="sparkle"){
+   p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;
+   const tw=.35+.65*Math.abs(Math.sin(p.ph*p.tw));
+   fxGlow(p.x,p.y,p.r*tw,44,p.a*tw);
+   if(p.y<-10||p.y>fxH+10||p.x<-10||p.x>fxW+10){fxParts[i]=fxSpawn(true);}
+  }else if(state.fx==="lightstick"){
+   p.y+=p.vy*sp*dt;p.x+=(p.vx+Math.sin(p.ph*1.3)*9)*sp*dt;
+   const pulse=.7+.3*Math.sin(p.ph*p.tw*2);
+   fxGlow(p.x,p.y,p.r*pulse,p.hue,p.a*pulse);
+   if(p.y<-24)fxParts[i]=fxSpawn(false);
+  }
+ }
+ fxRAF=requestAnimationFrame(fxStep);
+}
+function renderFx(){
+ fxResize();fxSeed();
+ document.querySelectorAll("#fxChips .chip").forEach(c=>c.classList.toggle("sel",c.dataset.fx===state.fx));
+ $("#fxOn").checked=!!state.fxOn;
+ $("#fxIntensity").value=state.fxIntensity;$("#fxIntensityOut").textContent=state.fxIntensity+"%";
+ $("#fxSpeed").value=state.fxSpeed;$("#fxSpeedOut").textContent=state.fxSpeed+"%";
+ $("#fxNote").textContent=FX_REDUCED?"Movimento reduzido ativado no aparelho: o efeito fica pausado, respeitando sua preferência."
+  :(!state.fxOn||state.fx==="none"?"Efeito desligado — o banner fica limpo.":"Partículas naturais em canvas sobre o banner da prévia — nada de desenhos caindo.");
+ fxCtx.clearRect(0,0,fxW,fxH);fxLast=performance.now();
+ if(state.fxOn&&state.fx!=="none"&&!FX_REDUCED&&fxVisible&&!document.hidden&&!fxRAF)fxRAF=requestAnimationFrame(fxStep);
+}
+function renderFxChips(){
+ $("#fxChips").innerHTML=state.effects.map(e=>`<button class="chip ${state.fx===e.id?"sel":""}" data-fx="${e.id}">${esc(e.name)}</button>`).join("");
+ document.querySelectorAll("#fxChips .chip").forEach(c=>c.onclick=()=>{
+  state.fx=c.dataset.fx;const d=curFx();
+  if(state.fx!=="none"){state.fxOn=true;state.fxIntensity=d.intensity;state.fxSpeed=d.speed;}
+  renderFx();
+ });
+}
+if(window.ResizeObserver)new ResizeObserver(()=>{fxResize();fxSeed();}).observe(fxCanvas.parentElement);
+if(window.IntersectionObserver)new IntersectionObserver(es=>{fxVisible=es[0].isIntersecting;renderFx();}).observe(fxCanvas);
+document.addEventListener("visibilitychange",()=>renderFx());
 function renderPreview(){
  const t=state.themes.find(x=>x.id===state.theme)||state.themes[0];
  const r=document.documentElement.style;
@@ -501,7 +616,7 @@ function sync(){renderThemes();renderAvatars();renderFrames();renderDots("#detai
  renderBanners();
  renderChips("#titles",TITLES,it=>state.title===it,i=>{state.title=TITLES[i];sync();});
  renderChips("#favCards",FAV_CARDS,(it,i)=>state.favCard===i,i=>{state.favCard=i;sync();});
- renderPreview();renderFx();if($("#sl-h"))syncPicker();}
+ renderFxChips();renderPreview();renderFx();if($("#sl-h"))syncPicker();}
 function applyTheme(id){
  const t=state.themes.find(x=>x.id===id);if(!t)return;
  state.theme=id;state.frame=t.frame;state.detail=t.detail;
@@ -510,7 +625,9 @@ function applyTheme(id){
 }
 
 /* ---------- eventos ---------- */
-document.querySelectorAll("#fxChips .chip").forEach(c=>c.onclick=()=>{state.fx=c.dataset.fx;renderPreview();renderFx();if($("#sl-h"))syncPicker();});
+$("#fxOn").addEventListener("change",e=>{state.fxOn=e.target.checked;renderFx();});
+$("#fxIntensity").addEventListener("input",e=>{state.fxIntensity=+e.target.value;$("#fxIntensityOut").textContent=state.fxIntensity+"%";fxSeed();});
+$("#fxSpeed").addEventListener("input",e=>{state.fxSpeed=+e.target.value;$("#fxSpeedOut").textContent=state.fxSpeed+"%";});
 document.querySelectorAll("#companions .chip").forEach(c=>c.onclick=()=>{state.companion=c.dataset.comp;renderPreview();});
 ["name","user","bio"].forEach(id=>$("#"+id).addEventListener("input",e=>{state[id]=e.target.value;renderPreview();}));
 ["zoom","posX","posY"].forEach(id=>$("#"+id).addEventListener("input",e=>{state[id]=+e.target.value;renderPreview();}));
@@ -542,8 +659,12 @@ $("#addTheme").onclick=()=>{
 };
 $("#renameFrameBtn").onclick=()=>{const n=$("#renameFrame").value.trim();if(!n)return toast("Dê um novo nome à moldura");
  curFrame().name=n;$("#renameFrame").value="";sync();toast("Moldura renomeada para “"+n+"”");};
+$("#renameFxBtn").onclick=()=>{const n=$("#renameFx").value.trim();if(!n)return toast("Dê um novo nome ao efeito");
+ curFx().name=n;$("#renameFx").value="";renderFxChips();renderFx();toast("Efeito renomeado para “"+n+"”");};
+$("#fxDefaultBtn").onclick=()=>{const d=curFx();d.intensity=state.fxIntensity;d.speed=state.fxSpeed;
+ toast("Padrão de “"+d.name+"” salvo: "+d.intensity+"% · "+d.speed+"%");};
 $("#exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({themes:state.themes,banners:state.banners,frames:state.frames.map(f=>({id:f.id,name:f.name})),frameStyle:state.frameStyle,frameColor:state.frame,effects:state.effects,fx:state.fx,fxOn:state.fxOn,fxIntensity:state.fxIntensity,fxSpeed:state.fxSpeed},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hallyu-personalizacao.json";a.click();URL.revokeObjectURL(a.href);
 };
 $("#importFile").addEventListener("change",e=>{
@@ -554,14 +675,23 @@ $("#importFile").addEventListener("change",e=>{
    if(Array.isArray(d.frames))d.frames.forEach(df=>{const f=state.frames.find(x=>x.id===df.id);if(f&&df.name)f.name=String(df.name);});
    if(d.frameStyle&&state.frames.some(f=>f.id===d.frameStyle))state.frameStyle=d.frameStyle;
    if(/^#[0-9a-f]{6}$/i.test(d.frameColor||""))state.frame=d.frameColor.toLowerCase();
+   if(Array.isArray(d.effects))d.effects.forEach(de=>{const e=state.effects.find(x=>x.id===de.id);
+     if(e){if(de.name)e.name=String(de.name);
+      if(isFinite(de.intensity))e.intensity=Math.max(5,Math.min(100,+de.intensity));
+      if(isFinite(de.speed))e.speed=Math.max(20,Math.min(200,+de.speed));}});
+   if(d.fx&&state.effects.some(e=>e.id===d.fx))state.fx=d.fx;
+   if(typeof d.fxOn==="boolean")state.fxOn=d.fxOn;
+   if(isFinite(d.fxIntensity))state.fxIntensity=Math.max(5,Math.min(100,+d.fxIntensity));
+   if(isFinite(d.fxSpeed))state.fxSpeed=Math.max(20,Math.min(200,+d.fxSpeed));
    if(!state.themes.some(t=>t.id===state.theme))state.theme=state.themes[0].id;
    if(!state.banners.some(b=>b.id===state.banner))state.banner=state.banners[0].id;
-   sync();toast("Temas, banners e molduras importados ✓");
+   sync();toast("Temas, banners, molduras e efeitos importados ✓");
  }catch(_){toast("JSON inválido — nada foi alterado");}});
  e.target.value="";
 });
 $("#restoreBtn").onclick=()=>{state.themes=JSON.parse(JSON.stringify(DEFAULT_THEMES));state.banners=JSON.parse(JSON.stringify(DEFAULT_BANNERS));
  state.frames=JSON.parse(JSON.stringify(DEFAULT_FRAMES));state.frameStyle="01-classica-dupla";state.frame="#c9a84c";
+ state.effects=JSON.parse(JSON.stringify(DEFAULT_EFFECTS));state.fx="petals";state.fxOn=true;state.fxIntensity=55;state.fxSpeed=100;
  state.theme="dourado";state.banner="palacio";state.customBanner=null;sync();toast("Padrão restaurado");};
 
 initPicker();fillForm();sync();
